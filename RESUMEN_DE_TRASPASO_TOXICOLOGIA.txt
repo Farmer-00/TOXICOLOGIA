@@ -1,0 +1,114 @@
+========================================================================================
+SISTEMA DE TOXICOVIGILANCIA HNCH V2.0 - RESUMEN DE TRASPASO ENTRE COMPUTADORAS
+========================================================================================
+Fecha de última actualización: 19/09/2026 - 12:15
+Nueva ruta local oficial en Windows:
+C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0\
+Repositorio Oficial en GitHub:
+https://github.com/Farmer-00/TOXICOLOGIA.git (Rama: main)
+========================================================================================
+
+****************************************************************************************
+ADVERTENCIA CRÍTICA PARA EL AGENTE DE IA (EN LA OTRA COMPUTADORA):
+****************************************************************************************
+1. ROL EXCLUSIVO DE ARQUITECTO Y SUPERVISOR:
+   - ¡ESTRICTAMENTE PROHIBIDO PROGRAMAR O ALTERAR CÓDIGO SIN ORDEN EXPLÍCITA DEL USUARIO!
+   - NO generes archivos, NO edites HTML/JS/CSS ni modifiques la lógica clínica ante simples
+     consultas o comentarios exploratorios.
+   - Solo se toca código si el usuario escribe una orden imperativa e inequívoca:
+     "procede a programar esto", "escribe este código", "modifica este archivo" o
+     cuando te solicite ejecutar la sincronización con "Guarda todo".
+
+2. MANDATO DE ASISTENCIA Y CORROBORACIÓN DESDE CERO EN LA OTRA PC:
+   - Tan pronto el usuario te pida leer este archivo o iniciar sesión, DEBES:
+     * Comprobar activamente en la terminal si Git está instalado ('git --version').
+     * Si no está instalado, darle el enlace oficial (https://git-scm.com/download/win).
+     * Corroborar la configuración de usuario:
+         git config --global user.name "Gerson"
+         git config --global user.email "gersonvilcaa@gmail.com"
+     * Corroborar que la ruta C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0 exista.
+     * Comprobar el remote de GitHub ('git remote -v') apuntando a:
+         https://github.com/Farmer-00/TOXICOLOGIA.git
+     * Ayudarlo a sincronizar cambios con 'git pull origin main'.
+****************************************************************************************
+
+----------------------------------------------------------------------------------------
+1. PASO A PASO PARA EL USUARIO EN LA OTRA COMPUTADORA (DESDE CERO)
+----------------------------------------------------------------------------------------
+
+FASE A: INSTALAR Y VERIFICAR GIT
+1. Descarga el instalador oficial desde: https://git-scm.com/download/win
+2. Instala con las opciones por defecto (Next -> Next -> Install).
+3. Abre CMD o PowerShell y verifica:
+     git --version
+4. Configura tu identidad (por única vez en esa PC):
+     git config --global user.name "Gerson"
+     git config --global user.email "gersonvilcaa@gmail.com"
+
+FASE B: UBICACIÓN DE LA CARPETA FÍSICA
+1. Mueve o copia la carpeta del proyecto a disco C:. La ruta DEBE ser exactamente:
+   C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0
+
+2. Estructura interna de carpetas:
+   C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0\
+     ├── Compartido/                  <-- CSS base, motor_almacenamiento, CIE-10, calculadoras
+     ├── Consultorio Externo/         <-- Módulo ambulatorio y carpeta de PDFs
+     ├── Interconsulta/               <-- Módulo de hospitalización/UCI y carpeta de PDFs
+     ├── Teleinterconsulta/           <-- Módulo de teleconsulta IPRESS y carpeta de PDFs
+     ├── _Historico/                  <-- Versiones previas archivadas
+     ├── .gitignore                   <-- Ignora temporales ~$* de Office y de sistema
+     ├── GEMINI.md                    <-- Reglas del sistema y comando 'Guarda todo'
+     ├── RESUMEN_DE_TRASPASO_TOXICOLOGIA.txt <-- Este archivo de traspaso
+     └── index.html                   <-- Portal matriz y buscador DNI
+
+FASE C: VINCULAR Y SINCRONIZAR CON GITHUB
+1. Abre CMD o PowerShell en la carpeta del proyecto:
+     cd "C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0"
+
+2. Verifica si el origen remoto ya está configurado:
+     git remote -v
+
+   - Si ya muestra https://github.com/Farmer-00/TOXICOLOGIA.git:
+       git pull origin main
+
+   - Si no tenía remote configurado:
+       git init -b main
+       git remote add origin https://github.com/Farmer-00/TOXICOLOGIA.git
+       git pull origin main
+
+   (Si te pide autorizar en el navegador, das clic a "Authorize GitCredentialManager").
+
+FASE D: ABRIR EN ANTIGRAVITY
+1. En Antigravity abre el proyecto apuntando a:
+   C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0
+2. En el chat de esa conversación dile a la IA:
+   "Lee el archivo RESUMEN_DE_TRASPASO_TOXICOLOGIA.txt y verifica que todo esté sincronizado."
+
+----------------------------------------------------------------------------------------
+2. COMANDO CLAVE DE SINCRONIZACIÓN: "Guarda todo"
+----------------------------------------------------------------------------------------
+Registrado en GEMINI.md:
+- Cada vez que el usuario diga "Guarda todo" (o "guarda y sube"):
+  1. La IA ejecuta: git add .
+  2. Crea un commit descriptivo: git commit -m "..."
+  3. Ejecuta: git push origin main hacia https://github.com/Farmer-00/TOXICOLOGIA.git
+  4. Confirma al usuario con el hash y estado limpio.
+
+----------------------------------------------------------------------------------------
+3. ARQUITECTURA CLÍNICA Y TÉCNICA DEL SISTEMA V2.0
+----------------------------------------------------------------------------------------
+• 100% Autónomo en Navegador:
+  - Funciona abriendo index.html directamente en Microsoft Edge o Google Chrome.
+  - Persistencia de datos local permanente en localStorage bajo la clave:
+    'HNCH_TOX_OPERATIONAL_DB'
+• Módulos Asistenciales Integrados:
+  - Interconsulta: Pacientes críticos (Emergencia, Shock Trauma, UCI) con escalas PSS y POP.
+  - Teleinterconsulta: Ficha para red de hospitales y centros de salud provinciales.
+  - Consultorio Externo: Evaluación ambulatoria, toxicológica ocupacional y ambiental.
+• Buscador DNI / HC Longitudinal:
+  - En index.html, permite buscar por DNI y ver el historial clínico completo del paciente
+    a través de los 3 módulos asistenciales.
+• Respaldo Físico:
+  - Desde 'Compartido/vistas/respaldo_configuracion.html' se pueden descargar respaldos
+    en formato JSON y tablas Excel/CSV.
+========================================================================================
