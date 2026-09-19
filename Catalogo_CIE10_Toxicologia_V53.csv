@@ -1,0 +1,76 @@
+﻿codigo_cie10,diagnostico,palabras_clave,fuente
+E87.2,Acidosis,acidosis metabólica trastorno ácido base,Catálogo local asistido; validar con CIE-10 MINSA oficial
+G92,Encefalopatía tóxica,encefalopatia toxica alteración neurológica,Catálogo local asistido; validar con CIE-10 MINSA oficial
+J96.0,Insuficiencia respiratoria aguda,falla respiratoria aguda,Catálogo local asistido; validar con CIE-10 MINSA oficial
+N17.9,"Insuficiencia renal aguda, no especificada",lesión renal aguda ira,Catálogo local asistido; validar con CIE-10 MINSA oficial
+R40.2,"Coma, no especificado",coma pérdida conciencia,Catálogo local asistido; validar con CIE-10 MINSA oficial
+R56.8,Otras convulsiones y las no especificadas,convulsiones crisis,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T36.0,Envenenamiento por penicilinas,antibióticos penicilina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T37.1,Envenenamiento por drogas antimicobacterianas,isoniazida rifampicina antituberculosos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T39.0,Envenenamiento por salicilatos,aspirina ácido acetilsalicílico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T39.1,Envenenamiento por derivados del 4-aminofenol,paracetamol acetaminofén,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T40.0,Envenenamiento por opio,opio,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T40.1,Envenenamiento por heroína,heroina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T40.2,Envenenamiento por otros opioides,morfina codeína oxicodona opioides,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T40.4,Envenenamiento por otros narcóticos sintéticos,fentanilo tramadol metadona narcóticos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T42.0,Envenenamiento por derivados de la hidantoína,fenitoína,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T42.1,Envenenamiento por iminostilbenos,carbamazepina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T42.2,Envenenamiento por succinimidas y oxazolidindionas,antiepilépticos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T42.4,Envenenamiento por benzodiacepinas,clonazepam diazepam alprazolam midazolam,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T42.6,Envenenamiento por otros antiepilépticos y sedantes-hipnóticos,fenobarbital zolpidem sedantes,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T43.0,Envenenamiento por antidepresivos tricíclicos y tetracíclicos,amitriptilina imipramina tricíclicos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T43.2,Envenenamiento por otros antidepresivos y los no especificados,sertralina fluoxetina venlafaxina antidepresivos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T43.5,Envenenamiento por otros antipsicóticos y neurolépticos y los no especificados,antipsicóticos neurolépticos haloperidol quetiapina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T44.3,Envenenamiento por otros parasimpaticolíticos y espasmolíticos,anticolinérgicos biperideno atropina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T44.7,Envenenamiento por antagonistas de receptores beta-adrenérgicos,betabloqueadores propranolol atenolol,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T46.0,Envenenamiento por glucósidos estimulantes cardíacos y drogas similares,digoxina digitálicos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T46.1,Envenenamiento por bloqueadores de los canales del calcio,verapamilo diltiazem amlodipino calcioantagonistas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T46.2,Envenenamiento por otras drogas antidislítmicas,antiarrítmicos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T46.4,Envenenamiento por inhibidores de la enzima convertidora de angiotensina,enalapril captopril ieca,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T50.9,"Envenenamiento por otras drogas, medicamentos y sustancias biológicas, y los no especificados",medicamento no especificado fármaco,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T51.0,Efecto tóxico del etanol,etanol alcohol etílico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T51.1,Efecto tóxico del metanol,metanol alcohol metílico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T51.2,Efecto tóxico del 2-propanol,isopropanol alcohol isopropílico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T51.3,Efecto tóxico del aceite de fusel,alcoholes superiores,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T52.3,Efecto tóxico de glicoles,etilenglicol dietilenglicol propilenglicol,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T54.0,Efecto tóxico del fenol y sus homólogos,fenol,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T54.2,Efecto tóxico de ácidos corrosivos y sustancias similares,ácido muriático ácido sulfúrico cáustico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T54.3,Efecto tóxico de álcalis corrosivos y sustancias similares,soda cáustica hidróxido cáustico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T56.0,Efecto tóxico del plomo y sus compuestos,plomo saturnismo,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T56.1,Efecto tóxico del mercurio y sus compuestos,mercurio hidrargirismo,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T56.3,Efecto tóxico del cadmio y sus compuestos,cadmio,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T56.8,Efecto tóxico de otros metales,metal pesado,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T57.0,Efecto tóxico del arsénico y sus compuestos,arsénico arsenico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T57.8,Efecto tóxico de otras sustancias inorgánicas especificadas,sustancia inorgánica,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T58,Efecto tóxico del monóxido de carbono,monóxido carbono co carboxihemoglobina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T59.0,Efecto tóxico de óxidos de nitrógeno,óxidos nitrógeno humo,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T60.0,Efecto tóxico de insecticidas organofosforados y carbamatos,organofosforados carbamatos plaguicidas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T60.2,Efecto tóxico de otros insecticidas,insecticida piretroide,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T60.3,Efecto tóxico de herbicidas y fungicidas,paraquat glifosato herbicida fungicida,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T60.4,Efecto tóxico de rodenticidas,rodenticida raticida anticoagulante,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T61.0,Intoxicación por ciguatera,ciguatera pescado,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T61.2,Otras intoxicaciones por pescados y mariscos,mariscos pescado toxina marina,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T62.0,Efecto tóxico de hongos ingeridos,setas hongos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T62.2,Efecto tóxico de otras plantas ingeridas,plantas tóxicas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T63.0,Efecto tóxico del veneno de serpiente,ofidismo mordedura serpiente,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T63.1,Efecto tóxico del veneno de otros reptiles,reptiles,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T63.2,Efecto tóxico del veneno de escorpión,escorpionismo alacrán,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T63.3,Efecto tóxico del veneno de arañas,loxoscelismo araña,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T63.4,Efecto tóxico del veneno de otros artrópodos,abeja avispa insecto artrópodo,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T63.6,Efecto tóxico por contacto con animal marino,medusa animal marino,Catálogo local asistido; validar con CIE-10 MINSA oficial
+T65.9,Efecto tóxico de sustancia no especificada,tóxico desconocido sustancia no identificada,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X20,Contacto traumático con serpientes y lagartos venenosos,causa externa ofidismo,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X21,Contacto traumático con arañas venenosas,causa externa araña loxosceles,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X22,Contacto traumático con escorpiones,causa externa escorpión,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X23,"Contacto traumático con avispones, avispas y abejas",causa externa himenópteros,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X40,"Envenenamiento accidental por analgésicos no narcóticos, antipiréticos y antirreumáticos",accidental paracetamol salicilatos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X41,"Envenenamiento accidental por antiepilépticos, sedantes-hipnóticos, antiparkinsonianos y psicotrópicos",accidental psicofármacos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X42,Envenenamiento accidental por narcóticos y psicodislépticos,accidental opioides drogas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X48,Envenenamiento accidental por plaguicidas,accidental plaguicidas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X49,Envenenamiento accidental por otras sustancias químicas y las no especificadas,accidental químico,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X60,"Autointoxicación intencional por analgésicos no narcóticos, antipiréticos y antirreumáticos",suicida paracetamol salicilatos,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X61,"Autointoxicación intencional por antiepilépticos, sedantes-hipnóticos, antiparkinsonianos y psicotrópicos",suicida psicofármacos benzodiacepinas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X62,Autointoxicación intencional por narcóticos y psicodislépticos,suicida opioides drogas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X68,Autointoxicación intencional por plaguicidas,suicida plaguicidas,Catálogo local asistido; validar con CIE-10 MINSA oficial
+X69,Autointoxicación intencional por otras sustancias químicas y las no especificadas,suicida sustancia química,Catálogo local asistido; validar con CIE-10 MINSA oficial
+Z77.0,Contacto con y exposición a metales tóxicos,exposición ambiental ocupacional metales pesados,Catálogo local asistido; validar con CIE-10 MINSA oficial

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Respaldo y Configuración — Toxicovigilancia HNCH V2.0</title>
+  <link rel="icon" type="image/x-icon" href="../../Centro_Toxicologico_HNCH.ico">
+  <link rel="stylesheet" href="../css/estilos_base.css">
+  <style>
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .action-card {
+      background: var(--hnch-white);
+      border: 1px solid var(--hnch-border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--hnch-shadow-sm);
+    }
+    .action-card h4 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--hnch-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    .action-card-footer {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .directorate-box {
+      background: #17365d;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--hnch-shadow-md);
+    }
+    .directorate-box h3 {
+      color: #ffffff;
+      margin: 0 0 6px 0;
+      font-size: 17px;
+    }
+    .directorate-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .directorate-stat-item {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .directorate-stat-item small {
+      display: block;
+      font-size: 11px;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .directorate-stat-item b {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .dropzone {
+      border: 2px dashed var(--hnch-border-focus);
+      background: #f8fbff;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .dropzone:hover {
+      background: #eef6ff;
+    }
+    .status-detail-table td {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .status-detail-table td:first-child {
+      font-weight: 700;
+      color: var(--hnch-navy);
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado Institucional -->
+  <header class="header-institutional">
+    <div class="header-inner">
+      <div class="brand-section">
+        <img src="../../Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" class="brand-logo" onerror="this.src='../../Centro_Toxicologico_HNCH.ico'">
+        <div class="brand-titles">
+          <h1>HOSPITAL NACIONAL CAYETANO HEREDIA — CIAT</h1>
+          <div class="subtitle">
+            <span>Centro de Información y Asistencia Toxicológica</span>
+            <span class="brand-badge">Respaldo y Configuración</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../../index.html" class="btn-portal-back" id="btn-portal-principal">
+          • Volver al Portal Principal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout-container">
+
+    <!-- PANEL EXCLUSIVO JEFATURA CIAT: EXPORTACIÓN AVANZADA CONSOLIDADA -->
+    <div class="directorate-box">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3>🏢 Exportación Oficial Consolidada — Jefatura CIAT</h3>
+          <div style="font-size:12.5px;opacity:0.92;">
+            Director: Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940) · Descarga del 100% de casos consolidados
+          </div>
+        </div>
+        <span class="badge" style="background:#fff2cc;color:#7f6000;font-weight:800;font-size:11.5px;">
+          ✓ Base 100% Consolidada
+        </span>
+      </div>
+
+      <div class="directorate-stats">
+        <div class="directorate-stat-item">
+          <small>Total Casos Registrados</small>
+          <b id="statJefaturaTotal">0</b>
+        </div>
+        <div class="directorate-stat-item">
+          <small>Interconsultas</small>
+          <b id="statJefaturaInter">0</b>
+        </div>
+        <div class="directorate-stat-item">
+          <small>Teleinterconsultas</small>
+          <b id="statJefaturaTele">0</b>
+        </div>
+        <div class="directorate-stat-item">
+          <small>Consultorio Externo</small>
+          <b id="statJefaturaConsult">0</b>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="btnExportarCsvJefatura" class="btn btn-secondary" style="font-weight:800;background:#ffffff;color:#17365d;">
+          📊 Exportar a Excel (CSV)
+        </button>
+        <button type="button" id="btnExportarJsonJefatura" class="btn btn-secondary" style="font-weight:800;background:#ffffff;color:#17365d;">
+          📦 Descargar Respaldo JSON
+        </button>
+      </div>
+    </div>
+
+    <!-- Diagnóstico y Estado en Tiempo Real -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">🛡️ Estado de Persistencia y Enlace Físico (Puerto 8765)</h3>
+        <button type="button" id="btnRefrescarDiagnostico" class="btn btn-secondary btn-sm">🔄 Comprobar Ahora</button>
+      </div>
+
+      <div class="backup-grid">
+        <!-- Tarjeta 1: Microservicio Local -->
+        <div class="kpi-card" id="cardMicroservicio" style="border-left:5px solid #64748b;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="kpi-card-label">Microservicio Local (Puerto 8765)</span>
+            <span id="badgeMicroservicio" class="badge sem-gris">Consultando...</span>
+          </div>
+          <table class="status-detail-table" style="width:100%;">
+            <tr>
+              <td>Estado del servicio:</td>
+              <td id="txtMicroservicioRed">—</td>
+            </tr>
+            <tr>
+              <td>Archivo en disco:</td>
+              <td id="txtMicroservicioArchivo">Base_Toxicovigilancia_LATEST.json</td>
+            </tr>
+            <tr>
+              <td>Casos en archivo físico:</td>
+              <td id="txtMicroservicioConteo">0</td>
+            </tr>
+            <tr>
+              <td>Última sincronización:</td>
+              <td id="txtMicroservicioFecha">—</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Tarjeta 2: Almacenamiento Local del Navegador -->
+        <div class="kpi-card" id="cardLocalStorage" style="border-left:5px solid var(--hnch-blue);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="kpi-card-label">Almacenamiento Local (Navegador)</span>
+            <span id="badgeLocalStorage" class="badge sem-verde">Activo</span>
+          </div>
+          <table class="status-detail-table" style="width:100%;">
+            <tr>
+              <td>Clave de persistencia:</td>
+              <td style="font-family:var(--font-mono);font-size:11px;">HNCH_TOX_OPERATIONAL_DB</td>
+            </tr>
+            <tr>
+              <td>Casos en memoria:</td>
+              <td id="txtLocalConteo">0 registros</td>
+            </tr>
+            <tr>
+              <td>Tamaño estimado:</td>
+              <td id="txtLocalBytes">0 KB</td>
+            </tr>
+            <tr>
+              <td>Versión del esquema:</td>
+              <td>V2.0 Producción</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1: Creación de Copias de Seguridad y Exportación Avanzada -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">💾 1. Copias de Seguridad y Exportación Avanzada</h3>
+      </div>
+      <div class="backup-grid">
+
+        <!-- Opción 1: Exportar a Excel (CSV) -->
+        <div class="action-card">
+          <h4>📊 Exportar a Excel (CSV)</h4>
+          <p>
+            Descarga un archivo CSV compatible con Excel (con codificación UTF-8 con BOM) que contenga todos los campos clínicos consolidados de los pacientes (filiación, signos vitales, tóxicos, PSS, POP, SAD PERSONS, diagnósticos CIE-10 y recomendaciones).
+          </p>
+          <div class="action-card-footer">
+            <button type="button" id="btnDescargarCsv" class="btn btn-secondary" style="width:100%;font-weight:700;">
+              📊 Exportar a Excel (CSV)
+            </button>
+          </div>
+        </div>
+
+        <!-- Opción 2: Descargar Respaldo JSON -->
+        <div class="action-card">
+          <h4>📦 Descargar Respaldo JSON</h4>
+          <p>
+            Descarga la base completa estructurada para copias de seguridad de la jefatura, auditorías epidemiológicas y migraciones seguras sin pérdida de campos.
+          </p>
+          <div class="action-card-footer">
+            <button type="button" id="btnDescargarJson" class="btn btn-secondary" style="width:100%;font-weight:700;">
+              📦 Descargar Respaldo JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Opción 3: Respaldo Físico en Disco Local -->
+        <div class="action-card">
+          <h4>⚡ Respaldo Físico en Disco (Puerto 8765)</h4>
+          <p>
+            Escribe una copia física atómica e inmediata en el disco local mediante el microservicio hospitalario, protegiendo los datos contra pérdidas accidentales de memoria de sesión.
+          </p>
+          <div class="action-card-footer">
+            <button type="button" id="btnCrearRespaldoFisico" class="btn btn-primary" style="width:100%;font-weight:700;">
+              💾 Crear Respaldo Físico en Disco
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: Restauración y Recuperación de Emergencia -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">🔄 2. Restauración y Recuperación de Emergencia</h3>
+      </div>
+      <div class="backup-grid">
+
+        <!-- Opción A: Restaurar desde microservicio -->
+        <div class="action-card">
+          <h4>🛡️ Recuperar desde Microservicio Local</h4>
+          <p>
+            Si se cerró el navegador de improviso o se limpió la memoria temporal, pulse este botón para recuperar y fusionar todos los casos guardados en el disco local.
+          </p>
+          <div class="action-card-footer">
+            <button type="button" id="btnRecuperarMicroservicio" class="btn btn-primary" style="width:100%;font-weight:700;">
+              🔄 Restaurar desde Disco Local
+            </button>
+          </div>
+        </div>
+
+        <!-- Opción B: Importar archivo JSON -->
+        <div class="action-card">
+          <h4>📂 Restaurar desde Archivo JSON</h4>
+          <p>
+            Arrastre o seleccione un archivo de respaldo JSON generado previamente. El motor fusionará inteligentemente los casos sin duplicar registros.
+          </p>
+          <div class="dropzone" id="dropzoneJson">
+            <span style="font-size:24px;display:block;margin-bottom:6px;">📁</span>
+            <strong>Haga clic o arrastre un archivo .JSON aquí</strong>
+            <input type="file" id="inputFileJson" accept=".json" style="display:none;">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: Mantenimiento e Integridad de Datos -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">⚙️ 3. Herramientas de Mantenimiento y Calidad de Datos</h3>
+      </div>
+      <div class="btn-group">
+        <button type="button" id="btnVerificarIntegridad" class="btn btn-secondary">
+          🔍 Verificar Integridad de Datos
+        </button>
+        <button type="button" id="btnDepurarFicticios" class="btn btn-danger">
+          🧹 Limpiar Registros de Prueba / Ficticios
+        </button>
+      </div>
+      <div id="mantenimientoResultado" style="margin-top:12px;font-size:12.5px;color:#334155;"></div>
+    </div>
+
+  </div>
+
+  <!-- Scripts del Núcleo Compartido -->
+  <script src="../js/motor_almacenamiento.js"></script>
+
+  <script>
+    "use strict";
+
+    document.addEventListener("DOMContentLoaded", function () {
+      actualizarDiagnostico();
+      configurarEventos();
+    });
+
+    async function actualizarDiagnostico() {
+      // 1. Diagnóstico de Casos Locales y Estadísticas Jefatura
+      const casosLocales = MotorAlmacenamiento.obtenerCasos();
+      document.getElementById("txtLocalConteo").textContent = `${casosLocales.length} registro(s)`;
+      const payload = localStorage.getItem(MotorAlmacenamiento.STORAGE_KEY) || "";
+      const kb = (new Blob([payload]).size / 1024).toFixed(1);
+      document.getElementById("txtLocalBytes").textContent = `${kb} KB`;
+
+      // Desglose por modalidad asistencial
+      let cInter = 0, cTele = 0, cConsult = 0;
+      casosLocales.forEach(c => {
+        const m = String(c.modalidad || "").toLowerCase();
+        if (m.includes("tele")) cTele++;
+        else if (m.includes("consultorio") || m.includes("ambulatorio")) cConsult++;
+        else cInter++;
+      });
+
+      document.getElementById("statJefaturaTotal").textContent = `${casosLocales.length} casos`;
+      document.getElementById("statJefaturaInter").textContent = cInter;
+      document.getElementById("statJefaturaTele").textContent = cTele;
+      document.getElementById("statJefaturaConsult").textContent = cConsult;
+
+      // 2. Diagnóstico de Microservicio Local
+      const badgeMicro = document.getElementById("badgeMicroservicio");
+      const cardMicro = document.getElementById("cardMicroservicio");
+      const txtRed = document.getElementById("txtMicroservicioRed");
+      const txtConteo = document.getElementById("txtMicroservicioConteo");
+      const txtFecha = document.getElementById("txtMicroservicioFecha");
+
+      badgeMicro.className = "badge sem-gris";
+      badgeMicro.textContent = "Verificando...";
+
+      const stHealth = await MotorAlmacenamiento.verificarMicroservicio();
+      if (!stHealth.online) {
+        badgeMicro.className = "badge sem-gris";
+        badgeMicro.textContent = "Opcional / No requerido";
+        cardMicro.style.borderLeftColor = "#94a3b8";
+        txtRed.textContent = "Modo Web Autónomo (Operando 100% en Navegador)";
+        txtConteo.textContent = "—";
+        txtFecha.textContent = "—";
+        return;
+      }
+
+      txtRed.textContent = "Conectado (127.0.0.1:8765)";
+      const stBackup = await MotorAlmacenamiento.obtenerEstadoRespaldoFisico();
+
+      if (stBackup && stBackup.ok && stBackup.exists) {
+        badgeMicro.className = stBackup.valid ? "badge sem-verde" : "badge sem-amarillo";
+        badgeMicro.textContent = stBackup.valid ? "Íntegro y Sincronizado" : "Requiere Verificación";
+        cardMicro.style.borderLeftColor = stBackup.valid ? "var(--sem-verde-fg)" : "var(--sem-amarillo-fg)";
+        txtConteo.textContent = `${stBackup.count || 0} registro(s) en disco`;
+        txtFecha.textContent = stBackup.modified ? new Date(stBackup.modified).toLocaleString("es-PE") : "—";
+      } else {
+        badgeMicro.className = "badge sem-amarillo";
+        badgeMicro.textContent = "Sin respaldo en disco";
+        cardMicro.style.borderLeftColor = "var(--sem-amarillo-fg)";
+        txtConteo.textContent = "0";
+        txtFecha.textContent = "Aún no se ha generado";
+      }
+    }
+
+    function configurarEventos() {
+      // Diagnóstico manual
+      document.getElementById("btnRefrescarDiagnostico").addEventListener("click", () => {
+        actualizarDiagnostico();
+        mostrarToast("Diagnóstico actualizado correctamente", "success");
+      });
+
+      // Crear respaldo físico
+      document.getElementById("btnCrearRespaldoFisico").addEventListener("click", async () => {
+        const btn = document.getElementById("btnCrearRespaldoFisico");
+        btn.disabled = true;
+        btn.textContent = "Creando respaldo en disco...";
+
+        const casos = MotorAlmacenamiento.obtenerCasos();
+        const res = await MotorAlmacenamiento.sincronizarConMicroservicio(casos, "respaldo_manual_usuario");
+
+        btn.disabled = false;
+        btn.textContent = "💾 Crear Respaldo Físico en Disco";
+
+        if (res && res.ok) {
+          mostrarToast(`Respaldo físico creado con éxito (${casos.length} casos).`, "success");
+          actualizarDiagnostico();
+        } else {
+          alert("El microservicio local es opcional y no está en ejecución.\n\nPara descargar su respaldo de forma 100% nativa en el navegador, utilice el botón 'Descargar Respaldo JSON' o 'Exportar a Excel (CSV)'.");
+        }
+      });
+
+      // 4. EXPORTACIÓN AVANZADA: Botón "Exportar a Excel (CSV)" y Botón "Descargar Respaldo JSON"
+      document.getElementById("btnDescargarCsv").addEventListener("click", () => MotorAlmacenamiento.descargarMatrizCsv());
+      document.getElementById("btnDescargarJson").addEventListener("click", () => MotorAlmacenamiento.descargarRespaldoJson());
+      document.getElementById("btnExportarCsvJefatura").addEventListener("click", () => MotorAlmacenamiento.descargarMatrizCsv());
+      document.getElementById("btnExportarJsonJefatura").addEventListener("click", () => MotorAlmacenamiento.descargarRespaldoJson());
+
+      // Recuperación desde microservicio
+      document.getElementById("btnRecuperarMicroservicio").addEventListener("click", async () => {
+        if (!confirm("¿Desea restaurar la base física desde el microservicio?\n\nLos registros en disco se fusionarán con la base actual sin perder información.")) {
+          return;
+        }
+
+        const res = await MotorAlmacenamiento.recuperarDesdeMicroservicio();
+        if (res.ok) {
+          alert(`Restauración completada con éxito.\n\nCasos recuperados del disco: ${res.recuperados}\nTotal disponible en el sistema: ${res.total}`);
+          actualizarDiagnostico();
+        } else {
+          alert(`No se pudo restaurar desde el microservicio:\n${res.error}`);
+        }
+      });
+
+      // Arrastre / carga de archivo JSON
+      const dropzone = document.getElementById("dropzoneJson");
+      const inputFile = document.getElementById("inputFileJson");
+
+      dropzone.addEventListener("click", () => inputFile.click());
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = "var(--hnch-blue)";
+      });
+
+      dropzone.addEventListener("dragleave", () => {
+        dropzone.style.borderColor = "var(--hnch-border-focus)";
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = "var(--hnch-border-focus)";
+        if (e.dataTransfer.files.length) {
+          procesarArchivoJson(e.dataTransfer.files[0]);
+        }
+      });
+
+      inputFile.addEventListener("change", () => {
+        if (inputFile.files.length) {
+          procesarArchivoJson(inputFile.files[0]);
+        }
+      });
+
+      // Mantenimiento
+      document.getElementById("btnVerificarIntegridad").addEventListener("click", verificarIntegridad);
+      document.getElementById("btnDepurarFicticios").addEventListener("click", depurarFicticios);
+    }
+
+    function procesarArchivoJson(file) {
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        alert("Por favor seleccione un archivo con formato .json válido.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const contenido = e.target.result;
+        const res = MotorAlmacenamiento.importarJson(contenido);
+        if (res.ok) {
+          alert(`Importación completada con éxito.\n\nCasos importados del archivo: ${res.importados}\nTotal actual en la base de datos: ${res.total}`);
+          actualizarDiagnostico();
+        } else {
+          alert(`Error al importar el archivo JSON:\n${res.error}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function verificarIntegridad() {
+      const casos = MotorAlmacenamiento.obtenerCasos();
+      let incompletos = 0;
+      let sinDiagnostico = 0;
+
+      casos.forEach(c => {
+        if (!c.historia_clinica || !c.nombre_paciente) incompletos++;
+        if (!c.diagnostico_1 && !c.agente_principal) sinDiagnostico++;
+      });
+
+      const msg = `
+        <div style="background:#f1f5f9;padding:12px;border-radius:8px;border-left:4px solid var(--hnch-blue);">
+          <b>Resultados de la Verificación de Calidad:</b><br>
+          • Total de casos evaluados: <b>${casos.length}</b><br>
+          • Casos con datos filiatorios completos: <b>${casos.length - incompletos}</b><br>
+          • Casos con datos filiatorios parciales: <b>${incompletos}</b><br>
+          • Casos sin agente o diagnóstico registrado: <b>${sinDiagnostico}</b>
+        </div>
+      `;
+      document.getElementById("mantenimientoResultado").innerHTML = msg;
+    }
+
+    function depurarFicticios() {
+      const casos = MotorAlmacenamiento.obtenerCasos();
+      const limpios = casos.filter(c => {
+        const nom = String(c.nombre_paciente || "").toUpperCase();
+        return !nom.includes("PACIENTE FICTICIO") && !nom.includes("TEST") && !nom.includes("PRUEBA DEMO");
+      });
+
+      const eliminados = casos.length - limpios.length;
+      if (eliminados === 0) {
+        alert("No se detectaron casos de prueba o ficticios en la base actual.");
+        return;
+      }
+
+      if (confirm(`Se detectaron ${eliminados} caso(s) de prueba o ficticios.\n\n¿Desea eliminarlos permanentemente?`)) {
+        MotorAlmacenamiento.guardarCasos(limpios, { motivo: "depuracion_ficticios" });
+        actualizarDiagnostico();
+        alert(`Se han depurado ${eliminados} registros. La base actual contiene ${limpios.length} casos.`);
+      }
+    }
+
+    function mostrarToast(mensaje, tipo = "success") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${tipo}`;
+      toast.style.position = "fixed";
+      toast.style.bottom = "20px";
+      toast.style.right = "20px";
+      toast.style.zIndex = "99999";
+      toast.innerHTML = `<span>${mensaje}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+  </script>
+</body>
+</html>

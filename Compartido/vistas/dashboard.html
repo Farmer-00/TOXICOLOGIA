@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DASHBOARD EPIDEMIOLÓGICO — CIAT HNCH</title>
+  <link rel="icon" type="image/x-icon" href="../../Centro_Toxicologico_HNCH.ico">
+  <link rel="stylesheet" href="../css/estilos_base.css">
+  <style>
+    /* Estilos Específicos del Dashboard */
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Barra de Controles y Filtros Múltiples */
+    .dashboard-controls-card {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--hnch-shadow-sm);
+    }
+
+    .controls-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+    .controls-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hnch-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-selector-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .module-checkbox-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .module-checkbox-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .module-checkbox-btn input[type="checkbox"] {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--hnch-navy);
+    }
+
+    .module-checkbox-btn.active {
+      background: #eef6ff;
+      border-color: var(--hnch-blue);
+      color: var(--hnch-navy);
+      box-shadow: 0 1px 3px rgba(47, 117, 181, 0.18);
+    }
+
+    .preset-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #f1f5f9;
+      color: var(--hnch-navy);
+      border-color: #94a3b8;
+    }
+
+    /* Grilla de KPIs */
+    .dashboard-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-stat-card {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-shadow: var(--hnch-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--hnch-navy);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--hnch-shadow-md);
+    }
+
+    .kpi-stat-card.mod-inter { border-left-color: #17365d; }
+    .kpi-stat-card.mod-tele { border-left-color: #0284c7; }
+    .kpi-stat-card.mod-consult { border-left-color: #0d9488; }
+    .kpi-stat-card.critico { border-left-color: #dc2626; }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 6px 0 2px;
+    }
+
+    .kpi-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .kpi-pct {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .kpi-desc {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* Grilla de Gráficos */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      box-shadow: var(--hnch-shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hnch-navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Tabla Comparativa */
+    .table-card {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      box-shadow: var(--hnch-shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .table-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hnch-navy);
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-chart-msg {
+      color: #94a3b8;
+      font-size: 13px;
+      font-style: italic;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .module-selector-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado Institucional -->
+  <header class="header-institutional">
+    <div class="header-inner">
+      <div class="brand-section">
+        <img src="../../Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" class="brand-logo" onerror="this.src='../../Centro_Toxicologico_HNCH.ico'">
+        <div class="brand-titles">
+          <h1>HOSPITAL NACIONAL CAYETANO HEREDIA — CIAT</h1>
+          <div class="subtitle">
+            <span>Centro de Información y Asistencia Toxicológica</span>
+            <span class="brand-badge">Dashboard Epidemiológico</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../../index.html" class="btn-portal-back" id="btn-portal-principal">
+          • Volver al Portal Principal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal del Dashboard -->
+  <main class="dashboard-container">
+
+    <!-- 1. Tarjeta de Controles y Filtros Dinámicos de Módulo -->
+    <section class="dashboard-controls-card">
+      <div class="controls-header">
+        <div class="controls-title">
+          <span>🎛️ Filtro Interactivo de Modalidades Asistenciales</span>
+          <span style="font-size:11.5px;font-weight:400;color:#64748b;">(Seleccione 1, 2 o los 3 módulos simultáneamente)</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="preset-btn" id="btnPresetTodos">✓ Todos los Módulos</button>
+          <button type="button" class="preset-btn" id="btnPresetInter">🏥 Solo Interconsulta</button>
+          <button type="button" class="preset-btn" id="btnPresetTele">📞 Solo Teleinterconsulta</button>
+          <button type="button" class="preset-btn" id="btnPresetConsult">🩺 Solo Consultorio</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+        <!-- Casillas de Selección Múltiple -->
+        <div class="module-selector-group">
+          <label class="module-checkbox-btn active" id="lblCheckInter">
+            <input type="checkbox" id="chkInterconsulta" checked>
+            <span>🏥 Interconsulta Hospitalaria</span>
+          </label>
+          <label class="module-checkbox-btn active" id="lblCheckTele">
+            <input type="checkbox" id="chkTeleinterconsulta" checked>
+            <span>📞 Teleinterconsulta</span>
+          </label>
+          <label class="module-checkbox-btn active" id="lblCheckConsult">
+            <input type="checkbox" id="chkConsultorio" checked>
+            <span>🩺 Consultorio Externo</span>
+          </label>
+        </div>
+
+        <!-- Filtros Secundarios y Actualización -->
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <select id="filtroTemporal" class="form-control" style="font-size:12px;padding:6px 10px;width:auto;">
+            <option value="todos">📅 Todo el histórico</option>
+            <option value="30d">Últimos 30 días</option>
+            <option value="7d">Últimos 7 días</option>
+            <option value="anio">Año en curso</option>
+          </select>
+          <button type="button" id="btnRefrescar" class="btn btn-secondary btn-sm" title="Actualizar datos desde el almacenamiento local">
+            🔄 Refrescar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tarjetas Resumen de Métricas (KPIs) -->
+    <section class="dashboard-kpi-grid">
+      <div class="kpi-stat-card">
+        <span class="kpi-label">Casos Seleccionados</span>
+        <div class="kpi-value-row">
+          <span class="kpi-number" id="kpiCasosSeleccionados">0</span>
+          <span class="kpi-pct" id="kpiPctDelTotal">100%</span>
+        </div>
+        <span class="kpi-desc" id="kpiDescFiltro">De un total de 0 casos en base</span>
+      </div>
+
+      <div class="kpi-stat-card mod-inter">
+        <span class="kpi-label">🏥 Interconsulta</span>
+        <div class="kpi-value-row">
+          <span class="kpi-number" id="kpiInterNum">0</span>
+          <span class="kpi-pct" id="kpiInterPct">0%</span>
+        </div>
+        <span class="kpi-desc">Atención en Hospitalización/UCI</span>
+      </div>
+
+      <div class="kpi-stat-card mod-tele">
+        <span class="kpi-label">📞 Teleinterconsulta</span>
+        <div class="kpi-value-row">
+          <span class="kpi-number" id="kpiTeleNum">0</span>
+          <span class="kpi-pct" id="kpiTelePct">0%</span>
+        </div>
+        <span class="kpi-desc">Soporte a IPRESS a nivel nacional</span>
+      </div>
+
+      <div class="kpi-stat-card mod-consult">
+        <span class="kpi-label">🩺 Consultorio Externo</span>
+        <div class="kpi-value-row">
+          <span class="kpi-number" id="kpiConsultNum">0</span>
+          <span class="kpi-pct" id="kpiConsultPct">0%</span>
+        </div>
+        <span class="kpi-desc">Seguimiento y patología ocupacional</span>
+      </div>
+
+      <div class="kpi-stat-card critico">
+        <span class="kpi-label">⚠️ Casos Críticos</span>
+        <div class="kpi-value-row">
+          <span class="kpi-number" id="kpiCriticosNum" style="color:#dc2626;">0</span>
+          <span class="kpi-pct" id="kpiCriticosPct" style="color:#dc2626;">0%</span>
+        </div>
+        <span class="kpi-desc">Escala PSS $\ge$ 3 o POP Grave</span>
+      </div>
+    </section>
+
+    <!-- 3. Grilla de Gráficos Dinámicos (HTML5 Canvas Autónomo) -->
+    <section class="charts-grid">
+      
+      <!-- Gráfico 1: Distribución por Modalidad (Dona Interactiva) -->
+      <article class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">🍩 Distribución por Modalidad de Atención</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="preset-btn" id="btnToggleTipoGrafico" style="font-size:11px;padding:4px 8px;">
+              📊 Cambiar a Barras
+            </button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrapper">
+          <canvas id="canvasModalidad"></canvas>
+        </div>
+        <div class="chart-legend" id="legendModalidad"></div>
+      </article>
+
+      <!-- Gráfico 2: Severidad Clínica (Escalas PSS / POP) -->
+      <article class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">🚦 Distribución por Severidad Toxicológica (PSS / POP)</div>
+          <span style="font-size:11.5px;color:#64748b;">Triaje Especializado</span>
+        </div>
+        <div class="chart-canvas-wrapper">
+          <canvas id="canvasSeveridad"></canvas>
+        </div>
+        <div class="chart-legend" id="legendSeveridad"></div>
+      </article>
+
+      <!-- Gráfico 3: Principales Agentes Toxicológicos -->
+      <article class="chart-card" style="grid-column: 1 / -1;">
+        <div class="chart-header">
+          <div class="chart-title">🧪 Agentes Toxicológicos y Diagnósticos Más Frecuentes</div>
+          <span style="font-size:11.5px;color:#64748b;">Top 6 Agentes en el Segmento Seleccionado</span>
+        </div>
+        <div class="chart-canvas-wrapper" style="height:280px;">
+          <canvas id="canvasAgentes"></canvas>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- 4. Tabla de Métricas Comparativas Consolidadas -->
+    <section class="table-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">📋 Resumen Operativo Comparativo por Módulo</h3>
+        <a href="casos_registrados.html" class="btn btn-secondary btn-sm">
+          👁️ Ver Lista Completa en Casos Registrados →
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="table-clinical" style="font-size:12.5px;">
+          <thead>
+            <tr>
+              <th>Modalidad Asistencial</th>
+              <th style="text-align:center;">Total Casos</th>
+              <th style="text-align:center;">% del Segmento</th>
+              <th style="text-align:center;">Casos Críticos (PSS $\ge$ 3)</th>
+              <th style="text-align:center;">Pediatría (&lt; 18a)</th>
+              <th>Agente Más Frecuente</th>
+              <th style="text-align:center;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyResumenModulos">
+            <!-- Renderizado dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Capa de Datos y Persistencia Compartida -->
+  <script src="../js/motor_almacenamiento.js"></script>
+
+  <!-- Lógica Reactiva del Dashboard -->
+  <script>
+    (function () {
+      "use strict";
+
+      // Estado Global del Dashboard
+      let todosLosCasos = [];
+      let casosFiltrados = [];
+      let tipoGraficoModalidad = "donut"; // "donut" o "bar"
+
+      // Elementos DOM
+      const chkInter = document.getElementById("chkInterconsulta");
+      const chkTele = document.getElementById("chkTeleinterconsulta");
+      const chkConsult = document.getElementById("chkConsultorio");
+
+      const lblInter = document.getElementById("lblCheckInter");
+      const lblTele = document.getElementById("lblCheckTele");
+      const lblConsult = document.getElementById("lblCheckConsult");
+
+      const filtroTemporal = document.getElementById("filtroTemporal");
+      const btnRefrescar = document.getElementById("btnRefrescar");
+      const btnToggleGrafico = document.getElementById("btnToggleTipoGrafico");
+
+      // Presets
+      document.getElementById("btnPresetTodos").addEventListener("click", () => setModulos(true, true, true));
+      document.getElementById("btnPresetInter").addEventListener("click", () => setModulos(true, false, false));
+      document.getElementById("btnPresetTele").addEventListener("click", () => setModulos(false, true, false));
+      document.getElementById("btnPresetConsult").addEventListener("click", () => setModulos(false, false, true));
+
+      // Eventos de Filtro
+      [chkInter, chkTele, chkConsult].forEach(chk => {
+        chk.addEventListener("change", function () {
+          actualizarClasesCheckboxes();
+          procesarYRenderizar();
+        });
+      });
+
+      filtroTemporal.addEventListener("change", procesarYRenderizar);
+      btnRefrescar.addEventListener("click", cargarDatos);
+
+      if (btnToggleGrafico) {
+        btnToggleGrafico.addEventListener("click", function () {
+          tipoGraficoModalidad = (tipoGraficoModalidad === "donut") ? "bar" : "donut";
+          btnToggleGrafico.textContent = (tipoGraficoModalidad === "donut") ? "📊 Cambiar a Barras" : "🍩 Cambiar a Dona";
+          dibujarGraficoModalidad();
+        });
+      }
+
+      function setModulos(inter, tele, consult) {
+        chkInter.checked = inter;
+        chkTele.checked = tele;
+        chkConsult.checked = consult;
+        actualizarClasesCheckboxes();
+        procesarYRenderizar();
+      }
+
+      function actualizarClasesCheckboxes() {
+        lblInter.classList.toggle("active", chkInter.checked);
+        lblTele.classList.toggle("active", chkTele.checked);
+        lblConsult.classList.toggle("active", chkConsult.checked);
+      }
+
+      /**
+       * Normaliza y clasifica la modalidad
+       */
+      function clasificarModalidad(m) {
+        const str = String(m || "").toLowerCase();
+        if (str.includes("tele")) return "teleinterconsulta";
+        if (str.includes("consultorio") || str.includes("ambulatorio")) return "consultorio";
+        return "interconsulta";
+      }
+
+      /**
+       * Carga los casos desde el motor centralizado
+       */
+      function cargarDatos() {
+        todosLosCasos = MotorAlmacenamiento.obtenerCasos();
+        procesarYRenderizar();
+      }
+
+      /**
+       * Filtra los casos según módulos y rango temporal
+       */
+      function procesarYRenderizar() {
+        const selInter = chkInter.checked;
+        const selTele = chkTele.checked;
+        const selConsult = chkConsult.checked;
+        const rango = filtroTemporal.value;
+
+        const ahora = new Date();
+
+        casosFiltrados = todosLosCasos.filter(c => {
+          // 1. Filtro por Modalidad (Selección múltiple de 1, 2 o 3)
+          const mod = clasificarModalidad(c.modalidad);
+          if (mod === "interconsulta" && !selInter) return false;
+          if (mod === "teleinterconsulta" && !selTele) return false;
+          if (mod === "consultorio" && !selConsult) return false;
+
+          // 2. Filtro Temporal
+          if (rango !== "todos") {
+            const fechaStr = c.fecha_hora_registro || c.fecha_ingreso_hospitalario || c.fecha_atencion || c.fecha;
+            if (!fechaStr) return true; // Incluir si no tiene fecha explícita
+            const fReg = new Date(fechaStr);
+            if (isNaN(fReg.getTime())) return true;
+
+            const diffDias = (ahora - fReg) / (1000 * 60 * 60 * 24);
+            if (rango === "7d" && diffDias > 7) return false;
+            if (rango === "30d" && diffDias > 30) return false;
+            if (rango === "anio" && fReg.getFullYear() !== ahora.getFullYear()) return false;
+          }
+
+          return true;
+        });
+
+        actualizarKpis();
+        dibujarGraficoModalidad();
+        dibujarGraficoSeveridad();
+        dibujarGraficoAgentes();
+        renderizarTablaComparativa();
+      }
+
+      /**
+       * Actualiza las tarjetas de KPIs
+       */
+      function actualizarKpis() {
+        const totalBase = todosLosCasos.length;
+        const totalSel = casosFiltrados.length;
+        const pctSel = totalBase > 0 ? Math.round((totalSel / totalBase) * 100) : 0;
+
+        let cInter = 0, cTele = 0, cConsult = 0, cCrit = 0;
+
+        casosFiltrados.forEach(c => {
+          const mod = clasificarModalidad(c.modalidad);
+          if (mod === "interconsulta") cInter++;
+          else if (mod === "teleinterconsulta") cTele++;
+          else if (mod === "consultorio") cConsult++;
+
+          const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+          const pop = parseInt(String(c.pop_score || ""), 10);
+          if (pss >= 3 || pop >= 8) cCrit++;
+        });
+
+        document.getElementById("kpiCasosSeleccionados").textContent = totalSel;
+        document.getElementById("kpiPctDelTotal").textContent = `${pctSel}%`;
+        document.getElementById("kpiDescFiltro").textContent = `De un total de ${totalBase} casos en el sistema`;
+
+        document.getElementById("kpiInterNum").textContent = cInter;
+        document.getElementById("kpiInterPct").textContent = totalSel > 0 ? `${Math.round((cInter / totalSel) * 100)}%` : "0%";
+
+        document.getElementById("kpiTeleNum").textContent = cTele;
+        document.getElementById("kpiTelePct").textContent = totalSel > 0 ? `${Math.round((cTele / totalSel) * 100)}%` : "0%";
+
+        document.getElementById("kpiConsultNum").textContent = cConsult;
+        document.getElementById("kpiConsultPct").textContent = totalSel > 0 ? `${Math.round((cConsult / totalSel) * 100)}%` : "0%";
+
+        document.getElementById("kpiCriticosNum").textContent = cCrit;
+        document.getElementById("kpiCriticosPct").textContent = totalSel > 0 ? `${Math.round((cCrit / totalSel) * 100)}%` : "0%";
+      }
+
+      /* ==========================================================================
+         RENDERIZADOR DE CANVAS EN ALTA RESOLUCIÓN (RETINA DISPLAY)
+         ========================================================================== */
+      function configurarCanvasHiDPI(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(rect.width, 300) * dpr;
+        canvas.height = Math.max(rect.height, 220) * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        return { ctx, width: rect.width || 300, height: rect.height || 220 };
+      }
+
+      /**
+       * 1. Gráfico de Modalidades (Dona o Barras)
+       */
+      function dibujarGraficoModalidad() {
+        const canvas = document.getElementById("canvasModalidad");
+        const legend = document.getElementById("legendModalidad");
+        if (!canvas) return;
+
+        const { ctx, width, height } = configurarCanvasHiDPI(canvas);
+        ctx.clearRect(0, 0, width, height);
+
+        let cInter = 0, cTele = 0, cConsult = 0;
+        casosFiltrados.forEach(c => {
+          const mod = clasificarModalidad(c.modalidad);
+          if (mod === "interconsulta") cInter++;
+          else if (mod === "teleinterconsulta") cTele++;
+          else if (mod === "consultorio") cConsult++;
+        });
+
+        const total = cInter + cTele + cConsult;
+        const datos = [
+          { label: "Interconsulta", valor: cInter, color: "#17365d" },
+          { label: "Teleinterconsulta", valor: cTele, color: "#0284c7" },
+          { label: "Consultorio Externo", valor: cConsult, color: "#0d9488" }
+        ].filter(d => d.valor > 0 || (chkInter.checked && d.label.includes("Inter")) || (chkTele.checked && d.label.includes("Tele")) || (chkConsult.checked && d.label.includes("Consultorio")));
+
+        if (total === 0) {
+          ctx.font = "13px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#94a3b8";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("No hay casos registrados en los módulos seleccionados.", width / 2, height / 2);
+          legend.innerHTML = "";
+          return;
+        }
+
+        if (tipoGraficoModalidad === "donut") {
+          // DIBUJO DE DONA
+          const cx = width / 2;
+          const cy = height / 2;
+          const radioExt = Math.min(cx, cy) - 16;
+          const radioInt = radioExt * 0.58;
+
+          let anguloInicio = -Math.PI / 2;
+
+          datos.forEach(d => {
+            const porc = d.valor / total;
+            const anguloFin = anguloInicio + (porc * Math.PI * 2);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radioExt, anguloInicio, anguloFin);
+            ctx.arc(cx, cy, radioInt, anguloFin, anguloInicio, true);
+            ctx.closePath();
+            ctx.fillStyle = d.color;
+            ctx.fill();
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            anguloInicio = anguloFin;
+          });
+
+          // Texto central
+          ctx.font = "bold 22px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#1e293b";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(total, cx, cy - 8);
+
+          ctx.font = "11px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#64748b";
+          ctx.fillText("Casos", cx, cy + 12);
+        } else {
+          // DIBUJO DE BARRAS VERTICALES
+          const padX = 50;
+          const padY = 30;
+          const chartW = width - padX * 2;
+          const chartH = height - padY * 2;
+
+          const maxVal = Math.max(...datos.map(d => d.valor), 1);
+          const barW = Math.min(chartW / (datos.length * 1.8), 60);
+          const step = chartW / datos.length;
+
+          datos.forEach((d, i) => {
+            const barH = (d.valor / maxVal) * (chartH - 20);
+            const x = padX + i * step + (step - barW) / 2;
+            const y = height - padY - barH;
+
+            // Barra con bordes redondeados superiores
+            ctx.fillStyle = d.color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
+            ctx.fill();
+
+            // Valor sobre la barra
+            ctx.font = "bold 12px 'Segoe UI', sans-serif";
+            ctx.fillStyle = "#1e293b";
+            ctx.textAlign = "center";
+            ctx.fillText(d.valor, x + barW / 2, y - 6);
+
+            // Etiqueta
+            ctx.font = "11px 'Segoe UI', sans-serif";
+            ctx.fillStyle = "#475569";
+            const shortLabel = d.label.split(" ")[0];
+            ctx.fillText(shortLabel, x + barW / 2, height - padY + 16);
+          });
+        }
+
+        // Leyenda
+        legend.innerHTML = datos.map(d => {
+          const p = Math.round((d.valor / total) * 100);
+          return `
+            <div class="legend-item">
+              <span class="legend-color" style="background:${d.color};"></span>
+              <span>${d.label}: <b>${d.valor}</b> (${p}%)</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      /**
+       * 2. Gráfico de Severidad Clínica (PSS / POP)
+       */
+      function dibujarGraficoSeveridad() {
+        const canvas = document.getElementById("canvasSeveridad");
+        const legend = document.getElementById("legendSeveridad");
+        if (!canvas) return;
+
+        const { ctx, width, height } = configurarCanvasHiDPI(canvas);
+        ctx.clearRect(0, 0, width, height);
+
+        let cLeve = 0, cMod = 0, cGrave = 0;
+        casosFiltrados.forEach(c => {
+          const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+          const pop = parseInt(String(c.pop_score || ""), 10);
+          if (pss >= 3 || pop >= 8) cGrave++;
+          else if (pss === 2 || (pop >= 4 && pop <= 7)) cMod++;
+          else cLeve++;
+        });
+
+        const total = cLeve + cMod + cGrave;
+        const datos = [
+          { label: "Leve (PSS 0-1)", valor: cLeve, color: "#16a34a" },
+          { label: "Moderado (PSS 2)", valor: cMod, color: "#d97706" },
+          { label: "Grave / Amenaza (PSS 3-4)", valor: cGrave, color: "#dc2626" }
+        ];
+
+        if (total === 0) {
+          ctx.font = "13px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#94a3b8";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("No hay registros disponibles para el análisis.", width / 2, height / 2);
+          legend.innerHTML = "";
+          return;
+        }
+
+        // Barras Horizontales con Semáforo
+        const padX = 24;
+        const padTop = 30;
+        const barH = 26;
+        const gap = 24;
+        const maxVal = Math.max(...datos.map(d => d.valor), 1);
+        const dispW = width - padX * 2 - 130;
+
+        datos.forEach((d, i) => {
+          const y = padTop + i * (barH + gap);
+          const barW = Math.max((d.valor / maxVal) * dispW, (d.valor > 0 ? 8 : 2));
+
+          // Etiqueta a la izquierda
+          ctx.font = "bold 12px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(d.label, padX, y + barH / 2);
+
+          // Barra de fondo gris
+          ctx.fillStyle = "#f1f5f9";
+          ctx.beginPath();
+          ctx.roundRect(padX + 130, y, dispW, barH, 5);
+          ctx.fill();
+
+          // Barra coloreada
+          if (d.valor > 0) {
+            ctx.fillStyle = d.color;
+            ctx.beginPath();
+            ctx.roundRect(padX + 130, y, barW, barH, 5);
+            ctx.fill();
+          }
+
+          // Valor y porcentaje a la derecha
+          const p = Math.round((d.valor / total) * 100);
+          ctx.font = "bold 12px 'Segoe UI', sans-serif";
+          ctx.fillStyle = d.valor > 0 ? d.color : "#94a3b8";
+          ctx.textAlign = "left";
+          ctx.fillText(`${d.valor} (${p}%)`, padX + 130 + barW + 8, y + barH / 2);
+        });
+
+        // Leyenda
+        legend.innerHTML = datos.map(d => `
+          <div class="legend-item">
+            <span class="legend-color" style="background:${d.color};"></span>
+            <span>${d.label}: <b>${d.valor}</b></span>
+          </div>
+        `).join("");
+      }
+
+      /**
+       * 3. Gráfico de Principales Agentes Toxicológicos
+       */
+      function dibujarGraficoAgentes() {
+        const canvas = document.getElementById("canvasAgentes");
+        if (!canvas) return;
+
+        const { ctx, width, height } = configurarCanvasHiDPI(canvas);
+        ctx.clearRect(0, 0, width, height);
+
+        const conteoMap = {};
+        casosFiltrados.forEach(c => {
+          const ag = String(c.agente_principal || c.grupo_toxico || "No identificado").trim();
+          conteoMap[ag] = (conteoMap[ag] || 0) + 1;
+        });
+
+        const sorted = Object.entries(conteoMap)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6);
+
+        if (sorted.length === 0) {
+          ctx.font = "13px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#94a3b8";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("No hay agentes toxicológicos registrados.", width / 2, height / 2);
+          return;
+        }
+
+        const total = casosFiltrados.length;
+        const maxVal = Math.max(...sorted.map(s => s[1]), 1);
+
+        const padLeft = 190;
+        const padRight = 80;
+        const barH = 22;
+        const gap = 16;
+        const startY = 24;
+        const dispW = width - padLeft - padRight;
+
+        sorted.forEach(([agente, cant], i) => {
+          const y = startY + i * (barH + gap);
+          const barW = Math.max((cant / maxVal) * dispW, 8);
+
+          // Nombre del agente truncado
+          ctx.font = "600 12px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#1e293b";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          let label = agente;
+          if (label.length > 24) label = label.substring(0, 22) + "...";
+          ctx.fillText(label, padLeft - 12, y + barH / 2);
+
+          // Fondo barra
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.roundRect(padLeft, y, dispW, barH, 4);
+          ctx.fill();
+
+          // Barra
+          ctx.fillStyle = "#2f75b5";
+          ctx.beginPath();
+          ctx.roundRect(padLeft, y, barW, barH, 4);
+          ctx.fill();
+
+          // Conteo y %
+          const pct = Math.round((cant / total) * 100);
+          ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#17365d";
+          ctx.textAlign = "left";
+          ctx.fillText(`${cant} casos (${pct}%)`, padLeft + barW + 8, y + barH / 2);
+        });
+      }
+
+      /**
+       * 4. Renderizado de Tabla Comparativa
+       */
+      function renderizarTablaComparativa() {
+        const tbody = document.getElementById("tbodyResumenModulos");
+        if (!tbody) return;
+
+        const totalSel = casosFiltrados.length;
+        const modalidades = [
+          { clave: "interconsulta", nombre: "🏥 Interconsulta Hospitalaria", badge: "badge-interconsulta" },
+          { clave: "teleinterconsulta", nombre: "📞 Teleinterconsulta", badge: "badge-teleinterconsulta" },
+          { clave: "consultorio", nombre: "🩺 Consultorio Externo", badge: "badge-consultorio" }
+        ];
+
+        tbody.innerHTML = modalidades.map(m => {
+          const sub = casosFiltrados.filter(c => clasificarModalidad(c.modalidad) === m.clave);
+          const cant = sub.length;
+          const pct = totalSel > 0 ? Math.round((cant / totalSel) * 100) : 0;
+
+          let crit = 0;
+          let ped = 0;
+          const agentes = {};
+
+          sub.forEach(c => {
+            const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+            const pop = parseInt(String(c.pop_score || ""), 10);
+            if (pss >= 3 || pop >= 8) crit++;
+
+            const edad = parseInt(String(c.edad_anios || ""), 10);
+            if (!isNaN(edad) && edad < 18) ped++;
+
+            const ag = c.agente_principal || c.grupo_toxico;
+            if (ag) agentes[ag] = (agentes[ag] || 0) + 1;
+          });
+
+          const agMasFrec = Object.entries(agentes).sort((a, b) => b[1] - a[1])[0];
+          const txtAgente = agMasFrec ? `<b>${agMasFrec[0]}</b> (${agMasFrec[1]})` : "—";
+
+          return `
+            <tr>
+              <td>
+                <span class="badge ${m.badge}">${m.nombre}</span>
+              </td>
+              <td style="text-align:center;font-weight:700;font-size:14px;color:var(--hnch-navy);">${cant}</td>
+              <td style="text-align:center;font-weight:600;">${pct}%</td>
+              <td style="text-align:center;color:${crit > 0 ? '#dc2626' : '#64748b'};font-weight:700;">${crit}</td>
+              <td style="text-align:center;color:#0284c7;font-weight:700;">${ped}</td>
+              <td>${txtAgente}</td>
+              <td style="text-align:center;">
+                <a href="casos_registrados.html?mod=${m.clave}" class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:11px;">
+                  Filtrar casos ➔
+                </a>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Inicialización
+      window.addEventListener("DOMContentLoaded", function () {
+        actualizarClasesCheckboxes();
+        cargarDatos();
+
+        // Suscripción reactiva ante cambios en almacenamiento local
+        if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.suscribirCambios === "function") {
+          MotorAlmacenamiento.suscribirCambios(function (nuevosCasos) {
+            todosLosCasos = nuevosCasos;
+            procesarYRenderizar();
+          });
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>

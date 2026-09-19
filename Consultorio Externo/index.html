@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIAT — Consultorio Externo Toxicológico | HNCH V2.0</title>
+  <link rel="icon" type="image/x-icon" href="../Centro_Toxicologico_HNCH.ico">
+  <link rel="stylesheet" href="../Compartido/css/estilos_base.css">
+  <link rel="stylesheet" href="css/consultorio.css">
+</head>
+<body>
+
+  <!-- ==========================================================================
+       ENCABEZADO INSTITUCIONAL HNCH - CIAT
+       ========================================================================== -->
+  <header class="header-institutional">
+    <div class="header-inner">
+      <div class="brand-section">
+        <img src="../Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-titles">
+          <h1>HOSPITAL NACIONAL CAYETANO HEREDIA — CIAT</h1>
+          <div class="subtitle">
+            <span>Centro de Información y Asistencia Toxicológica</span>
+            <span class="brand-badge">Consultorio Externo Especializado</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../index.html" class="btn-portal-back" id="btn-portal-principal">
+          ← Volver al Portal Principal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+
+    <!-- ==========================================================================
+         BANNER INFORMATIVO Y RESUMEN KPI
+         ========================================================================== -->
+    <div class="ce-banner">
+      <div class="ce-banner-info">
+        <h2>🩺 MÓDULO DE CONSULTORIO EXTERNO TOXICOLÓGICO</h2>
+        <p>Evaluación médica ambulatoria especializada: secuelas de intoxicaciones agudas, toxicología ocupacional (metales pesados, plaguicidas, disolventes) y seguimiento toxicológico-psiquiátrico.</p>
+      </div>
+      <div class="ce-banner-kpis">
+        <div class="kpi-pill">
+          <div class="kpi-val" id="kpi_total_consultas">0</div>
+          <div class="kpi-lbl">Consultas registradas</div>
+        </div>
+        <div class="kpi-pill">
+          <div class="kpi-val" id="kpi_ocupacionales">0</div>
+          <div class="kpi-lbl">Casos Ocupacionales</div>
+        </div>
+        <div class="kpi-pill">
+          <div class="kpi-val" id="kpi_sad_alto">0</div>
+          <div class="kpi-lbl">SAD PERSONS Alto</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         BARRA DE INTEGRACIÓN CON DNI Y BUSCADOR COMPARTIDO (ESTANDARIZADA)
+         ========================================================================== -->
+    <div class="dni-search-card">
+      <div class="dni-search-header">
+        <h3>🔍 Búsqueda de Paciente por DNI / Historia Clínica (Compartido CIAT)</h3>
+        <span style="font-size: 11.5px; color: var(--text-muted);">
+          Motor unificado: <code>BuscadorDNI.buscar(dni)</code>
+        </span>
+      </div>
+      <div class="dni-search-box">
+        <div style="min-width: 140px;">
+          <select id="buscarTipoDoc" class="dni-select-doc">
+            <option value="DNI">DNI (8 dígitos)</option>
+            <option value="CE">Carné de Extranjería</option>
+            <option value="PASAPORTE">Pasaporte</option>
+            <option value="SD">Sin Documento</option>
+          </select>
+        </div>
+        <div class="dni-input-group">
+          <span class="dni-input-icon">🪪</span>
+          <input type="text" id="search_dni_input" placeholder="Ej. 46892314" maxlength="15">
+        </div>
+        <button type="button" class="btn-dni-search" id="btn_search_dni">
+          🔍 Buscar DNI
+        </button>
+        <button type="button" class="btn-clear-form" id="btn_clear_form" style="margin-left:auto;">
+          🧹 Limpiar Formulario
+        </button>
+      </div>
+
+      <!-- Panel de resultados e historial previo -->
+      <div class="dni-history-panel" id="dni_history_panel">
+        <div class="dni-history-header">
+          <h4>📋 Historial Toxicológico Detectado en el Sistema (<span id="dni_history_count">0</span>)</h4>
+          <span style="font-size: 11px; color:#17365d; font-weight:700;">Base Compartida HNCH</span>
+        </div>
+        <div class="dni-records-list" id="dni_records_list">
+          <!-- Dinámico -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner de estado del servicio (Modo Nativo Autónomo - Azul Institucional) -->
+    <div id="service_status_banner" style="display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:8px; margin-bottom:16px; font-size:12.5px; background:#f0f4f9; border:1px solid #d7dfeb; border-left:4px solid #17365d; color:#17365d;">
+      <span style="font-size:16px;">ℹ️</span>
+      <span><b>Modo Nativo Autónomo:</b> Sistema clínico 100% activo en navegador. Persistencia unificada local y emisión nativa de documentos sin requerir microservicios externos.</span>
+    </div>
+
+    <!-- ==========================================================================
+         PESTAÑAS DE NAVEGACIÓN CLÍNICA
+         ========================================================================== -->
+    <div class="clinical-tabs">
+      <button type="button" class="clinical-tab active" data-tab="tab-identificacion">
+        📋 1. Identificación & Cita
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-ocupacional">
+        🏭 2. Ámbito Laboral & Exposición
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-antecedentes">
+        🩺 3. Antecedentes & Alergias
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-somatometria">
+        ⚖️ 4. Somatometría & IMC Auto
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-sadpersons">
+        🧠 5. Escala SAD PERSONS
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-laboratorio">
+        🔬 6. Laboratorio de Control
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-diagnostico">
+        📑 7. Diagnóstico CIE-10
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-plan">
+        🗓️ 8. Plan & Contra-referencia
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-casos">
+        📋 9. Consultas Registradas
+      </button>
+    </div>
+
+    <!-- ==========================================================================
+         FORMULARIO CLÍNICO AMBULATORIO
+         ========================================================================== -->
+    <form id="ce_form" onsubmit="return false;">
+
+      <!-- TAB 1: IDENTIFICACIÓN Y CITA -->
+      <div class="tab-content active" id="tab-identificacion">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Datos de la Cita y Filiación del Paciente</span>
+            <small>Campos prioritarios para apertura de ficha ambulatoria</small>
+          </div>
+
+          <div class="form-grid-3" style="background:#f0f4f9; border:1px solid #d7dfeb; border-left:5px solid #17365d; padding:12px; border-radius:8px; margin-bottom:14px;">
+            <div class="form-group required">
+              <label for="tipo_atencion_ce" style="color:#17365d; font-weight:800;">Tipo de Atención</label>
+              <select id="tipo_atencion_ce" style="font-weight:700; color:#17365d; border-color:#2f75b5;">
+                <option value="Primera Consulta Toxicológica">Primera Consulta Toxicológica</option>
+                <option value="Control / Cita Sucesiva">Control / Cita Sucesiva</option>
+                <option value="Evaluación Ocupacional / Médico-Legal">Evaluación Ocupacional / Médico-Legal</option>
+              </select>
+            </div>
+            <div class="form-group required">
+              <label for="numero_cita">Número / Cita Ambulatoria</label>
+              <select id="numero_cita">
+                <option value="1ra Consulta ambulatoria">1ra Consulta ambulatoria</option>
+                <option value="2da Consulta (Control)">2da Consulta (Control)</option>
+                <option value="3ra Consulta (Control)">3ra Consulta (Control)</option>
+                <option value="Control periódico semestral">Control periódico semestral</option>
+                <option value="Control periódico anual">Control periódico anual</option>
+                <option value="Control post-alta hospitalaria">Control post-alta hospitalaria</option>
+                <option value="Reevaluación extraordinaria">Reevaluación extraordinaria</option>
+              </select>
+            </div>
+            <div class="form-group required">
+              <label for="fecha_hora_atencion">Fecha y Hora de Atención</label>
+              <input type="datetime-local" id="fecha_hora_atencion">
+            </div>
+
+            <!-- Campo condicional para Control / Cita Sucesiva -->
+            <div class="form-group span-full" id="box_evolucion_adherencia" style="display:none; margin-top:8px; border-top:1px dashed #d7dfeb; padding-top:10px;">
+              <label for="evolucion_adherencia_ce" style="color:#17365d; font-weight:800; font-size:13px;">
+                🔄 Evolución y adherencia terapéutica desde la última cita
+              </label>
+              <textarea id="evolucion_adherencia_ce" style="min-height:85px; border-color:#2f75b5;" placeholder="Describir la evolución de síntomas neurológicos (temblor, parestesias, cefalea, marcha), hepáticos, respiratorios o gastrointestinales; cumplimiento del tratamiento quelante/farmacológico prescrito y eventos adversos."></textarea>
+              <span class="form-hint" style="color:#2f75b5;">
+                Especifique la respuesta clínica, secuelas residuales o mejoría sintomática observada desde la consulta previa o alta hospitalaria.
+              </span>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group required span-full">
+              <label for="tipo_consulta_ce">Enfoque / Motivo Específico de Consulta Toxicológica</label>
+              <select id="tipo_consulta_ce">
+                <option value="Exposición ocupacional crónica">Exposición ocupacional crónica (Metales, solventes, agroquímicos)</option>
+                <option value="Exposición ambiental">Exposición ambiental crónica (HACRE / Arsénico, plomo ambiental)</option>
+                <option value="Secuela de intoxicación aguda">Secuela de intoxicación aguda (Neuropatía, estenosis cáustica, daño orgánico)</option>
+                <option value="Seguimiento toxicológico-psiquiátrico">Seguimiento toxicológico-psiquiátrico (Post-intento autolesivo)</option>
+                <option value="Farmacovigilancia y reacciones adversas">Farmacovigilancia y reacciones adversas medicamentosas</option>
+                <option value="Otra evaluación ambulatoria">Otra evaluación ambulatoria</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-top: 14px;">
+            <div class="form-group required">
+              <label for="dni">DNI / Documento de Identidad</label>
+              <input type="text" id="dni" placeholder="8 dígitos" required>
+            </div>
+
+            <div class="form-group required span-2">
+              <label for="nombre_paciente">Nombres y Apellidos Completos</label>
+              <input type="text" id="nombre_paciente" placeholder="Nombre completo del paciente" required>
+            </div>
+
+            <div class="form-group required">
+              <label for="historia_clinica">N° Historia Clínica HNCH</label>
+              <input type="text" id="historia_clinica" placeholder="Ej. 1289456">
+            </div>
+
+            <div class="form-group required">
+              <label for="edad">Edad (Años)</label>
+              <input type="number" id="edad" min="0" max="120" placeholder="Ej. 42" required>
+            </div>
+
+            <div class="form-group required">
+              <label for="sexo">Sexo</label>
+              <select id="sexo" required>
+                <option value="Femenino">Femenino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Intersexual">Intersexual</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="estado_civil">Estado Civil</label>
+              <select id="estado_civil">
+                <option value="Soltero(a)">Soltero(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="Conviviente">Conviviente</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viudo(a)">Viudo(a)</option>
+              </select>
+            </div>
+
+            <div class="form-group required">
+              <label for="telefono">Teléfono / Celular de Contacto</label>
+              <input type="tel" id="telefono" placeholder="Ej. 998765432">
+            </div>
+
+            <div class="form-group required">
+              <label for="procedencia_tipo">Procedencia Inmediata</label>
+              <select id="procedencia_tipo">
+                <option value="Domicilio">Domicilio</option>
+                <option value="Centro de Trabajo / Empresa">Centro de Trabajo / Empresa</option>
+                <option value="Contra-referencia de Centro de Salud">Contra-referencia de Centro de Salud</option>
+                <option value="Alta de Hospitalización HNCH">Alta de Hospitalización HNCH</option>
+                <option value="Alta de Emergencia / UCI HNCH">Alta de Emergencia / UCI HNCH</option>
+                <option value="Otra IPRESS (Pública / Privada)">Otra IPRESS (Pública / Privada)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-4" style="margin-top: 14px;">
+            <div class="form-group required">
+              <label for="departamento">Departamento / Región</label>
+              <input type="text" id="departamento" value="LIMA">
+            </div>
+            <div class="form-group required">
+              <label for="provincia">Provincia</label>
+              <input type="text" id="provincia" value="LIMA">
+            </div>
+            <div class="form-group required">
+              <label for="distrito">Distrito</label>
+              <input type="text" id="distrito" value="SAN MARTIN DE PORRES">
+            </div>
+            <div class="form-group span-full">
+              <label for="direccion">Dirección Domiciliaria Exacta</label>
+              <input type="text" id="direccion" placeholder="Av. / Jr. / Calle, N°, Urb.">
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-top: 14px;">
+            <div class="form-group required span-2">
+              <label for="medico_evaluador">Médico Evaluador CIAT - HNCH</label>
+              <select id="medico_evaluador">
+                <option value="Moisés Torres Maure">Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)</option>
+                <option value="Elvia Ximena Tapia Ibañez">Dra. Elvia Ximena Tapia Ibañez</option>
+                <option value="Joel Llerena Flores">Dr. Joel Llerena Flores</option>
+                <option value="Igor Lludbick Thomas Vega Cornejo">Dr. Igor Lludbick Thomas Vega Cornejo</option>
+                <option value="David Roman Espinoza Colonia">Dr. David Roman Espinoza Colonia</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" disabled>← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ÁMBITO LABORAL Y EXPOSICIÓN CRÓNICA -->
+      <div class="tab-content" id="tab-ocupacional">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Historia Ocupacional y Fuente de Exposición Crónica</span>
+            <small>Vigilancia toxicológica ambiental y en salud en el trabajo</small>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="empresa_laboral">Empresa / Razón Social / Taller</label>
+              <input type="text" id="empresa_laboral" placeholder="Nombre de empresa o taller">
+            </div>
+
+            <div class="form-group">
+              <label for="rubro_actividad">Rubro / Actividad Económica</label>
+              <select id="rubro_actividad">
+                <option value="Minería / Metalurgia">Minería / Metalurgia</option>
+                <option value="Baterías y Acumuladores (Plomo)">Baterías y Acumuladores (Plomo)</option>
+                <option value="Pintura industrial / Carrocerías">Pintura industrial / Carrocerías</option>
+                <option value="Agricultura / Plaguicidas">Agricultura / Plaguicidas</option>
+                <option value="Industria química / Disolventes">Industria química / Disolventes</option>
+                <option value="Imprenta / Artes gráficas">Imprenta / Artes gráficas</option>
+                <option value="Calzado y curtiembres">Calzado y curtiembres</option>
+                <option value="Reciclaje y chatarrería">Reciclaje y chatarrería</option>
+                <option value="Construcción / Soldadura">Construcción / Soldadura</option>
+                <option value="Domiciliario / Ambiental">Domiciliario / Ambiental (Sin relación laboral)</option>
+                <option value="Otro">Otro rubro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="puesto_trabajo">Puesto de Trabajo Actual</label>
+              <input type="text" id="puesto_trabajo" placeholder="Ej. Fundidor, Pintor, Operario">
+            </div>
+
+            <div class="form-group span-2">
+              <label for="tareas_especificas">Tareas Específicas Realizadas</label>
+              <input type="text" id="tareas_especificas" placeholder="Manipulación de plomo fundido, aplicación de organofosforados, etc.">
+            </div>
+
+            <div class="form-group required">
+              <label for="tiempo_exposicion">Tiempo de Exposición / Evolución</label>
+              <input type="text" id="tiempo_exposicion" placeholder="Ej. 3 años (48 hrs semanales)">
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-top: 14px;">
+            <div class="form-group required">
+              <label for="agente_principal">Agente Principal Sospechoso / Confirmado</label>
+              <input type="text" id="agente_principal" value="Plomo" required>
+            </div>
+
+            <div class="form-group required">
+              <label for="grupo_toxico">Grupo Toxicológico</label>
+              <select id="grupo_toxico">
+                <option value="Metales pesados">Metales pesados (Plomo, Mercurio, Arsénico, Cadmio)</option>
+                <option value="Plaguicidas">Plaguicidas (Organofosforados, Carbamatos, Paraquat)</option>
+                <option value="Solventes/hidrocarburos">Solventes / Hidrocarburos (Benceno, Tolueno, Xileno)</option>
+                <option value="Gases tóxicos">Gases tóxicos (Monóxido de carbono, Cianuro)</option>
+                <option value="Medicamentos">Medicamentos / Psicofármacos</option>
+                <option value="Cáusticos/químicos">Cáusticos / Químicos industriales</option>
+                <option value="Otro">Otro grupo</option>
+              </select>
+            </div>
+
+            <div class="form-group required">
+              <label for="via_exposicion">Vía de Exposición Predominante</label>
+              <select id="via_exposicion">
+                <option value="Inhalatoria">Inhalatoria (Humos / Vapores)</option>
+                <option value="Dérmica">Dérmica (Contacto cutáneo)</option>
+                <option value="Oral">Oral (Ingesta accidental / Ingestión voluntaria)</option>
+                <option value="Múltiple">Múltiple (Inhalatoria + Dérmica)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="uso_epp">Uso de Equipos de Protección Personal (EPP)</label>
+              <select id="uso_epp">
+                <option value="No usa">No usa EPP</option>
+                <option value="Parcial / Inadecuado">Parcial / Inadecuado (Mascarilla simple sin filtro químico)</option>
+                <option value="Adecuado certificado">Adecuado certificado (Respirador para vapores/humos metálicos)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ventilacion_lugar">Condiciones de Ventilación del Ambiente</label>
+              <select id="ventilacion_lugar">
+                <option value="Deficiente / Sin extracción">Deficiente / Sin extracción</option>
+                <option value="Espacio confinado">Espacio confinado</option>
+                <option value="Ventilación natural aceptable">Ventilación natural aceptable</option>
+                <option value="Extractor mecánico operativo">Extractor mecánico operativo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ANTECEDENTES Y ALERGIAS -->
+      <div class="tab-content" id="tab-antecedentes">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Antecedentes Médicos, Toxicológicos y Alergias</span>
+            <small>Detección de vulnerabilidades clínicas y factores predisponentes</small>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group span-2">
+              <label for="alergias">Alergias a Medicamentos o Sustancias</label>
+              <input type="text" id="alergias" value="Ninguna conocida" placeholder="Ej. Penicilina, AINEs, Metales">
+              <span class="form-hint">Escriba cualquier alergia; activará alertas de prescripción médica.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="antecedente_autolesion">¿Antecedente de Intento Autolesivo / Suicida?</label>
+              <select id="antecedente_autolesion">
+                <option value="No">No</option>
+                <option value="Sí">Sí (Requiere evaluación SAD PERSONS)</option>
+                <option value="Desconocido">Desconocido</option>
+              </select>
+            </div>
+
+            <div class="form-group span-full" id="allergy_warning_box" style="display:none;"></div>
+
+            <div class="form-group span-full">
+              <label for="antecedentes_medicos">Antecedentes Patológicos y Quirúrgicos</label>
+              <textarea id="antecedentes_medicos" placeholder="HTA, Diabetes, Asma, Nefropatía, Hepatopatía, etc."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="antecedente_intoxicacion_aguda">¿Episodios Previos de Intoxicación Aguda?</label>
+              <select id="antecedente_intoxicacion_aguda">
+                <option value="No">No</option>
+                <option value="Sí">Sí</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="detalle_intoxicacion_aguda">Detalle de Intoxicaciones Agudas Previas</label>
+              <input type="text" id="detalle_intoxicacion_aguda" placeholder="Fecha aproximada, tóxico, requerimiento de hospitalización/UCI">
+            </div>
+
+            <div class="form-group span-2">
+              <label for="medicacion_habitual">Medicación Habitual Prescrita</label>
+              <input type="text" id="medicacion_habitual" placeholder="Fármacos que toma regularmente">
+            </div>
+
+            <div class="form-group">
+              <label for="habitos_nocivos">Hábitos Nocivos</label>
+              <input type="text" id="habitos_nocivos" placeholder="Tabaco, alcohol, otras sustancias">
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SOMATOMETRÍA, VITALES Y CÁLCULO DE IMC AUTOMATIZADO -->
+      <div class="tab-content" id="tab-somatometria">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Somatometría, Signos Vitales y Cálculo Automatizado de IMC</span>
+            <small>Cálculo en tiempo real según estándares antropométricos de la OMS</small>
+          </div>
+
+          <div class="form-grid-4">
+            <div class="form-group required">
+              <label for="peso_kg">Peso Corporal (kg)</label>
+              <input type="number" id="peso_kg" step="0.1" min="1" max="300" placeholder="Ej. 72.5" required>
+            </div>
+
+            <div class="form-group required">
+              <label for="talla_cm">Talla (cm o m)</label>
+              <input type="number" id="talla_cm" step="0.1" min="30" max="250" placeholder="Ej. 170" required>
+            </div>
+
+            <div class="form-group">
+              <label for="pas">Presión Sistólica (mmHg)</label>
+              <input type="number" id="pas" placeholder="Ej. 120">
+            </div>
+
+            <div class="form-group">
+              <label for="pad">Presión Diastólica (mmHg)</label>
+              <input type="number" id="pad" placeholder="Ej. 80">
+            </div>
+
+            <div class="form-group">
+              <label for="fc">Frecuencia Cardíaca (lpm)</label>
+              <input type="number" id="fc" placeholder="Ej. 74">
+            </div>
+
+            <div class="form-group">
+              <label for="fr">Frecuencia Respiratoria (rpm)</label>
+              <input type="number" id="fr" placeholder="Ej. 18">
+            </div>
+
+            <div class="form-group">
+              <label for="spo2">SatO₂ (%)</label>
+              <input type="number" id="spo2" min="0" max="100" placeholder="Ej. 98">
+            </div>
+
+            <div class="form-group">
+              <label for="temp">Temperatura (°C)</label>
+              <input type="number" id="temp" step="0.1" placeholder="Ej. 36.6">
+            </div>
+          </div>
+
+          <!-- WIDGET IMC -->
+          <div class="imc-calculator-card">
+            <div class="imc-display-box">
+              <div class="imc-number-circle">
+                <span class="imc-number-val" id="imc_display_val">--.--</span>
+                <span class="imc-number-lbl">kg/m²</span>
+              </div>
+              <div class="imc-status-info">
+                <div><span class="imc-badge-cat" id="imc_badge_cat">Sin datos de somatometría</span></div>
+                <div class="imc-clinical-advice" id="imc_clinical_advice">
+                  Ingrese el peso (kg) y la talla (cm) del paciente para calcular el Índice de Masa Corporal y la estratificación de riesgo según la OMS.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXAMEN FÍSICO AMBULATORIO ORIENTADO -->
+          <div class="panel-title" style="margin-top: 22px;">
+            <span>Examen Físico Ambulatorio Orientado a Toxicología</span>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="examen_piel_faneras">Piel, Mucosas y Faneras</label>
+              <textarea id="examen_piel_faneras" placeholder="Ribete de Burton, líneas de Mees en uñas, queratosis, eritema, alopecia, palidez."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="examen_neurologico">Examen Neurológico y Cognitivo</label>
+              <textarea id="examen_neurologico" placeholder="Temblor fino de manos, reflejos rotulianos/aquilianos, marcha en tándem, fuerza muscular, parestesias, estado cognitivo."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="examen_cardiorespiratorio">Cardiorrespiratorio y Abdomen</label>
+              <textarea id="examen_cardiorespiratorio" placeholder="Ruidos cardíacos, murmullo vesicular, dolor o cólico a la palpación profunda (cólico saturnino), hepatomegalia."></textarea>
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ESCALA SAD PERSONS (SEGUIMIENTO PSIQUIÁTRICO-TOXICOLÓGICO) -->
+      <div class="tab-content" id="tab-sadpersons">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Escala SAD PERSONS — Evaluación del Riesgo Suicida / Autolesivo</span>
+            <small>Seguimiento ambulatorio tras intoxicaciones intencionales o crisis autolesivas</small>
+          </div>
+
+          <p style="font-size: 12.5px; color: #475569; margin-bottom: 12px;">
+            Puntúa 1 punto por cada factor de riesgo presente. Permite graduar el nivel de intervención y determinar la necesidad de derivación o internamiento psiquiátrico de urgencia.
+          </p>
+
+          <div class="sad-persons-card">
+            <div id="sad_persons_items_container">
+              <!-- Cargado dinámicamente con los 10 factores -->
+            </div>
+
+            <div class="sad-score-summary">
+              <div>
+                <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">PUNTAJE SAD PERSONS TOTAL</div>
+                <div class="sad-score-total" id="sad_score_display">0 / 10 puntos</div>
+              </div>
+              <div>
+                <span class="sad-risk-badge sad-risk-bajo" id="sad_risk_badge">Riesgo Leve (0 pts)</span>
+              </div>
+              <div style="flex-basis: 100%; font-size: 12px; color: #334155; margin-top: 6px;" id="sad_guidance_text">
+                Manejo ambulatorio seguro. Mantener cita de control toxicológico programado y apoyo familiar.
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: LABORATORIO DE CONTROL Y DOSAJES TOXICOLÓGICOS -->
+      <div class="tab-content" id="tab-laboratorio">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Laboratorio Toxicológico Específico y Bioquímica de Control</span>
+            <small>Monitorización de niveles de exposición y función de órganos blanco</small>
+          </div>
+
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="plomo_sangre">Plomo en Sangre (Pb-S en µg/dL)</label>
+              <input type="number" id="plomo_sangre" step="0.1" placeholder="Ej. 18.4">
+              <span class="form-hint">Límite ocupacional / referencial</span>
+            </div>
+
+            <div class="form-group">
+              <label for="mercurio_orina_sangre">Mercurio (Hg en µg/L o µg/g creat.)</label>
+              <input type="text" id="mercurio_orina_sangre" placeholder="Ej. 25 µg/L">
+            </div>
+
+            <div class="form-group">
+              <label for="arsenico_orina">Arsénico en Orina (µg/L)</label>
+              <input type="text" id="arsenico_orina" placeholder="Ej. 35 µg/L">
+            </div>
+
+            <div class="form-group">
+              <label for="colinesterasa_serica">Colinesterasa Sérica / Eritrocitaria</label>
+              <input type="text" id="colinesterasa_serica" placeholder="Ej. 6800 U/L (85%)">
+            </div>
+          </div>
+
+          <div class="panel-title" style="margin-top: 18px;">
+            <span>Analítica General de Control</span>
+          </div>
+
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="hemograma_hb">Hemoglobina (g/dL)</label>
+              <input type="number" id="hemograma_hb" step="0.1" placeholder="Ej. 13.5">
+            </div>
+
+            <div class="form-group">
+              <label for="creatinina">Creatinina (mg/dL)</label>
+              <input type="number" id="creatinina" step="0.01" placeholder="Ej. 0.95">
+            </div>
+
+            <div class="form-group">
+              <label for="urea">Urea (mg/dL)</label>
+              <input type="number" id="urea" placeholder="Ej. 32">
+            </div>
+
+            <div class="form-group">
+              <label for="tgo_ast">TGO / AST (U/L)</label>
+              <input type="number" id="tgo_ast" placeholder="Ej. 28">
+            </div>
+
+            <div class="form-group">
+              <label for="tgp_alt">TGP / ALT (U/L)</label>
+              <input type="number" id="tgp_alt" placeholder="Ej. 30">
+            </div>
+
+            <div class="form-group span-3">
+              <label for="otros_laboratorios">Otros Exámenes (Orina, ECG, etc.)</label>
+              <input type="text" id="otros_laboratorios" placeholder="Examen completo de orina, proteinuria, radiografía de tórax, etc.">
+            </div>
+
+            <div class="form-group span-full">
+              <label for="comparativa_previos">Comparación Evolutiva con Altas Previas</label>
+              <textarea id="comparativa_previos" placeholder="Consigne valores previos de hospitalización o dosajes de años anteriores para valorar tendencia favorable o de re-exposición."></textarea>
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: DIAGNÓSTICO CIE-10 ASISTIDO Y ANÁLISIS INTEGRAL -->
+      <div class="tab-content" id="tab-diagnostico">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Diagnósticos Clínicos Asistidos por CIE-10 Oficial</span>
+            <small>76 códigos toxicológicos oficiales con búsqueda reactiva</small>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group required span-2 autocomplete-wrapper">
+              <label for="dx_principal">Diagnóstico Principal</label>
+              <input type="text" id="dx_principal" value="Efecto tóxico del plomo y sus compuestos" autocomplete="off" placeholder="Escriba el diagnóstico o agente para buscar CIE-10">
+              <div class="autocomplete-dropdown" id="dx_principal_dropdown"></div>
+            </div>
+
+            <div class="form-group required">
+              <label for="cie10_principal">CIE-10 Principal</label>
+              <input type="text" id="cie10_principal" value="T56.0" readonly style="font-weight:700; color:#17365d;">
+            </div>
+
+            <div class="form-group required">
+              <label for="certeza_dx_1">Certeza Diagnóstica Principal</label>
+              <select id="certeza_dx_1">
+                <option value="Confirmado">Confirmado</option>
+                <option value="Probable">Probable</option>
+                <option value="Posible">Posible</option>
+                <option value="Descartado">Descartado</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2 autocomplete-wrapper">
+              <label for="dx_secundario">Segundo Diagnóstico (Comorbilidad / Exposición Asociada)</label>
+              <input type="text" id="dx_secundario" autocomplete="off" placeholder="Opcional: buscar segundo diagnóstico">
+              <div class="autocomplete-dropdown" id="dx_secundario_dropdown"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="cie10_secundario">CIE-10 Segundo Diagnóstico</label>
+              <input type="text" id="cie10_secundario" readonly>
+            </div>
+          </div>
+
+          <div class="form-group span-full" style="margin-top: 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+              <label for="analisis_toxicologico">ANÁLISIS TOXICOLÓGICO INTEGRAL AMBULATORIO</label>
+              <button type="button" class="btn-secondary-ce" id="btn_generar_analisis" style="padding:4px 10px; font-size:12px;">
+                ⚡ Generar Análisis Sugerido
+              </button>
+            </div>
+            <textarea id="analisis_toxicologico" style="min-height: 140px;" placeholder="Síntesis clínica, correlación entre niveles tóxicos y sintomatología, justificación diagnóstica y pronóstico."></textarea>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <button type="button" class="btn-stepper-next" onclick="navigateStep(1)">Sección siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 8: PLAN, PRÓXIMA CITA Y CONTRA-REFERENCIA -->
+      <div class="tab-content" id="tab-plan">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Plan Terapéutico, Próxima Cita y Contra-referencia</span>
+            <small>Recomendaciones al paciente, medidas ocupacionales y vinculación con la red de salud</small>
+          </div>
+
+          <div class="form-group span-full">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+              <label for="plan_terapeutico">PLAN TERAPÉUTICO Y RECOMENDACIONES MÉDICAS</label>
+              <button type="button" class="btn-secondary-ce" id="btn_generar_plan_ce" style="padding:4px 10px; font-size:12px;">
+                ⚡ Generar Plan Sugerido
+              </button>
+            </div>
+            <textarea id="plan_terapeutico" style="min-height: 110px;" placeholder="Prescripción médica, quelación ambulatoria (succímero/DMSA si aplica), suplementación, reubicación laboral, higiene industrial."></textarea>
+          </div>
+
+          <!-- SECCIÓN: ÓRDENES DE EXÁMENES AUXILIARES DE CONTROL -->
+          <div class="panel-title" style="margin-top: 20px;">
+            <span>Órdenes de Exámenes Auxiliares de Control Toxicológico</span>
+            <small>Casillas rápidas de solicitud para el próximo control ambulatorio</small>
+          </div>
+
+          <div style="background:#f0f4f9; border:2px solid #d7dfeb; border-radius:10px; padding:16px; margin-bottom:18px;">
+            <div style="font-weight:700; color:#17365d; font-size:13px; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+              📋 Selección Rápida de Exámenes Auxiliares y Solicitudes:
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px;">
+              <label style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:9px 12px; border-radius:6px; cursor:pointer;">
+                <input type="checkbox" id="orden_perfil_hepatico" style="width:17px; height:17px; accent-color:#17365d;">
+                <span style="font-size:12.5px; font-weight:600; color:#334155;">Perfil Hepático (TGO, TGP, Bilirrubinas)</span>
+              </label>
+
+              <label style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:9px 12px; border-radius:6px; cursor:pointer;">
+                <input type="checkbox" id="orden_funcion_renal" style="width:17px; height:17px; accent-color:#17365d;">
+                <span style="font-size:12.5px; font-weight:600; color:#334155;">Función Renal (Urea, Creatinina)</span>
+              </label>
+
+              <label style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:9px 12px; border-radius:6px; cursor:pointer;">
+                <input type="checkbox" id="orden_colinesterasa" style="width:17px; height:17px; accent-color:#17365d;">
+                <span style="font-size:12.5px; font-weight:600; color:#334155;">Actividad de Colinesterasa Sérica/Eritrocitaria</span>
+              </label>
+
+              <label style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:9px 12px; border-radius:6px; cursor:pointer;">
+                <input type="checkbox" id="orden_metales_pesados" style="width:17px; height:17px; accent-color:#17365d;">
+                <span style="font-size:12.5px; font-weight:600; color:#334155;">Dosaje de Metales Pesados en Sangre/Orina (Plomo, Mercurio, Arsénico)</span>
+              </label>
+
+              <label style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #cbd5e1; padding:9px 12px; border-radius:6px; cursor:pointer;">
+                <input type="checkbox" id="orden_salud_mental" style="width:17px; height:17px; accent-color:#17365d;">
+                <span style="font-size:12.5px; font-weight:600; color:#334155;">Interconsulta de Control a Salud Mental / Psiquiatría</span>
+              </label>
+            </div>
+
+            <div class="form-group span-full" style="margin-top:12px;">
+              <label for="examenes_solicitados_control" style="font-weight:700; color:#17365d;">
+                Detalle Consolidado de Órdenes y Exámenes Auxiliares para el Próximo Control:
+              </label>
+              <textarea id="examenes_solicitados_control" style="min-height:70px;" placeholder="Se actualiza automáticamente al marcar las casillas superiores o puede redactar solicitudes específicas."></textarea>
+            </div>
+          </div>
+
+          <!-- PROGRAMACIÓN DE PRÓXIMA CITA -->
+          <div class="form-grid-3" style="margin-top: 14px; background:#f8fafc; border:1px solid #cbd5e1; padding:14px; border-radius:8px;">
+            <div class="form-group required">
+              <label for="proxima_cita_fecha" style="color:#17365d; font-weight:800;">📅 Fecha Programada de Próxima Cita</label>
+              <input type="date" id="proxima_cita_fecha" required style="font-weight:700; color:#1e293b; border-color:#2f75b5;">
+            </div>
+
+            <div class="form-group required">
+              <label for="proxima_cita_intervalo">Periodicidad / Intervalo Sugerido</label>
+              <select id="proxima_cita_intervalo">
+                <option value="A los 15 días">A los 15 días (Control precoz)</option>
+                <option value="A los 30 días" selected>A los 30 días (1 mes)</option>
+                <option value="A los 60 días">A los 60 días (2 meses)</option>
+                <option value="A los 90 días">A los 90 días (3 meses - Trimestral)</option>
+                <option value="A los 180 días">A los 180 días (Semestral)</option>
+                <option value="Alta médica toxicológica">Alta médica toxicológica</option>
+              </select>
+            </div>
+
+            <div class="form-group span-full">
+              <label for="indicaciones_paciente_ce" style="font-weight:700; color:#334155;">
+                Indicaciones Claras y Pautas de Alarma para el Paciente:
+              </label>
+              <textarea id="indicaciones_paciente_ce" style="min-height:65px;" placeholder="Asistir en ayunas para la toma de muestras de control. Evitar reexposición a fuentes contaminantes. Ante cefalea intensa, cólicos o debilidad neuromuscular acudir por Emergencia."></textarea>
+            </div>
+          </div>
+
+          <!-- SECCIÓN DE CONTRA-REFERENCIA -->
+          <div class="panel-title" style="margin-top: 22px;">
+            <span>Módulo Oficial de Contra-referencia Ambulatoria</span>
+            <small>Instrucciones y seguimiento para el médico del primer nivel o medicina del trabajo</small>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group span-2">
+              <label for="contraref_ipress_destino">IPRESS de Destino / Servicio Remitente</label>
+              <input type="text" id="contraref_ipress_destino" placeholder="Ej. C.S. Perú, Hospital San José, Servicio Médico de Empresa ABC">
+            </div>
+
+            <div class="form-group">
+              <label for="contraref_motivo">Motivo de la Contra-referencia</label>
+              <select id="contraref_motivo">
+                <option value="Alta toxicológica con seguimiento periódico">Alta toxicológica con seguimiento periódico</option>
+                <option value="Vigilancia biológica compartida">Vigilancia biológica compartida</option>
+                <option value="Control de comorbilidad en su IPRESS">Control de comorbilidad en su IPRESS</option>
+                <option value="Derivación a Salud Mental / Psiquiatría">Derivación a Salud Mental / Psiquiatría</option>
+              </select>
+            </div>
+
+            <div class="form-group span-full">
+              <label for="contraref_indicaciones_ipress">Recomendaciones e Indicaciones Dirigidas al Médico Tratante</label>
+              <textarea id="contraref_indicaciones_ipress" placeholder="Pautas de vigilancia clínica periódica, control de re-exposición y tratamiento de soporte."></textarea>
+            </div>
+
+            <div class="form-group span-full">
+              <label for="contraref_signos_alarma">Signos de Alarma que Ameritan Reevaluación Toxicológica Inmediata</label>
+              <input type="text" id="contraref_signos_alarma" value="Cefalea intensa progresiva, cólico abdominal recurrente, debilidad neuromuscular, cambios conductuales o disnea.">
+            </div>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-primary-ce" id="btn_guardar_caso" onclick="saveConsultationCase()">
+                💾 Guardar Atención
+              </button>
+              <button type="button" class="btn-pdf-action" id="btn_pdf_informe_ce" onclick="generatePdfDocument('informe')">
+                📄 Generar Informe Clínico
+              </button>
+              <button type="button" class="btn-pdf-action" id="btn_pdf_receta_ce" onclick="generatePdfDocument('receta')">
+                💊 Receta & Dosajes
+              </button>
+              <button type="button" class="btn-pdf-action" id="btn_pdf_contraref_ce" onclick="generatePdfDocument('contrareferencia')">
+                🔄 Contra-referencia
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 9: CONSULTAS REGISTRADAS -->
+      <div class="tab-content" id="tab-casos">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>Consultas Externas Registradas en Este Equipo</span>
+            <small>Historial local y generación de documentos PDF</small>
+          </div>
+
+          <div class="table-responsive">
+            <table class="ce-table">
+              <thead>
+                <tr>
+                  <th>Cita</th>
+                  <th>Fecha</th>
+                  <th>DNI</th>
+                  <th>Paciente</th>
+                  <th>Agente</th>
+                  <th>Diagnóstico</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="ce_cases_table_body">
+                <!-- Rellenado dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tab-stepper-bar">
+            <button type="button" class="btn-stepper-prev" onclick="switchTab('tab-plan')">← Volver al Plan Clínico</button>
+            <button type="button" class="btn-primary-ce" id="btn_nueva_consulta_tab9" onclick="limpiarFormularioCompleto()">➕ Nueva Consulta</button>
+          </div>
+        </div>
+      </div>
+
+    </form>
+
+  </div> <!-- /main-container -->
+
+
+  <!-- ==========================================================================
+       MODAL DE PREVISUALIZACIÓN E IMPRESIÓN DIRECTA (CONTINGENCIA)
+       ========================================================================== -->
+  <div class="modal-overlay" id="preview_modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal_title">Previsualización Oficial de Documento</h3>
+        <button type="button" class="modal-close" id="modal_close_btn">&times;</button>
+      </div>
+      <div class="modal-body" id="modal_preview_body">
+        <!-- Renderizado de documento A4 -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary-ce" onclick="document.getElementById('preview_modal').style.display='none'">
+          Cerrar
+        </button>
+        <button type="button" class="btn-primary-ce" id="modal_print_action_btn">
+          🖨️ Imprimir / Guardar como PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSUMO DE RECURSOS COMPARTIDOS EN MODO SOLO LECTURA -->
+  <script src="../Compartido/js/catalogo_cie10.js"></script>
+  <script src="../Compartido/js/calculadoras_clinicas.js"></script>
+  <script src="../Compartido/js/motor_almacenamiento.js"></script>
+  <script src="../Compartido/js/buscador_dni.js"></script>
+
+  <!-- SCRIPT ESPECIALIZADO DE CONSULTORIO EXTERNO -->
+  <script src="js/consultorio.js"></script>
+</body>
+</html>

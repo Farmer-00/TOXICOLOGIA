@@ -1,0 +1,3066 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interconsulta Hospitalaria — CIAT HNCH V2.0</title>
+<link rel="icon" type="image/x-icon" href="../Centro_Toxicologico_HNCH.ico">
+
+<!-- 1. Enlace formal a recursos compartidos (estilos base del sistema) -->
+<link rel="stylesheet" href="../Compartido/css/estilos_base.css">
+
+<!-- Estilos específicos y exclusivos del Módulo de Interconsulta Presencial (Azul Marino HNCH) -->
+<style>
+/* Personalización específica para Interconsulta Hospitalaria HNCH */
+:root {
+  --ic-navy: #17365d;
+  --ic-blue: #2f75b5;
+  --ic-blue-dark: #0e2238;
+  --ic-light: #eef4fb;
+  --ic-card-border: #cbd5e1;
+}
+
+/* Cabecera Específica de Interconsulta (Azul Marino Sólido Institucional, sin degradé) */
+.app-header-ic {
+  background: #17365d;
+  color: #fff;
+  padding: 12px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 8px rgba(14, 34, 56, 0.25);
+}
+.header-wrap-ic {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+.header-brand-ic {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-logo-ic {
+  height: 44px;
+  width: auto;
+  background: #fff;
+  padding: 3px 6px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.header-title-box-ic h1 {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-title-box-ic small {
+  font-size: 11.5px;
+  color: #cbdcf2;
+  display: block;
+  margin-top: 2px;
+}
+.badge-service-ic {
+  background: #ffd54f;
+  color: #5d4037;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-portal-back-ic {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+.btn-portal-back-ic:hover {
+  background: #ffffff;
+  color: #0e2238;
+  border-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.service-indicator-ic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,0,0,0.25);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.indicator-dot-ic {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.indicator-dot-ic.online { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.indicator-dot-ic.offline { background: #f87171; }
+
+/* Layout Principal Estandarizado (Estilo Consultorio Externo) */
+.main-container {
+  max-width: 1400px;
+  margin: 18px auto;
+  padding: 0 18px;
+}
+
+/* Banner Superior de Interconsulta Hospitalaria (Estructura y Colores idénticos a Consultorio Externo) */
+.ic-banner {
+  background: #f0f4f9;
+  border: 1px solid #d7dfeb;
+  border-left: 6px solid #17365d;
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  gap: 12px;
+}
+.ic-banner-info {
+  width: 100%;
+}
+.ic-banner-info h2 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0e2238;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.ic-banner-info p {
+  font-size: 12px;
+  color: #4b5563;
+  margin-top: 2px;
+  margin-bottom: 0;
+  line-height: 1.4;
+}
+.ic-banner-kpis {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.kpi-pill {
+  background: #ffffff;
+  border: 1px solid #d7dfeb;
+  border-radius: 6px;
+  padding: 6px 14px;
+  text-align: center;
+  min-width: 110px;
+}
+.kpi-pill .kpi-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: #17365d;
+}
+.kpi-pill .kpi-lbl {
+  font-size: 10.5px;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.priority-services-tags-ic {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.srv-tag-ic {
+  background: #fff;
+  border: 1px solid #c2d6ed;
+  color: var(--ic-navy);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* Barra de Búsqueda DNI e Integración Compartida CIAT */
+.dni-search-card {
+  background: #ffffff;
+  border: 1.5px solid #b9d2ee;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(23, 54, 93, 0.06);
+}
+.dni-search-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dni-search-header h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ic-navy);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.dni-search-box {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.dni-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.dni-input-group input {
+  padding: 9px 14px 9px 36px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  width: 220px;
+  transition: all 0.2s ease;
+}
+.dni-input-group input:focus {
+  border-color: var(--ic-navy);
+  box-shadow: 0 0 0 3px rgba(23, 54, 93, 0.2);
+}
+.dni-input-icon {
+  position: absolute;
+  left: 10px;
+  color: #64748b;
+  font-size: 16px;
+}
+.btn-dni-search {
+  background: var(--ic-navy);
+  color: #ffffff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+.btn-dni-search:hover {
+  background: #0e2238;
+}
+.btn-clear-form {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-clear-form:hover {
+  background: #e2e8f0;
+}
+
+/* Pestañas de Navegación Clínica (.clinical-tabs y .clinical-tab) */
+.clinical-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  position: sticky;
+  top: 65px;
+  background: #f8fafc;
+  z-index: 90;
+  scrollbar-width: thin;
+}
+.clinical-tab {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+.clinical-tab:hover {
+  background: #eef4fb;
+  color: var(--ic-navy);
+  border-color: #b9d2ee;
+}
+.clinical-tab.active {
+  background: var(--ic-navy);
+  color: #ffffff;
+  border-color: var(--ic-navy);
+  box-shadow: 0 2px 8px rgba(23, 54, 93, 0.35);
+  font-weight: 700;
+}
+
+/* Encapsulamiento Estricto de Secciones (.tab-content) */
+.tab-content {
+  display: none !important;
+}
+.tab-content.active {
+  display: block !important;
+  animation: fadeInSec 0.25s ease;
+}
+@keyframes fadeInSec {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Caja de Prioridad Hospitalaria (Cama y Servicio Solicitante) */
+.inpatient-priority-box-ic {
+  background: #fffde7;
+  border: 1.5px solid #ffe082;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* Calculadoras PSS y POP */
+.scale-calculator-box-ic {
+  background: #fdfefe;
+  border: 1.5px solid #b0c9e7;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+.pss-box-ic { border-top: 5px solid var(--ic-navy); }
+.pop-box-ic { border-top: 5px solid #b45309; }
+
+.scale-header-ic {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 10px;
+}
+.scale-header-ic h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--ic-navy);
+  font-weight: 800;
+}
+.scale-score-card-ic {
+  background: var(--ic-navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 16px;
+  text-align: center;
+  min-width: 140px;
+}
+.scale-score-num-ic {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* Grilla interactiva de los 12 subsistemas PSS */
+.pss-subsystems-grid-ic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px;
+}
+.pss-item-row-ic {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pss-btn-group-ic {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.pss-val-btn-ic {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 5px;
+  padding: 5px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.1s;
+}
+.pss-val-btn-ic.active-0 { background: #c6e0b4; color: #1e4620; border-color: #a9d18e; }
+.pss-val-btn-ic.active-1 { background: #fff2cc; color: #7f6000; border-color: #ffe599; }
+.pss-val-btn-ic.active-2 { background: #fce5cd; color: #a64d79; border-color: #f9cb9c; }
+.pss-val-btn-ic.active-3 { background: #f4cccc; color: #990000; border-color: #ea9999; }
+.pss-val-btn-ic.active-4 { background: #351c75; color: #fff; border-color: #20124d; }
+
+/* Grilla interactiva POP */
+.pop-items-grid-ic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px;
+}
+.pop-item-row-ic {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pop-btn-group-ic {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pop-val-btn-ic {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.pop-val-btn-ic.active {
+  background: #fde68a;
+  border-color: #d97706;
+  color: #78350f;
+  font-weight: 700;
+}
+
+/* Banners de Alerta Reactiva y Semáforo Clínico */
+.banner-paciente-previo-ic {
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  border-left: 8px solid #d97706;
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
+  animation: slideDownFade 0.25s ease-out;
+}
+.card-alerta-roja-ic {
+  background: #fef2f2;
+  border: 2px solid #ef4444;
+  border-left: 8px solid #b91c1c;
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.15);
+  animation: pulseCritico 2.5s infinite;
+}
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseCritico {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+/* Modal y Documento Imprimible */
+.modal-overlay-ic {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay-ic.show { display: flex; }
+.modal-box-ic {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 900px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+/* Stepper de Navegación entre Secciones */
+.stepper-nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1.5px solid #cbd5e1;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stepper-nav-bar .btn-stepper {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+/* Botones Principales en Color Sólido Institucional (Azul Marino HNCH, sin degradé) */
+.btn-primary,
+.btn-stepper.btn-next-tab,
+.btn-dni-search,
+#btnGuardarLocal,
+#btnNuevoDesdeTabla,
+#btnImprimirModal {
+  background: #17365d !important;
+  background-color: #17365d !important;
+  border: 1.5px solid #17365d !important;
+  border-color: #17365d !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-stepper.btn-next-tab:hover,
+.btn-dni-search:hover,
+#btnGuardarLocal:hover,
+#btnNuevoDesdeTabla:hover,
+#btnImprimirModal:hover {
+  background: #0e2238 !important;
+  background-color: #0e2238 !important;
+  border-color: #0e2238 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(14, 34, 56, 0.25) !important;
+}
+
+.stepper-nav-bar .btn-prev-tab {
+  background: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #334155 !important;
+  border-radius: 6px;
+}
+.stepper-nav-bar .btn-prev-tab:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+#btnGuardarYArchivarPdf {
+  background: #15803d !important;
+  background-color: #15803d !important;
+  border: 1.5px solid #166534 !important;
+  border-color: #166534 !important;
+  color: #ffffff !important;
+  transition: all 0.2s ease;
+}
+#btnGuardarYArchivarPdf:hover {
+  background: #166534 !important;
+  background-color: #166534 !important;
+  border-color: #14532d !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(22, 101, 52, 0.25) !important;
+}
+.input-error,
+.campo-invalido-ic {
+  border: 2px solid #dc2626 !important;
+  background-color: #fff5f5 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.18) !important;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 10mm 12mm; }
+  body * { visibility: hidden; }
+  .print-document-ic, .print-document-ic * { visibility: visible; }
+  .print-document-ic {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 8px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Cabecera Institucional HNCH -->
+<header class="app-header-ic">
+  <div class="header-wrap-ic">
+    <div class="header-brand-ic">
+      <img src="../Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" class="header-logo-ic" onerror="this.style.display='none'">
+      <div class="header-title-box-ic">
+        <h1>
+          INTERCONSULTA HOSPITALARIA
+          <span class="badge-service-ic">HNCH · Especializada</span>
+        </h1>
+        <small>Centro de Información y Asistencia Toxicológica (CIAT) — Hospital Nacional Cayetano Heredia</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="../index.html" class="btn-portal-back-ic" id="btnVolverPortal">
+        ← Volver al Portal Principal
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Layout Principal Estandarizado -->
+<div class="main-container">
+
+  <!-- Banner Informativo Superior con KPIs Clínicos (Estandarizado CIAT HNCH) -->
+  <div class="ic-banner">
+    <div class="ic-banner-info">
+      <h2>🩺 MÓDULO DE INTERCONSULTA HOSPITALARIA</h2>
+      <p>Atención toxicológica presencial especializada en camas de hospitalización, áreas críticas (UCI/UCIN) y shock trauma del Hospital Cayetano Heredia.</p>
+    </div>
+    <div class="ic-banner-kpis">
+      <div class="kpi-pill">
+        <div class="kpi-val" id="kpiTotalCasosTop">0</div>
+        <div class="kpi-lbl">CASOS EN CAMA</div>
+      </div>
+      <div class="kpi-pill">
+        <div class="kpi-val" id="kpiCriticosTop">0</div>
+        <div class="kpi-lbl">ÁREA CRÍTICA / UCI</div>
+      </div>
+      <div class="kpi-pill">
+        <div class="kpi-val" id="kpiPssGraveTop">0</div>
+        <div class="kpi-lbl">PSS SEVERO (GRADO 3-4)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Búsqueda de Paciente por DNI e Integración Compartida -->
+  <div class="dni-search-card">
+    <div class="dni-search-header">
+      <h3>🔍 Búsqueda de Paciente por DNI / Historia Clínica (Compartido CIAT)</h3>
+      <span style="font-size: 11.5px; color: #64748b;">
+        Motor unificado: <code>BuscadorDNI.buscar(dni)</code>
+      </span>
+    </div>
+    <div class="dni-search-box">
+      <div style="min-width:140px">
+        <select id="buscarTipoDoc" class="form-control" style="font-weight:600;">
+          <option value="DNI">DNI (8 dígitos)</option>
+          <option value="CE">Carné de Extranjería</option>
+          <option value="PASAPORTE">Pasaporte</option>
+          <option value="SD">Sin Documento</option>
+        </select>
+      </div>
+      <div class="dni-input-group">
+        <span class="dni-input-icon">🪪</span>
+        <input type="text" id="buscarDocNumero" placeholder="Ej. 46892314" maxlength="15">
+      </div>
+      <button type="button" class="btn-dni-search" id="btnBuscarDni">
+        🔎 Buscar DNI
+      </button>
+      <button type="button" class="btn-clear-form" id="btnLimpiarFormulario" style="margin-left:auto;">
+        🧹 Limpiar Formulario
+      </button>
+    </div>
+
+    <!-- Contenedor dinámico de retroalimentación de DNI y línea de tiempo -->
+    <div id="dniTimelineContainer" style="margin-top:12px;display:none"></div>
+  </div>
+
+  <!-- AVISO VISUAL EN CABECERA: PACIENTE CON HISTORIAL PREVIO -->
+  <div id="bannerPacientePrevio" class="banner-paciente-previo-ic" style="display:none;margin-bottom:16px;"></div>
+
+  <!-- SEMÁFORO GLOBAL DE GRAVEDAD CLÍNICA (PSS 3-4 / POP >= 8) -->
+  <div id="bannerSemaforoCriticoGlobal" class="card-alerta-roja-ic" style="display:none;margin-bottom:16px;"></div>
+
+  <!-- Pestañas de Secciones del Formulario Estilizadas (.clinical-tabs) -->
+  <div class="clinical-tabs">
+    <button type="button" class="clinical-tab active" data-tab="tab-solicitud">
+      📍 1. Solicitud y Cama
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-paciente">
+      👤 2. Paciente y Filiación
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-exposicion">
+      🧪 3. Exposición Aguda
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-soporte">
+      🫁 4. Soporte Vital
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-neurologico">
+      🧠 5. Examen Neurológico
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-escalas">
+      📊 6. Escalas PSS y POP
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-laboratorio">
+      🔬 7. Laboratorio y Auxiliares
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-diagnostico">
+      📑 8. Diagnóstico CIE-10 y Plan
+    </button>
+    <button type="button" class="clinical-tab" data-tab="tab-casos">
+      📋 9. Casos Registrados & Métricas
+    </button>
+  </div>
+
+  <!-- FORMULARIO CLINICO -->
+  <form id="formInterconsulta" autocomplete="off" novalidate>
+    <input type="hidden" id="case_id">
+    <input type="hidden" id="fecha_hora_registro">
+
+    <!-- TAB 1: SOLICITUD Y CAMA -->
+    <div class="tab-content active" id="tab-solicitud">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              📍 Ubicación Hospitalaria y Datos de la Solicitud
+            </h3>
+
+            <div class="inpatient-priority-box-ic">
+              <div class="form-group">
+                <label class="required">Servicio Solicitante (HNCH)</label>
+                <select id="servicio_solicitante" class="form-control" required>
+                  <option value="">-- Seleccione Servicio Hospitalario --</option>
+                  <option value="Emergencia - Shock Trauma">Emergencia - Shock Trauma</option>
+                  <option value="Emergencia - Tópico Medicina">Emergencia - Tópico Medicina</option>
+                  <option value="Emergencia - Tópico Cirugía">Emergencia - Tópico Cirugía</option>
+                  <option value="Emergencia - Tópico Pediatría">Emergencia - Tópico Pediatría</option>
+                  <option value="Emergencia - Observación / UCE 1">Emergencia - Observación / UCE 1</option>
+                  <option value="Emergencia - Observación / UCE 2">Emergencia - Observación / UCE 2</option>
+                  <option value="Cuidados Intensivos Generales (UCI)">Cuidados Intensivos Generales (UCI)</option>
+                  <option value="UCI Pediátrica (UCIP)">UCI Pediátrica (UCIP)</option>
+                  <option value="UCI Neonatal (UCIN)">UCI Neonatal (UCIN)</option>
+                  <option value="Medicina Interna - Pabellón San Vicente">Medicina Interna - Pabellón San Vicente</option>
+                  <option value="Medicina Interna - Pabellón Santo Toribio">Medicina Interna - Pabellón Santo Toribio</option>
+                  <option value="Medicina Interna - Pabellón San Francisco">Medicina Interna - Pabellón San Francisco</option>
+                  <option value="Pediatría - Hospitalización">Pediatría - Hospitalización</option>
+                  <option value="Cirugía General y Especialidades">Cirugía General y Especialidades</option>
+                  <option value="Ginecología y Obstetricia">Ginecología y Obstetricia</option>
+                  <option value="Otro Servicio Hospitalario">Otro Servicio Hospitalario</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="required">Número de Cama / Ubicación Específica</label>
+                <input type="text" id="cama_ubicacion" class="form-control" placeholder="Ej. Cama ST-01, Cama 14, UCI-04" required>
+              </div>
+
+              <div class="form-group">
+                <label class="required">Médico Solicitante (Tratante)</label>
+                <input type="text" id="medico_solicitante" class="form-control" placeholder="Nombre completo y CMP del médico tratante" required>
+              </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(230px, 1fr))">
+              <div class="form-group">
+                <label class="required">Fecha y Hora de Solicitud</label>
+                <input type="datetime-local" id="fecha_hora_solicitud" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="required">Fecha y Hora de Interconsulta (Evaluación)</label>
+                <input type="datetime-local" id="fecha_hora_interconsulta" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Tiempo de Respuesta</label>
+                <input type="text" id="tiempo_respuesta_min" class="form-control" readonly placeholder="Calculado automáticamente">
+              </div>
+              <div class="form-group">
+                <label class="required">Médico Evaluador CIAT</label>
+                <select id="medico_evaluador" class="form-control" required>
+                  <option value="Dr. Moisés Torres Maure">Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)</option>
+                  <option value="Dra. Elvia Ximena Tapia Ibañez">Dra. Elvia Ximena Tapia Ibañez</option>
+                  <option value="Dr. Joel Llerena Flores">Dr. Joel Llerena Flores</option>
+                  <option value="Dr. Igor Lludbick Thomas Vega Cornejo">Dr. Igor Lludbick Thomas Vega Cornejo</option>
+                  <option value="Dr. David Roman Espinoza Colonia">Dr. David Roman Espinoza Colonia</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label class="required">Motivo de Interconsulta</label>
+                <input type="text" id="motivo_interconsulta" class="form-control" placeholder="Ej. Síndrome colinérgico severo, soporte de vía aérea y titulación de antídoto..." required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Navegación Sección 1 -->
+          <div class="stepper-nav-bar">
+            <div></div>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: PACIENTE Y FILIACIÓN -->
+        <div class="tab-content" id="tab-paciente">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              👤 Identificación y Filiación del Paciente
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">DNI / Documento</label>
+                <input type="text" id="numero_documento" class="form-control" placeholder="Número de documento" required>
+              </div>
+              <div class="form-group" style="grid-column:span 2">
+                <label class="required">Nombre Completo del Paciente</label>
+                <input type="text" id="nombre_paciente" class="form-control" placeholder="Apellidos y nombres" required>
+              </div>
+              <div class="form-group">
+                <label class="required">Historia Clínica HNCH</label>
+                <input type="text" id="historia_clinica" class="form-control" placeholder="N° de Historia" required>
+              </div>
+              <div class="form-group">
+                <label class="required">Edad (Años)</label>
+                <input type="number" id="edad_anios" class="form-control" min="0" max="120" placeholder="Años" required>
+              </div>
+              <div class="form-group">
+                <label class="required">Sexo</label>
+                <select id="sexo" class="form-control" required>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Femenino">Femenino</option>
+                  <option value="Intersexual">Intersexual</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Peso Estimado (kg)</label>
+                <input type="number" step="0.1" id="peso_kg" class="form-control" placeholder="Ej. 68.5" required>
+              </div>
+              <div class="form-group">
+                <label>Gestación</label>
+                <select id="gestacion" class="form-control">
+                  <option value="No aplica">No aplica</option>
+                  <option value="No">No</option>
+                  <option value="Sospecha">Sospecha</option>
+                  <option value="Confirmada">Confirmada</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Procedencia</label>
+                <input type="text" id="procedencia_paciente" class="form-control" placeholder="Distrito / Provincia">
+              </div>
+              <div class="form-group">
+                <label>Familiar Responsable</label>
+                <input type="text" id="familiar_a_cargo" class="form-control" placeholder="Nombre completo">
+              </div>
+              <div class="form-group">
+                <label>Teléfono Contacto</label>
+                <input type="tel" id="celular_familiar_cargo" class="form-control" placeholder="Ej. 987654321">
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Antecedentes Patológicos / Alergias Medicamentosas</label>
+                <textarea id="antecedentes_relevantes" class="form-control" placeholder="Alergias a fármacos, antecedentes psiquiátricos, toxicomanías previas..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Navegación Sección 2 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: EXPOSICIÓN AGUDA Y RELATO INMEDIATO -->
+        <div class="tab-content" id="tab-exposicion">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              ☣️ Evaluación Toxicológica Aguda y Relato de Exposición Inmediata
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group" style="grid-column:span 2">
+                <label class="required">Agente Principal Involucrado</label>
+                <input type="text" id="agente_principal" class="form-control" placeholder="Ej. Metamidofos, Paracetamol, Cáustico..." required>
+              </div>
+              <div class="form-group">
+                <label class="required">Grupo Tóxico</label>
+                <select id="grupo_toxico" class="form-control" required>
+                  <option value="Plaguicidas">Plaguicidas (Organofosforados / Carbamatos)</option>
+                  <option value="Medicamentos">Medicamentos / Fármacos</option>
+                  <option value="Cáusticos / Corrosivos">Cáusticos / Ácidos / Álcalis</option>
+                  <option value="Alcoholes tóxicos">Alcoholes tóxicos (Metanol / Etilenglicol)</option>
+                  <option value="Drogas de abuso">Drogas de abuso</option>
+                  <option value="Metales pesados">Metales pesados</option>
+                  <option value="Gases e inhalantes">Gases (Monóxido de carbono / Humo)</option>
+                  <option value="Animales ponzoñosos">Animales ponzoñosos (Ofidismo / Loxoscelismo)</option>
+                  <option value="Otro">Otro grupo tóxico</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Dosis / Cantidad Estimada</label>
+                <input type="text" id="dosis_estimada" class="form-control" placeholder="Ej. Aprox 100 ml">
+              </div>
+              <div class="form-group">
+                <label class="required">Vía de Exposición</label>
+                <select id="via_exposicion" class="form-control" required>
+                  <option value="Oral">Oral</option>
+                  <option value="Inhalatoria">Inhalatoria</option>
+                  <option value="Cutánea">Cutánea</option>
+                  <option value="Ocular">Ocular</option>
+                  <option value="Parenteral">Parenteral</option>
+                  <option value="Múltiple">Múltiple</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Intencionalidad</label>
+                <select id="intencionalidad" class="form-control" required>
+                  <option value="Autolesión/suicida">Autolesión / Suicida</option>
+                  <option value="Accidental">Accidental</option>
+                  <option value="Ocupacional">Ocupacional</option>
+                  <option value="Iatrogénica">Iatrogénica</option>
+                  <option value="Maliciosa">Maliciosa</option>
+                  <option value="Desconocida">Desconocida</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Tiempo Transcurrido (Horas)</label>
+                <input type="number" step="0.1" id="tiempo_exposicion_h" class="form-control" placeholder="Ej. 2.5" required>
+              </div>
+              <div class="form-group">
+                <label>Síndrome Tóxico (Toxidrome)</label>
+                <select id="toxidrome" class="form-control">
+                  <option value="Ninguno / Inespecífico">Ninguno / Inespecífico</option>
+                  <option value="Colinérgico (Muscarínico / Nicotínico)">Colinérgico (Muscarínico / Nicotínico)</option>
+                  <option value="Anticolinérgico">Anticolinérgico</option>
+                  <option value="Simpaticomimético">Simpaticomimético</option>
+                  <option value="Sedativo-Hipnótico / Opioide">Sedativo-Hipnótico / Opioide</option>
+                  <option value="Serotoninérgico">Serotoninérgico</option>
+                  <option value="Cáustico / Corrosivo">Cáustico / Corrosivo</option>
+                  <option value="Extrapiramidal">Extrapiramidal</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label class="required">Relato de Exposición Inmediata y Medidas de Emergencia</label>
+                <textarea id="relato_clinico" class="form-control" style="min-height:90px" placeholder="Detalle la cronología inmediata, síntomas iniciales, si se realizó lavado gástrico, administración de carbón activado, dosis de atropina en emergencia..." required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Navegación Sección 3 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 4: SOPORTE VITAL Y SIGNOS VITALES -->
+        <div class="tab-content" id="tab-soporte">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🫀 Soporte Vital y Monitoreo Hemodinámico
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(200px, 1fr))">
+              <div class="form-group">
+                <label class="required">Condición de Vía Aérea</label>
+                <select id="soporte_via_aerea" class="form-control" required>
+                  <option value="Permeable / Espontánea">Permeable / Espontánea</option>
+                  <option value="En riesgo / Broncorrea profusa">En riesgo / Broncorrea profusa</option>
+                  <option value="Intubación Orotraqueal (IOT)">Intubación Orotraqueal (IOT)</option>
+                  <option value="Traqueostomía">Traqueostomía</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Ventilación / Oxigenoterapia</label>
+                <select id="soporte_ventilatorio" class="form-control" required>
+                  <option value="Aire ambiente">Aire ambiente</option>
+                  <option value="Cánula binasal">Cánula binasal</option>
+                  <option value="Máscara reservorio">Máscara reservorio</option>
+                  <option value="Ventilación Mecánica Invasiva (VMI)">Ventilación Mecánica Invasiva (VMI)</option>
+                  <option value="VNI">Ventilación No Invasiva (VNI)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Soporte Vasopresor</label>
+                <select id="soporte_hemodinamico" class="form-control" required>
+                  <option value="Sin vasopresores">Estable sin vasopresores</option>
+                  <option value="Noradrenalina">Noradrenalina</option>
+                  <option value="Adrenalina">Adrenalina</option>
+                  <option value="Dopamina">Dopamina</option>
+                  <option value="Doble vasopresor">Doble vasopresor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Dosis Vasopresor (mcg/kg/min)</label>
+                <input type="text" id="dosis_vasopresor" class="form-control" placeholder="Ej. 0.1 mcg/kg/min">
+              </div>
+              <div class="form-group">
+                <label class="required">PAS / PAD (mmHg)</label>
+                <div style="display:flex;gap:6px">
+                  <input type="number" id="pas" class="form-control" placeholder="PAS" required>
+                  <input type="number" id="pad" class="form-control" placeholder="PAD" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="required">FC (lpm) / FR (rpm)</label>
+                <div style="display:flex;gap:6px">
+                  <input type="number" id="fc" class="form-control" placeholder="FC" required>
+                  <input type="number" id="fr" class="form-control" placeholder="FR" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="required">SpO₂ (%) / T° (°C)</label>
+                <div style="display:flex;gap:6px">
+                  <input type="number" id="spo2" class="form-control" placeholder="SpO₂" required>
+                  <input type="number" step="0.1" id="temperatura" class="form-control" placeholder="T°" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="required">Paciente Crítico (Shock/UCI)</label>
+                <select id="paciente_critico" class="form-control" required>
+                  <option value="No">No</option>
+                  <option value="Sí">Sí</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Diuresis Horaria Estimada</label>
+                <input type="text" id="diuresis_horaria" class="form-control" placeholder="Ej. 0.8 ml/kg/h">
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Navegación Sección 4 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 5: EXAMEN NEUROLÓGICO -->
+        <div class="tab-content" id="tab-neurologico">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🧠 Examen Neurológico y Pupilar Especializado
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Glasgow Ocular (1-4)</label>
+                <select id="gcs_ocular" class="form-control" required>
+                  <option value="4">4 - Espontánea</option>
+                  <option value="3">3 - Al llamado</option>
+                  <option value="2">2 - Al dolor</option>
+                  <option value="1">1 - Sin respuesta</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Glasgow Verbal (1-5)</label>
+                <select id="gcs_verbal" class="form-control" required>
+                  <option value="5">5 - Orientado</option>
+                  <option value="4">4 - Confuso</option>
+                  <option value="3">3 - Inapropiado</option>
+                  <option value="2">2 - Incomprensible</option>
+                  <option value="1">1 - Ninguna / IOT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Glasgow Motor (1-6)</label>
+                <select id="gcs_motor" class="form-control" required>
+                  <option value="6">6 - Obedece</option>
+                  <option value="5">5 - Localiza dolor</option>
+                  <option value="4">4 - Retira</option>
+                  <option value="3">3 - Flexión anormal</option>
+                  <option value="2">2 - Extensión anormal</option>
+                  <option value="1">1 - Ninguna</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Glasgow Total Calculado</label>
+                <input type="text" id="gcs_total" class="form-control" readonly style="font-weight:800;background:var(--ic-light)">
+              </div>
+              <div class="form-group">
+                <label class="required">Diámetro Pupilar</label>
+                <select id="pupilas_diametro" class="form-control" required>
+                  <option value="Normal (2 a 4 mm)">Normal (2 a 4 mm)</option>
+                  <option value="Puntiformes / Miosis (< 2 mm)">Puntiformes / Miosis (&lt; 2 mm)</option>
+                  <option value="Midriasis (> 4 mm)">Midriasis (&gt; 4 mm)</option>
+                  <option value="Anisocoria">Anisocoria</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Fotorreactividad</label>
+                <select id="pupilas_reactividad" class="form-control" required>
+                  <option value="Reactiva bilateral">Reactiva bilateral</option>
+                  <option value="Lenta">Lenta</option>
+                  <option value="Arreactiva bilateral">Arreactiva bilateral</option>
+                  <option value="Asimétrica">Asimétrica</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Fasciculaciones Musculares</label>
+                <select id="neurologico_fasciculaciones" class="form-control" required>
+                  <option value="Ausentes">Ausentes</option>
+                  <option value="Localizadas (cara/lengua)">Localizadas (cara/lengua)</option>
+                  <option value="Generalizadas intermitentes">Generalizadas intermitentes</option>
+                  <option value="Generalizadas continuas">Generalizadas continuas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Convulsiones / Crisis</label>
+                <select id="neurologico_convulsiones" class="form-control" required>
+                  <option value="Ausentes">Ausentes</option>
+                  <option value="Crisis única autolimitada">Crisis única autolimitada</option>
+                  <option value="Crisis repetidas / Estatus">Crisis repetidas / Estatus</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Detalle del Examen Neurológico</label>
+                <textarea id="examen_neurologico_detalle" class="form-control" placeholder="Tono muscular, clonus, reflejos osteotendinosos, signos meníngeos, respuesta tras administración de antídotos..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Navegación Sección 5 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 6: ESCALAS PSS Y POP (INTEGRADAS CON CALCULADORAS CLÍNICAS) -->
+        <div class="tab-content" id="tab-escalas">
+          
+          <!-- CALCULADORA PSS (12 SUBSISTEMAS) -->
+          <div class="scale-calculator-box-ic pss-box-ic">
+            <div class="scale-header-ic">
+              <div>
+                <h4>POISONING SEVERITY SCORE (PSS) — 12 SUBSISTEMAS</h4>
+                <p style="font-size:11.5px;color:#64748b;margin:0">Motor centralizado vía <code>CalculadorasClinicas.calcularPSS()</code>. El PSS global corresponde al grado más severo registrado.</p>
+              </div>
+              <div class="scale-score-card-ic">
+                <div class="scale-score-num-ic" id="pssScoreDisplay">0</div>
+                <div style="font-size:10px;text-transform:uppercase;margin-top:2px">PSS Global</div>
+                <span style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px" id="pssCompletionDisplay">12/12 subsistemas</span>
+              </div>
+            </div>
+
+            <!-- Grilla interactiva de los 12 subsistemas PSS -->
+            <div class="pss-subsystems-grid-ic" id="pssSubsystemsContainer"></div>
+
+            <div style="margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;">
+              <div style="font-size:12px;font-weight:800;color:var(--ic-navy);margin-bottom:3px" id="pssOutcomeTitle">PSS 0 — Ninguno</div>
+              <div style="font-size:11.5px;color:#334155" id="pssOutcomeGuidance">Sin toxicidad documentada.</div>
+            </div>
+
+            <!-- TARJETA DE ALERTA ROJA DESTACADA: TOXICIDAD CRÍTICA PSS 3-4 -->
+            <div id="alertaToxicidadCriticaPss" class="card-alerta-roja-ic" style="display:none;margin-top:12px;"></div>
+          </div>
+
+          <!-- CALCULADORA POP (6 COMPONENTES ORGANOFOSFORADOS) -->
+          <div class="scale-calculator-box-ic pop-box-ic" style="margin-top:20px">
+            <div class="scale-header-ic">
+              <div>
+                <h4 style="color:#b45309">PERADENIYA ORGANOPHOSPHORUS SCALE (POP) — 6 COMPONENTES</h4>
+                <p style="font-size:11.5px;color:#64748b;margin:0">Motor centralizado vía <code>CalculadorasClinicas.calcularPOP()</code> para inhibidores de colinesterasa.</p>
+              </div>
+              <div class="scale-score-card-ic" style="background:#b45309">
+                <div class="scale-score-num-ic" id="popScoreDisplay">0</div>
+                <div style="font-size:10px;text-transform:uppercase;margin-top:2px">Puntaje POP (0-11)</div>
+                <span style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px" id="popSeverityTag">LEVE</span>
+              </div>
+            </div>
+
+            <!-- Grilla interactiva de los 6 componentes POP -->
+            <div class="pop-items-grid-ic" id="popItemsContainer"></div>
+
+            <div style="margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #b45309;border-radius:8px;padding:10px 14px;">
+              <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:3px" id="popOutcomeTitle">POP Leve (0 a 3 puntos)</div>
+              <div style="font-size:11.5px;color:#334155" id="popOutcomeGuidance">Bajo riesgo de falla respiratoria. Vigilancia monitorizada.</div>
+            </div>
+
+            <!-- TARJETA DE ALERTA ROJA DESTACADA: POP GRAVE >= 8 -->
+            <div id="alertaToxicidadCriticaPop" class="card-alerta-roja-ic" style="display:none;margin-top:12px;"></div>
+          </div>
+
+          <!-- Stepper Navegación Sección 6 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 7: LABORATORIO Y EXÁMENES AUXILIARES -->
+        <div class="tab-content" id="tab-laboratorio">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🔬 Laboratorios de Urgencia, Gases, Toxicología y ECG
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(200px, 1fr))">
+              <div class="form-group">
+                <label>pH Arterial</label>
+                <input type="number" step="0.01" id="lab_ph" class="form-control" placeholder="Ej. 7.35">
+              </div>
+              <div class="form-group">
+                <label>pCO₂ (mmHg)</label>
+                <input type="number" step="0.1" id="lab_pco2" class="form-control" placeholder="Ej. 38.0">
+              </div>
+              <div class="form-group">
+                <label>HCO₃ (mmol/L)</label>
+                <input type="number" step="0.1" id="lab_hco3" class="form-control" placeholder="Ej. 20.5">
+              </div>
+              <div class="form-group">
+                <label>Lactato (mmol/L)</label>
+                <input type="number" step="0.1" id="lab_lactato" class="form-control" placeholder="Ej. 2.1">
+              </div>
+              <div class="form-group">
+                <label>Glucosa (mg/dL)</label>
+                <input type="number" id="lab_glucosa" class="form-control" placeholder="Ej. 110">
+              </div>
+              <div class="form-group">
+                <label>Sodio / Potasio (Na / K)</label>
+                <input type="text" id="lab_electrolitos" class="form-control" placeholder="Ej. Na 138 / K 3.8">
+              </div>
+              <div class="form-group">
+                <label>Creatinina Sérica (mg/dL)</label>
+                <input type="number" step="0.01" id="lab_creatinina" class="form-control" placeholder="Ej. 0.95">
+              </div>
+              <div class="form-group">
+                <label>CPK Total (U/L)</label>
+                <input type="number" id="lab_cpk" class="form-control" placeholder="Ej. 180">
+              </div>
+              <div class="form-group">
+                <label>Perfil Hepático (TGO / TGP / INR)</label>
+                <input type="text" id="lab_hepatico" class="form-control" placeholder="Ej. AST 32, ALT 28, INR 1.05">
+              </div>
+              <div class="form-group">
+                <label>Colinesterasa Sérica</label>
+                <input type="text" id="lab_colinesterasa" class="form-control" placeholder="Ej. 980 U/L (88% inhibición)">
+              </div>
+              <div class="form-group" style="grid-column:span 2">
+                <label>Hallazgo Electrocardiográfico (ECG)</label>
+                <input type="text" id="lab_ecg" class="form-control" placeholder="Ej. Bradicardia sinusal 52 lpm, QTc 460 ms, sin ondas de lesión">
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Otros Exámenes e Imágenes (Rx Tórax, TAC, Endoscopía)</label>
+                <textarea id="lab_otros" class="form-control" placeholder="Informe de imágenes o endoscopía temprana..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Navegación Sección 7 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 8: DIAGNÓSTICO CIE-10 Y PLAN INTEGRAL -->
+        <div class="tab-content" id="tab-diagnostico">
+          <div class="panel">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              📝 Diagnósticos CIE-10 Asistidos y Plan de Manejo Toxicológico
+            </h3>
+
+            <!-- Diagnóstico Principal con Autocompletado Compartido -->
+            <div class="grid" style="grid-template-columns:2fr 1fr 1fr;margin-bottom:12px">
+              <div class="form-group" style="position:relative">
+                <label class="required">Diagnóstico Principal (Buscador Asistido CIE-10)</label>
+                <input type="text" id="diagnostico_1" class="form-control" placeholder="Escriba para buscar en catálogo CIE-10 (ej. organofosforados, paracetamol...)" required>
+                <div class="cie-autocomplete-dropdown" id="cieDrop1" style="display:none"></div>
+              </div>
+              <div class="form-group">
+                <label class="required">CIE-10 Principal</label>
+                <input type="text" id="cie10_1" class="form-control" placeholder="Ej. T60.0" required>
+              </div>
+              <div class="form-group">
+                <label class="required">Certeza</label>
+                <select id="certeza_dx_1" class="form-control" required>
+                  <option value="Confirmado">Confirmado</option>
+                  <option value="Probable">Probable</option>
+                  <option value="Posible">Posible</option>
+                  <option value="Descartado">Descartado</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Diagnóstico Secundario -->
+            <div class="grid" style="grid-template-columns:2fr 1fr 1fr;margin-bottom:12px">
+              <div class="form-group" style="position:relative">
+                <label>Segundo Diagnóstico</label>
+                <input type="text" id="diagnostico_2" class="form-control" placeholder="Causa externa o complicación...">
+                <div class="cie-autocomplete-dropdown" id="cieDrop2" style="display:none"></div>
+              </div>
+              <div class="form-group">
+                <label>CIE-10 Segundo Diagnóstico</label>
+                <input type="text" id="cie10_2" class="form-control" placeholder="Ej. X68">
+              </div>
+              <div class="form-group">
+                <label>Certeza</label>
+                <select id="certeza_dx_2" class="form-control">
+                  <option value="">-- Certeza --</option>
+                  <option value="Confirmado">Confirmado</option>
+                  <option value="Probable">Probable</option>
+                  <option value="Posible">Posible</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Asistente de Análisis Toxicológico -->
+            <div class="form-group" style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <label class="required" style="margin:0">Análisis Toxicológico Integral</label>
+                <button type="button" class="btn btn-outline" id="btnGenerarAnalisis" style="font-size:11px;padding:4px 8px">
+                  ⚡ Generar Borrador Sugerido
+                </button>
+              </div>
+              <textarea id="analisis_toxicologico" class="form-control" style="min-height:95px" placeholder="Sintetice el caso clínico: toxidrome, gravedad por PSS/POP, justificación de intervenciones..." required></textarea>
+            </div>
+
+            <!-- Plan de Manejo y Antídotos -->
+            <div class="form-group" style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <label class="required" style="margin:0">Plan de Manejo y Sugerencias Toxicológicas</label>
+                <button type="button" class="btn btn-outline" id="btnGenerarPlan" style="font-size:11px;padding:4px 8px">
+                  ⚡ Insertar Protocolo Sugerido
+                </button>
+              </div>
+              <textarea id="plan_sugerencias" class="form-control" style="min-height:110px" placeholder="Medidas de soporte, antídotos específicos (dosis y titulación), monitoreo y destino..." required></textarea>
+            </div>
+
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Destino Indicado</label>
+                <select id="destino_recomendado" class="form-control" required>
+                  <option value="Mantener en Shock Trauma / Emergencia">Mantener en Shock Trauma / Emergencia</option>
+                  <option value="Traslado urgente a UCI Adultos">Traslado urgente a UCI Adultos</option>
+                  <option value="Traslado a UCIP / UCIN">Traslado a UCIP / UCIN</option>
+                  <option value="Piso de Hospitalización Medicina Interna">Piso de Hospitalización Medicina Interna</option>
+                  <option value="Piso de Cirugía / Especialidades">Piso de Cirugía / Especialidades</option>
+                  <option value="Alta médica diferida con pautas">Alta médica diferida con pautas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Revaloración Indicada</label>
+                <select id="revaloracion_indicada" class="form-control" required>
+                  <option value="Sí (en 2-4 horas)">Sí (en 2-4 horas)</option>
+                  <option value="Sí (en 6-12 horas)">Sí (en 6-12 horas)</option>
+                  <option value="Sí (en 24 horas)">Sí (en 24 horas)</option>
+                  <option value="A solicitud si deterioro clínico">A solicitud si deterioro clínico</option>
+                  <option value="No requiere nueva valoración">No requiere nueva valoración</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Interconsulta a Psiquiatría</label>
+                <select id="interconsulta_psiquiatria" class="form-control" required>
+                  <option value="No aplica">No aplica (accidental / ocupacional)</option>
+                  <option value="Sí - Obligatoria por intento de autolesión">Sí - Obligatoria por intento de autolesión</option>
+                  <option value="Ya en seguimiento por Psiquiatría">Ya en seguimiento por Psiquiatría</option>
+                </select>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Stepper Navegación y Cierre de la Sección 8 -->
+          <div class="stepper-nav-bar">
+            <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
+              ← Sección anterior
+            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span style="font-size:12px;font-weight:600;color:#64748b;margin-right:8px" id="footerStatusText">
+                💾 Listo para registrar interconsulta
+              </span>
+              <button type="button" class="btn btn-outline btn-stepper" id="btnPrevisualizarPdf">
+                👁️ Previsualizar Informe
+              </button>
+              <button type="button" class="btn btn-primary btn-stepper" id="btnGuardarLocal">
+                💾 Guardar Interconsulta
+              </button>
+              <button type="button" class="btn btn-success btn-stepper" id="btnGuardarYArchivarPdf">
+                📄 Guardar y Generar PDF Oficial
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- TAB 9: CASOS REGISTRADOS & MÉTRICAS (SOLO VISIBLE CUANDO LA PESTAÑA 9 ESTÁ ACTIVA) -->
+      <div class="tab-content" id="tab-casos">
+        <!-- PANEL TABLA DE CASOS -->
+        <div class="panel" style="padding:0;overflow:hidden;margin-bottom:20px;">
+          <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;flex-wrap:wrap;gap:12px">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h3 style="margin:0;color:var(--ic-navy);font-size:15px;font-weight:800;">
+                📋 Interconsultas Hospitalarias Registradas
+              </h3>
+              <input type="text" id="tablaFiltroTexto" class="form-control" placeholder="Buscar por paciente, DNI, cama..." style="min-width:260px">
+              <select id="tablaFiltroServicio" class="form-control">
+                <option value="">-- Todos los Servicios --</option>
+                <option value="Shock Trauma">Shock Trauma</option>
+                <option value="Emergencia">Emergencia</option>
+                <option value="UCI">UCI</option>
+                <option value="Medicina Interna">Medicina Interna</option>
+                <option value="Pediatría">Pediatría</option>
+                <option value="Cirugía">Cirugía</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnNuevoDesdeTabla" style="font-size:12.5px;font-weight:700;">
+              ➕ Nueva Interconsulta
+            </button>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="table" id="tablaCasos">
+              <thead>
+                <tr>
+                  <th>Fecha/Hora</th>
+                  <th>Cama</th>
+                  <th>Servicio HNCH</th>
+                  <th>Paciente</th>
+                  <th>DNI</th>
+                  <th>Tóxico Principal</th>
+                  <th>PSS</th>
+                  <th>POP</th>
+                  <th>Médico CIAT</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCasosBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL MÉTRICAS DE SEVERIDAD -->
+        <div class="panel" style="padding:18px 20px;">
+          <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:16px;font-size:15px;font-weight:800;">
+            📊 Métricas de Severidad y Demografía Hospitalaria
+          </h3>
+          <div class="cards" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));margin-bottom:18px">
+            <div class="card">
+              <div class="kpi" id="kpiTotalCasos">0</div>
+              <div class="label">Total Interconsultas Registradas</div>
+            </div>
+            <div class="card">
+              <div class="kpi" id="kpiCriticos" style="color:var(--red)">0</div>
+              <div class="label">Pacientes Críticos (UCI / ST)</div>
+            </div>
+            <div class="card">
+              <div class="kpi" id="kpiPssGrave" style="color:var(--purple)">0</div>
+              <div class="label">Toxicidad Grave (PSS 3 ó 4)</div>
+            </div>
+            <div class="card">
+              <div class="kpi" id="kpiPopGrave" style="color:#b45309">0</div>
+              <div class="label">Organofosforados Moderados/Graves</div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:16px;">
+            <h4 style="color:var(--ic-navy);margin-top:0;margin-bottom:10px;font-size:13.5px;font-weight:700;">
+              Distribución por Servicio Hospitalario HNCH
+            </h4>
+            <div id="distribucionServiciosBox" style="font-size:12.5px;line-height:1.8"></div>
+          </div>
+        </div>
+      </div>
+
+    </div> <!-- /main-container -->
+
+<!-- MODAL DE PREVISUALIZACIÓN -->
+<div class="modal-overlay-ic" id="modalPreview">
+  <div class="modal-box-ic">
+    <div style="padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10">
+      <h3 style="margin:0;font-size:15px;color:var(--ic-navy)">
+        📄 Previsualización Oficial de Interconsulta Hospitalaria HNCH
+      </h3>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-primary" id="btnImprimirModal">🖨️ Imprimir Hoja A4</button>
+        <button type="button" class="btn btn-outline" id="btnCerrarModal">✕ Cerrar</button>
+      </div>
+    </div>
+    <div style="padding:20px" id="modalPreviewBody"></div>
+  </div>
+</div>
+
+
+
+<!-- ========================================================================= -->
+<!-- 2. ENLACE FORMAL A SCRIPTS COMPARTIDOS (ANTES DE LA LÓGICA ESPECÍFICA)   -->
+<!-- ========================================================================= -->
+<script src="../Compartido/js/catalogo_cie10.js"></script>
+<script src="../Compartido/js/calculadoras_clinicas.js"></script>
+<script src="../Compartido/js/motor_almacenamiento.js"></script>
+<script src="../Compartido/js/buscador_dni.js"></script>
+
+<!-- ========================================================================= -->
+<!-- 3. LÓGICA CLÍNICA ESPECÍFICA DE INTERCONSULTA PRESENCIAL                 -->
+<!-- ========================================================================= -->
+<script>
+"use strict";
+
+/* Estado de Escalas en Memoria */
+let pssValues = {};
+let popValues = {};
+
+/* 1. Constantes y Secciones Clínicas para Stepper y Validación */
+const SECCIONES_CLINICAS = [
+  { id: "tab-solicitud", nombre: "1. Solicitud y Cama" },
+  { id: "tab-paciente", nombre: "2. Paciente y Filiación" },
+  { id: "tab-exposicion", nombre: "3. Exposición Aguda" },
+  { id: "tab-soporte", nombre: "4. Soporte Vital" },
+  { id: "tab-neurologico", nombre: "5. Examen Neurológico" },
+  { id: "tab-escalas", nombre: "6. Escalas PSS y POP" },
+  { id: "tab-laboratorio", nombre: "7. Laboratorio y Auxiliares" },
+  { id: "tab-diagnostico", nombre: "8. Diagnóstico CIE-10 y Plan" },
+  { id: "tab-casos", nombre: "9. Casos Registrados & Métricas" }
+];
+let seccionActivaIndice = 0;
+
+/* Inicialización */
+document.addEventListener("DOMContentLoaded", () => {
+  initNavigation();
+  initPssCalculator();
+  initPopCalculator();
+  initGlasgowCalculator();
+  initTimeCalculator();
+  initCie10Autocomplete();
+  initDniSearch();
+  initFormActions();
+  checkPdfService();
+  loadCasesTable();
+  updateMetrics();
+  resetForm();
+});
+
+/* Validación Estricta por Sección (Puramente visual con bordes rojos, sin popups) */
+function validarSeccion(indice){
+  if (indice < 0 || indice >= SECCIONES_CLINICAS.length) {
+    return { valido: true, seccionIndice: indice, seccionNombre: "", faltantes: [], primerControl: null };
+  }
+  const sec = SECCIONES_CLINICAS[indice];
+  const container = document.getElementById(sec.id);
+  if (!container) {
+    return { valido: true, seccionIndice: indice, seccionNombre: sec.nombre, faltantes: [], primerControl: null };
+  }
+
+  const controlesRequeridos = container.querySelectorAll("input[required], select[required], textarea[required]");
+  const faltantes = [];
+  let primerControl = null;
+
+  controlesRequeridos.forEach(control => {
+    // Ignorar si el control o su contenedor padre está oculto (display: none)
+    if (control.offsetParent === null && !control.getClientRects().length) return;
+    const isHiddenParent = control.closest('[style*="display: none"], [style*="display:none"]');
+    if (isHiddenParent) return;
+
+    const val = String(control.value || "").trim();
+    if (!val) {
+      let etiqueta = "";
+      const formGroup = control.closest(".form-group");
+      if (formGroup) {
+        const lbl = formGroup.querySelector("label");
+        if (lbl) {
+          etiqueta = lbl.innerText.replace("*", "").trim();
+        }
+      }
+      if (!etiqueta) {
+        etiqueta = control.getAttribute("placeholder") || control.id;
+      }
+
+      faltantes.push({
+        id: control.id,
+        nombre: etiqueta,
+        elemento: control
+      });
+
+      // Resaltar campo faltante con borde rojo y fondo suave (.input-error / .campo-invalido-ic)
+      control.classList.add("input-error", "campo-invalido-ic");
+
+      // Limpiar resaltado dinámicamente apenas el usuario escriba o seleccione un valor
+      const limpiarResaltado = () => {
+        if (String(control.value || "").trim()) {
+          control.classList.remove("input-error", "campo-invalido-ic");
+        }
+      };
+      control.addEventListener("input", limpiarResaltado);
+      control.addEventListener("change", limpiarResaltado);
+
+      if (!primerControl) {
+        primerControl = control;
+      }
+    } else {
+      control.classList.remove("input-error", "campo-invalido-ic");
+    }
+  });
+
+  return {
+    valido: faltantes.length === 0,
+    seccionIndice: indice,
+    seccionNombre: sec.nombre,
+    faltantes: faltantes,
+    primerControl: primerControl
+  };
+}
+
+/* Control de Navegación Stepper (Validación Estricta sin Alertas ni Modales) */
+function navegarASeccion(destinoIndice){
+  if (destinoIndice < 0 || destinoIndice >= SECCIONES_CLINICAS.length) return false;
+
+  // Si intentamos avanzar a una sección posterior:
+  if (destinoIndice > seccionActivaIndice) {
+    for (let i = seccionActivaIndice; i < destinoIndice; i++) {
+      const res = validarSeccion(i);
+      if (!res.valido) {
+        if (i !== seccionActivaIndice) {
+          activarSeccionSinValidar(i);
+        }
+        // Bloquear avance y enfocar con scroll suave hacia el primer campo vacío (sin popups)
+        if (res.primerControl) {
+          try {
+            res.primerControl.scrollIntoView({ behavior: "smooth", block: "center" });
+            res.primerControl.focus();
+          } catch(e) {
+            res.primerControl.focus();
+          }
+        }
+        return false;
+      }
+    }
+  }
+
+  // Si avanza válidamente o retrocede (el retroceso SIEMPRE está permitido)
+  activarSeccionSinValidar(destinoIndice);
+  window.scrollTo({ top: 120, behavior: "smooth" });
+  return true;
+}
+
+function activarSeccionSinValidar(indice){
+  seccionActivaIndice = indice;
+  const sec = SECCIONES_CLINICAS[indice];
+
+  // Sincronizar botones de pestañas superiores (.clinical-tab)
+  const tabs = document.querySelectorAll(".clinical-tab");
+  tabs.forEach((tab, i) => {
+    if (i === indice) {
+      tab.classList.add("active");
+    } else {
+      tab.classList.remove("active");
+    }
+  });
+
+  // Sincronizar contenidos de secciones (.tab-content)
+  document.querySelectorAll(".tab-content").forEach(c => {
+    c.classList.remove("active");
+  });
+  const actual = document.getElementById(sec.id);
+  if (actual) {
+    actual.classList.add("active");
+  }
+
+  // Si se ingresa a la pestaña 9 (Casos Registrados & Métricas)
+  if (sec.id === "tab-casos") {
+    loadCasesTable();
+    updateMetrics();
+  }
+}
+
+// Función auxiliar switchTab para compatibilidad
+function switchTab(targetId) {
+  const idx = SECCIONES_CLINICAS.findIndex(s => s.id === targetId);
+  if (idx !== -1) {
+    return navegarASeccion(idx);
+  }
+}
+
+/* 1. Navegación e Inicialización de Eventos */
+function initNavigation(){
+  // Pestañas Superiores (.clinical-tab) con Regla Estricta de Validación
+  document.querySelectorAll(".clinical-tab").forEach((tab, idx) => {
+    tab.addEventListener("click", () => {
+      navegarASeccion(idx);
+    });
+  });
+
+  // Botones Stepper: Siguiente
+  document.querySelectorAll(".btn-next-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      navegarASeccion(seccionActivaIndice + 1);
+    });
+  });
+
+  // Botones Stepper: Anterior (Retroceso libre sin bloqueo)
+  document.querySelectorAll(".btn-prev-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      navegarASeccion(seccionActivaIndice - 1);
+    });
+  });
+
+
+
+  // Botón Nueva Interconsulta desde la tabla
+  document.getElementById("btnNuevoDesdeTabla")?.addEventListener("click", () => {
+    resetForm();
+    activarSeccionSinValidar(0);
+    window.scrollTo({ top: 120, behavior: "smooth" });
+  });
+
+  // Botón Limpiar Formulario en barra superior
+  document.getElementById("btnLimpiarFormulario")?.addEventListener("click", () => {
+    if (confirm("¿Está seguro de que desea limpiar todos los campos del formulario?")) {
+      resetForm();
+      activarSeccionSinValidar(0);
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+  });
+}
+
+/* 2. Inicialización de PSS vía CalculadorasClinicas */
+function initPssCalculator(){
+  const container = document.getElementById("pssSubsystemsContainer");
+  if(!container) return;
+  container.innerHTML = "";
+
+  const sistemas = (typeof CalculadorasClinicas !== "undefined" && CalculadorasClinicas.PSS_SISTEMAS)
+    ? CalculadorasClinicas.PSS_SISTEMAS
+    : [
+        { id: "gastrointestinal", nombre: "Gastrointestinal" },
+        { id: "respiratorio", nombre: "Respiratorio" },
+        { id: "nervioso", nombre: "Sistema Nervioso" },
+        { id: "cardiovascular", nombre: "Cardiovascular" },
+        { id: "metabolico", nombre: "Metabólico" },
+        { id: "hepatico", nombre: "Hepático" },
+        { id: "renal", nombre: "Renal" },
+        { id: "hematologico", nombre: "Hematológico" },
+        { id: "muscular", nombre: "Muscular" },
+        { id: "local", nombre: "Local / Piel" },
+        { id: "ocular", nombre: "Ocular" },
+        { id: "temperatura", nombre: "Temperatura" }
+      ];
+
+  sistemas.forEach(sis => {
+    pssValues[sis.id] = 0;
+
+    const row = document.createElement("div");
+    row.className = "pss-item-row-ic";
+    row.innerHTML = `
+      <div style="font-size:11.5px;font-weight:700;color:var(--ic-navy);display:flex;justify-content:space-between">
+        <span>${sis.nombre}</span>
+        <span id="badge_pss_${sis.id}" style="font-weight:800;color:#2e7d32">0</span>
+      </div>
+      <div class="pss-btn-group-ic">
+        <button type="button" class="pss-val-btn-ic active-0" data-id="${sis.id}" data-val="0">0</button>
+        <button type="button" class="pss-val-btn-ic" data-id="${sis.id}" data-val="1">1</button>
+        <button type="button" class="pss-val-btn-ic" data-id="${sis.id}" data-val="2">2</button>
+        <button type="button" class="pss-val-btn-ic" data-id="${sis.id}" data-val="3">3</button>
+        <button type="button" class="pss-val-btn-ic" data-id="${sis.id}" data-val="4">4</button>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  container.addEventListener("click", e => {
+    const btn = e.target.closest(".pss-val-btn-ic");
+    if(!btn) return;
+    const subId = btn.dataset.id;
+    const val = parseInt(btn.dataset.val, 10);
+    pssValues[subId] = val;
+
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".pss-val-btn-ic").forEach(b => b.className = "pss-val-btn-ic");
+    btn.classList.add(`active-${val}`);
+
+    const badge = document.getElementById(`badge_pss_${subId}`);
+    if(badge){
+      badge.textContent = val;
+      badge.style.color = val === 0 ? "#2e7d32" : val === 1 ? "#b45309" : val === 2 ? "#c2410c" : val === 3 ? "#dc2626" : "#6b21a8";
+    }
+
+    recalcPssGlobal();
+  });
+}
+
+/* Semáforo Global de Gravedad Clínica */
+function actualizarSemaforoCriticoGlobal(){
+  const pssVal = parseInt(document.getElementById("pssScoreDisplay")?.textContent || "0", 10);
+  const popVal = parseInt(document.getElementById("popScoreDisplay")?.textContent || "0", 10);
+  const bannerGlobal = document.getElementById("bannerSemaforoCriticoGlobal");
+
+  const esPssCritico = pssVal >= 3;
+  const esPopGrave = popVal >= 8;
+
+  if(!bannerGlobal) return;
+
+  if(esPssCritico || esPopGrave){
+    const items = [];
+    if(esPssCritico){
+      items.push(`<div><b>🚨 PSS ${pssVal === 3 ? 'Grado 3 (Severo/Grave)' : 'Grado 4 (Fatal)'}:</b> Se recomienda pase inmediato a Área Crítica / Shock Trauma / UCI y valoración prioritaria de antídoto.</div>`);
+    }
+    if(esPopGrave){
+      items.push(`<div><b>🚨 POP ${popVal}/11 (Grave):</b> Sugerir atropinización continua y monitoreo invasivo ventilatorio ante riesgo inminente de fallo respiratorio.</div>`);
+    }
+
+    bannerGlobal.innerHTML = `
+      <div style="display:flex;align-items:flex-start;gap:12px;">
+        <span style="font-size:26px;line-height:1">🚨</span>
+        <div style="flex:1">
+          <div style="font-size:13.5px;font-weight:800;color:#991b1b;margin-bottom:4px;letter-spacing:0.2px;">
+            SEMÁFORO DE GRAVEDAD CLÍNICA: ALERTA DE TOXICIDAD CRÍTICA
+          </div>
+          <div style="font-size:12px;color:#7f1d1d;display:flex;flex-direction:column;gap:5px;line-height:1.4;">
+            ${items.join("")}
+          </div>
+        </div>
+      </div>
+    `;
+    bannerGlobal.style.display = "block";
+
+    const selCritico = document.getElementById("paciente_critico");
+    if(selCritico) selCritico.value = "Sí";
+  } else {
+    bannerGlobal.style.display = "none";
+  }
+}
+
+function recalcPssGlobal(){
+  let res;
+  if(typeof CalculadorasClinicas !== "undefined" && typeof CalculadorasClinicas.calcularPSS === "function"){
+    res = CalculadorasClinicas.calcularPSS(pssValues);
+  } else {
+    const vals = Object.values(pssValues);
+    const maxScore = vals.length ? Math.max(...vals) : 0;
+    res = {
+      puntaje: maxScore,
+      severidad: `Grado ${maxScore}`,
+      descripcion: `PSS Grado ${maxScore}`,
+      orientacion: "Orientación clínica según PSS.",
+      respondidos: vals.length,
+      total: 12
+    };
+  }
+
+  const scoreNum = res.puntaje !== null ? res.puntaje : 0;
+  const scoreEl = document.getElementById("pssScoreDisplay");
+  const titleEl = document.getElementById("pssOutcomeTitle");
+  const descEl = document.getElementById("pssOutcomeGuidance");
+  const compEl = document.getElementById("pssCompletionDisplay");
+  const alertaPssEl = document.getElementById("alertaToxicidadCriticaPss");
+
+  if(scoreEl) scoreEl.textContent = scoreNum;
+  if(titleEl) titleEl.textContent = res.descripcion || `PSS ${scoreNum}`;
+  if(descEl) descEl.textContent = res.orientacion || "";
+  if(compEl) compEl.textContent = `${res.respondidos || 12}/12 subsistemas`;
+
+  // Semáforo de Gravedad Clínica PSS 3 (Grave) o PSS 4 (Fatal)
+  if(scoreNum >= 3){
+    if(alertaPssEl){
+      alertaPssEl.innerHTML = `
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="font-size:26px;line-height:1">🚨</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#991b1b;margin-bottom:4px;">
+              🚨 ALERTA DE TOXICIDAD CRÍTICA: Se recomienda pase inmediato a Área Crítica / Shock Trauma / UCI y valoración prioritaria de antídoto.
+            </div>
+            <div style="font-size:12px;color:#7f1d1d;line-height:1.4">
+              <b>Clasificación PSS Grado ${scoreNum} (${scoreNum === 3 ? 'Grave' : 'Fatal'}):</b> Compromiso orgánico severo con riesgo vital inminente. Requiere aseguramiento de vía aérea, vigilancia hemodinámica continua y administración urgente del tratamiento antidótico específico.
+            </div>
+          </div>
+        </div>
+      `;
+      alertaPssEl.style.display = "block";
+    }
+  } else {
+    if(alertaPssEl) alertaPssEl.style.display = "none";
+  }
+
+  actualizarSemaforoCriticoGlobal();
+}
+
+/* 3. Inicialización de POP vía CalculadorasClinicas */
+function initPopCalculator(){
+  const container = document.getElementById("popItemsContainer");
+  if(!container) return;
+  container.innerHTML = "";
+
+  const componentes = (typeof CalculadorasClinicas !== "undefined" && CalculadorasClinicas.POP_COMPONENTES)
+    ? CalculadorasClinicas.POP_COMPONENTES
+    : [
+        { id: "pupilas", nombre: "Tamaño Pupilar", opciones: [{valor:0, texto:"> 2 mm"}, {valor:1, texto:"< 2 mm"}, {valor:2, texto:"Puntiformes"}] },
+        { id: "fr", nombre: "Frecuencia Respiratoria", opciones: [{valor:0, texto:"< 20 rpm"}, {valor:1, texto:"≥ 20 rpm"}, {valor:2, texto:"≥ 20 con cianosis"}] },
+        { id: "fc", nombre: "Frecuencia Cardíaca", opciones: [{valor:0, texto:"> 60 lpm"}, {valor:1, texto:"41-60 lpm"}, {valor:2, texto:"≤ 40 lpm"}] },
+        { id: "fasciculaciones", nombre: "Fasciculaciones", opciones: [{valor:0, texto:"Ausentes"}, {valor:1, texto:"Localizadas"}, {valor:2, texto:"Generalizadas/continuas"}] },
+        { id: "conciencia", nombre: "Nivel Conciencia", opciones: [{valor:0, texto:"Alerta"}, {valor:1, texto:"Somnoliento/voz"}, {valor:2, texto:"Estupor/coma"}] },
+        { id: "convulsiones", nombre: "Convulsiones", opciones: [{valor:0, texto:"Ausentes"}, {valor:1, texto:"Presentes"}] }
+      ];
+
+  componentes.forEach(comp => {
+    popValues[comp.id] = 0;
+
+    const row = document.createElement("div");
+    row.className = "pop-item-row-ic";
+    row.innerHTML = `
+      <div style="font-size:11.5px;font-weight:700;color:#78350f">${comp.nombre}</div>
+      <div class="pop-btn-group-ic">
+        ${comp.opciones.map((opt, i) => `
+          <button type="button" class="pop-val-btn-ic ${i===0?'active':''}" data-id="${comp.id}" data-val="${opt.valor}">
+            ${opt.texto}
+          </button>
+        `).join("")}
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  container.addEventListener("click", e => {
+    const btn = e.target.closest(".pop-val-btn-ic");
+    if(!btn) return;
+    const compId = btn.dataset.id;
+    const val = parseInt(btn.dataset.val, 10);
+    popValues[compId] = val;
+
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".pop-val-btn-ic").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    recalcPopGlobal();
+  });
+}
+
+function recalcPopGlobal(){
+  let res;
+  if(typeof CalculadorasClinicas !== "undefined" && typeof CalculadorasClinicas.calcularPOP === "function"){
+    res = CalculadorasClinicas.calcularPOP(popValues);
+  } else {
+    const total = Object.values(popValues).reduce((a, b) => a + b, 0);
+    res = {
+      puntaje: total,
+      severidad: total <= 3 ? "Leve (0-3)" : total <= 7 ? "Moderada (4-7)" : "Grave (8-11)",
+      orientacion: "Orientación clínica POP."
+    };
+  }
+
+  const popNum = res.puntaje !== null ? res.puntaje : 0;
+  const scoreEl = document.getElementById("popScoreDisplay");
+  const tag = document.getElementById("popSeverityTag");
+  const titleEl = document.getElementById("popOutcomeTitle");
+  const descEl = document.getElementById("popOutcomeGuidance");
+  const alertaPopEl = document.getElementById("alertaToxicidadCriticaPop");
+
+  if(scoreEl) scoreEl.textContent = popNum;
+  if(titleEl) titleEl.textContent = `POP: ${res.severidad}`;
+  if(descEl) descEl.textContent = res.orientacion || "";
+  if(tag){
+    const s = String(res.severidad || "").toUpperCase();
+    tag.textContent = s.includes("GRAVE") ? "GRAVE" : s.includes("MODERADA") ? "MODERADA" : "LEVE";
+  }
+
+  // Semáforo de Gravedad Clínica POP >= 8 (Grave)
+  if(popNum >= 8){
+    if(alertaPopEl){
+      alertaPopEl.innerHTML = `
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="font-size:26px;line-height:1">🚨</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#991b1b;margin-bottom:4px;">
+              🚨 ALERTA POP GRAVE (${popNum}/11 PUNTOS): Toxicidad Severa por Inhibidores de Colinesterasa
+            </div>
+            <div style="font-size:12px;color:#7f1d1d;line-height:1.4">
+              <b>Conducta Inmediata:</b> Sugerir atropinización continua hasta lograr signos de atropinización plena (reversión de hipersecreción bronquial, FC > 80 lpm, pupilas > 2 mm), valoración urgente de oximas (Pralidoxima) y <b>monitoreo invasivo ventilatorio</b> ante riesgo inminente de fatiga muscular respiratoria y paro ventilatorio.
+            </div>
+          </div>
+        </div>
+      `;
+      alertaPopEl.style.display = "block";
+    }
+  } else {
+    if(alertaPopEl) alertaPopEl.style.display = "none";
+  }
+
+  actualizarSemaforoCriticoGlobal();
+}
+
+/* 4. Glasgow Desglosado */
+function initGlasgowCalculator(){
+  const oEl = document.getElementById("gcs_ocular");
+  const vEl = document.getElementById("gcs_verbal");
+  const mEl = document.getElementById("gcs_motor");
+  const tot = document.getElementById("gcs_total");
+
+  function calc(){
+    const o = parseInt(oEl?.value || 4, 10);
+    const v = parseInt(vEl?.value || 5, 10);
+    const m = parseInt(mEl?.value || 6, 10);
+    if(tot) tot.value = `${o + v + m} / 15 (O:${o}, V:${v}, M:${m})`;
+  }
+  [oEl, vEl, mEl].forEach(el => el?.addEventListener("change", calc));
+  calc();
+}
+
+/* 5. Cálculo de Tiempo de Respuesta */
+function initTimeCalculator(){
+  const fSol = document.getElementById("fecha_hora_solicitud");
+  const fInt = document.getElementById("fecha_hora_interconsulta");
+  const tRes = document.getElementById("tiempo_respuesta_min");
+
+  function calc(){
+    if(!fSol.value || !fInt.value) return;
+    const d1 = new Date(fSol.value);
+    const d2 = new Date(fInt.value);
+    const diff = d2 - d1;
+    if(diff < 0){
+      tRes.value = "Hora de respuesta anterior";
+      return;
+    }
+    const mins = Math.round(diff / 60000);
+    tRes.value = `${mins} min (${(mins/60).toFixed(1)} h)`;
+  }
+  fSol?.addEventListener("change", calc);
+  fInt?.addEventListener("change", calc);
+}
+
+/* 6. Catálogo CIE-10 Centralizado vía CatalogoCIE10 */
+function initCie10Autocomplete(){
+  setupCieField("diagnostico_1", "cie10_1", "cieDrop1");
+  setupCieField("diagnostico_2", "cie10_2", "cieDrop2");
+}
+
+function setupCieField(inputId, codeId, dropId){
+  const input = document.getElementById(inputId);
+  const code = document.getElementById(codeId);
+  const drop = document.getElementById(dropId);
+  if(!input || !drop) return;
+
+  // Si CatalogoCIE10 provee vincularBuscador
+  if(typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.vincularBuscador === "function"){
+    CatalogoCIE10.vincularBuscador(input, drop, (dx) => {
+      input.value = dx.title;
+      if(code) code.value = dx.code;
+    });
+    return;
+  }
+
+  // Fallback con CatalogoCIE10.buscar
+  input.addEventListener("input", () => {
+    const val = input.value.trim();
+    if(val.length < 2){ drop.style.display = "none"; return; }
+    const hits = (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function")
+      ? CatalogoCIE10.buscar(val, 10)
+      : [];
+
+    if(!hits.length){ drop.style.display = "none"; return; }
+
+    drop.innerHTML = hits.map(h => `
+      <div class="cie-autocomplete-item" data-code="${h.code}" data-title="${h.title}">
+        <span class="cie-autocomplete-code">${h.code}</span>
+        <span class="cie-autocomplete-desc">${h.title}</span>
+      </div>
+    `).join("");
+    drop.style.display = "block";
+  });
+
+  drop.addEventListener("click", e => {
+    const item = e.target.closest(".cie-autocomplete-item");
+    if(!item) return;
+    input.value = item.dataset.title;
+    if(code) code.value = item.dataset.code;
+    drop.style.display = "none";
+  });
+
+  document.addEventListener("click", e => {
+    if(!input.contains(e.target) && !drop.contains(e.target)){
+      drop.style.display = "none";
+    }
+  });
+}
+
+/* 7. Buscador de DNI Centralizado vía BuscadorDNI y Panel Reactivo */
+function mostrarBannerPacientePrevio(perfil){
+  const banner = document.getElementById("bannerPacientePrevio");
+  if(!banner) return;
+
+  const totalEp = perfil.estadisticas?.total || perfil.episodios?.length || 1;
+  const ultima = perfil.episodios && perfil.episodios.length > 0 ? perfil.episodios[0] : null;
+
+  let fechaUltimaTxt = "Fecha no registrada";
+  if(ultima && ultima.fecha){
+    try {
+      fechaUltimaTxt = new Date(ultima.fecha).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" });
+    } catch {
+      fechaUltimaTxt = String(ultima.fecha).replace("T", " ");
+    }
+  }
+
+  const dxPrevioTxt = ultima ? `${ultima.diagnostico || 'Intoxicación aguda'} ${ultima.cie10 ? `[${ultima.cie10}]` : ''}` : 'Sin diagnóstico previo';
+  const agentePrevioTxt = ultima && ultima.agente ? ultima.agente : 'No especificado';
+  const modalidadUltimaTxt = ultima && ultima.modalidad ? ultima.modalidad : 'Atención previa CIAT';
+
+  // Badges y semáforos de banderas críticas
+  const alertasBadges = [];
+  if(perfil.alertasClinicas?.antecedenteSuicida){
+    alertasBadges.push(`<span class="badge" style="background:#fee2e2;color:#991b1b;border:1px solid #f87171;font-weight:700">🚨 INTENTO SUICIDA / AUTOLESIÓN PREVIO</span>`);
+  }
+  if(perfil.alergias && perfil.alergias.length > 0){
+    alertasBadges.push(`<span class="badge" style="background:#ffedd5;color:#9a3412;border:1px solid #fdba74;font-weight:700">💊 Alergias: ${perfil.alergias.join("; ")}</span>`);
+  }
+  if(perfil.alertasClinicas?.exposicionOcupacional){
+    alertasBadges.push(`<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:700">🏭 Toxicidad Laboral / Ocupacional</span>`);
+  }
+  if(totalEp > 1){
+    alertasBadges.push(`<span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;font-weight:700">🔄 ${totalEp} Atenciones Previas</span>`);
+  }
+
+  banner.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:22px;">⚠️</span>
+          <span style="font-size:14px;font-weight:800;color:#92400e;letter-spacing:0.3px;">
+            ⚠️ PACIENTE CON HISTORIAL PREVIO (CIAT HNCH)
+          </span>
+          <span class="badge" style="background:#fef3c7;color:#b45309;border:1px solid #f59e0b;font-size:11px;">
+            ${totalEp} episodio${totalEp > 1 ? 's' : ''} documentado${totalEp > 1 ? 's' : ''}
+          </span>
+        </div>
+        <div style="font-size:12.5px;color:#78350f;margin-top:6px;font-weight:600;">
+          Paciente: <span style="color:#0f172a">${perfil.nombreCompleto}</span> | HC: <span style="color:#0f172a">${perfil.historiaClinica || '—'}</span> | DNI: <span style="color:#0f172a">${perfil.dni || perfil.documento}</span> | Sexo: <span style="color:#0f172a">${perfil.sexo || '—'}</span> | Edad: <span style="color:#0f172a">${perfil.edad ? perfil.edad + ' años' : '—'}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-outline" id="btnToggleTimeline" style="font-size:11px;padding:4px 8px;background:#fff;border-color:#d97706;color:#92400e;cursor:pointer;">
+          📜 Alternar Historial Longitudinal
+        </button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('bannerPacientePrevio').style.display='none'" style="font-size:11px;padding:4px 8px;background:#fff;border-color:#d97706;color:#92400e;cursor:pointer;">
+          ✕ Ocultar Aviso
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed #d97706;font-size:11.5px;color:#78350f;">
+      <div>
+        <b>📅 Última Intoxicación Registrada:</b><br>
+        <span style="color:#0f172a;font-weight:700">${fechaUltimaTxt}</span>
+        <span style="font-size:10.5px;color:#64748b">(${modalidadUltimaTxt})</span>
+      </div>
+      <div>
+        <b>🩺 Diagnóstico Previo:</b><br>
+        <span style="color:#0f172a;font-weight:700">${dxPrevioTxt}</span>
+      </div>
+      <div>
+        <b>☣️ Agente Toxicológico Previo:</b><br>
+        <span style="color:#0f172a;font-weight:700">${agentePrevioTxt}</span>
+      </div>
+    </div>
+
+    ${alertasBadges.length > 0 ? `
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span style="font-size:11px;font-weight:700;color:#92400e;">Banderas Clínicas Críticas:</span>
+        ${alertasBadges.join("")}
+      </div>
+    ` : ''}
+  `;
+
+  banner.style.display = "block";
+
+  document.getElementById("btnToggleTimeline")?.addEventListener("click", () => {
+    const tl = document.getElementById("dniTimelineContainer");
+    if(tl){
+      tl.style.display = tl.style.display === "none" ? "block" : "none";
+      if(tl.style.display === "block") tl.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+}
+
+function initDniSearch(){
+  const btn = document.getElementById("btnBuscarDni");
+  const inputSearch = document.getElementById("buscarDocNumero");
+  const inputForm = document.getElementById("numero_documento");
+  const timelineBox = document.getElementById("dniTimelineContainer");
+  const bannerPrevio = document.getElementById("bannerPacientePrevio");
+
+  function buscar(esReactivo = false, terminoOverride = null){
+    const doc = (terminoOverride || inputSearch?.value || inputForm?.value || "").trim();
+    if(!doc){
+      if(!esReactivo) alert("Por favor ingrese el número de DNI o Historia Clínica a consultar.");
+      return;
+    }
+
+    if(typeof BuscadorDNI !== "undefined" && typeof BuscadorDNI.buscar === "function"){
+      const perfil = BuscadorDNI.buscar(doc);
+      if(perfil){
+        // 1. Autocompletado automático de campos filiatorios
+        if(inputSearch) inputSearch.value = perfil.dni || perfil.documento || doc;
+        if(inputForm) inputForm.value = perfil.dni || perfil.documento || doc;
+        if(document.getElementById("nombre_paciente")) document.getElementById("nombre_paciente").value = perfil.nombreCompleto || "";
+        if(document.getElementById("edad_anios")) document.getElementById("edad_anios").value = perfil.edad || "";
+        if(document.getElementById("sexo")) document.getElementById("sexo").value = perfil.sexo || "Masculino";
+        if(document.getElementById("procedencia_paciente")) document.getElementById("procedencia_paciente").value = perfil.procedenciaConsolidada || "";
+        if(document.getElementById("historia_clinica") && perfil.historiaClinica) document.getElementById("historia_clinica").value = perfil.historiaClinica;
+        if(document.getElementById("familiar_a_cargo") && perfil.familiarACargo) document.getElementById("familiar_a_cargo").value = perfil.familiarACargo;
+        if(document.getElementById("celular_familiar_cargo") && perfil.telefonoContacto) document.getElementById("celular_familiar_cargo").value = perfil.telefonoContacto;
+
+        // 2. Banderas y Alertas Clínicas Transversales en Antecedentes
+        const alertas = [];
+        if(perfil.alergias && perfil.alergias.length){
+          alertas.push(`Alergias documentadas: ${perfil.alergias.join("; ")}.`);
+        }
+        if(perfil.alertasClinicas?.antecedenteSuicida){
+          alertas.push("🚨 ALERTA CIAT: Antecedente previo de intento suicida / autolesión registrado.");
+        }
+        if(perfil.alertasClinicas?.exposicionOcupacional){
+          alertas.push("🏭 ALERTA CIAT: Antecedente documentado de exposición ocupacional / toxicidad laboral recurrente.");
+        }
+        if(perfil.alertasClinicas?.intoxicacionesRecurrentes){
+          alertas.push(`⚠️ ALERTA CIAT: Paciente con intoxicaciones recurrentes (${perfil.estadisticas?.total || perfil.episodios?.length || 0} atenciones previas en CIAT).`);
+        }
+
+        if(alertas.length && document.getElementById("antecedentes_relevantes")){
+          const alertText = alertas.join("\n");
+          const actual = document.getElementById("antecedentes_relevantes").value.trim();
+          if(!actual.includes(alertText)){
+            document.getElementById("antecedentes_relevantes").value = actual ? `${alertText}\n${actual}` : alertText;
+          }
+        }
+
+        // 3. Renderizar línea de tiempo longitudinal
+        if(timelineBox && typeof BuscadorDNI.renderizarLineaTiempoHtml === "function"){
+          timelineBox.innerHTML = BuscadorDNI.renderizarLineaTiempoHtml(perfil);
+          timelineBox.style.display = "block";
+        }
+
+        // 4. Muestra aviso visual en la cabecera: "⚠️ PACIENTE CON HISTORIAL PREVIO"
+        mostrarBannerPacientePrevio(perfil);
+
+        const totalEp = perfil.estadisticas?.total || perfil.episodios?.length || 1;
+        if(!esReactivo){
+          alert(`✓ Paciente recurrente identificado: ${perfil.nombreCompleto}\nHistoria Clínica: ${perfil.historiaClinica || "—"}\nAtenciones previas en CIAT: ${totalEp}`);
+        }
+        return;
+      }
+    }
+
+    // Paciente no encontrado
+    if(inputForm) inputForm.value = doc;
+    if(inputSearch && !inputSearch.value) inputSearch.value = doc;
+    if(bannerPrevio) bannerPrevio.style.display = "none";
+
+    if(timelineBox){
+      timelineBox.innerHTML = `<div class="status" style="background:#fff8e1;border-color:#ed6c02;color:#7f6000;font-size:12px">
+        ℹ️ Paciente nuevo sin antecedentes previos registrados en el CIAT. Complete la filiación.
+      </div>`;
+      timelineBox.style.display = "block";
+    }
+
+    if(!esReactivo){
+      alert(`No se encontraron atenciones previas en CIAT para el documento: ${doc}.\nPuede proceder con el registro como paciente nuevo.`);
+    }
+  }
+
+  // Listener manual por botón y Enter
+  btn?.addEventListener("click", () => buscar(false));
+  inputSearch?.addEventListener("keypress", e => { if(e.key === "Enter"){ e.preventDefault(); buscar(false); } });
+
+  // Listener REACTIVO al ingresar o cambiar 8 dígitos de DNI
+  function manejarInputReactivo(e){
+    const val = (e.target.value || "").trim();
+    if(val.length === 8 && /^\d{8}$/.test(val)){
+      buscar(true, val);
+    }
+  }
+
+  inputSearch?.addEventListener("input", manejarInputReactivo);
+  inputSearch?.addEventListener("change", manejarInputReactivo);
+  inputForm?.addEventListener("input", manejarInputReactivo);
+  inputForm?.addEventListener("change", manejarInputReactivo);
+
+  document.getElementById("btnCargarDemo")?.addEventListener("click", cargarCasoDemostrativo);
+}
+
+/* Caso Demostrativo Hospitalario */
+function cargarCasoDemostrativo(){
+  document.getElementById("servicio_solicitante").value = "Emergencia - Shock Trauma";
+  document.getElementById("cama_ubicacion").value = "Cama ST-01";
+  document.getElementById("medico_solicitante").value = "Dr. Carlos Alarcón Mendoza (CMP 48210)";
+
+  const now = new Date();
+  const past = new Date(now.getTime() - 40 * 60000);
+  document.getElementById("fecha_hora_solicitud").value = past.toISOString().slice(0, 16);
+  document.getElementById("fecha_hora_interconsulta").value = now.toISOString().slice(0, 16);
+  document.getElementById("tiempo_respuesta_min").value = "40 min (0.7 h)";
+  document.getElementById("motivo_interconsulta").value = "Intoxicación aguda por organofosforado con síndrome colinérgico severo e insuficiencia respiratoria.";
+
+  document.getElementById("numero_documento").value = "46892314";
+  document.getElementById("nombre_paciente").value = "QUISPE HUAMAN, MARCOS";
+  document.getElementById("historia_clinica").value = "1049281";
+  document.getElementById("edad_anios").value = "34";
+  document.getElementById("sexo").value = "Masculino";
+  document.getElementById("peso_kg").value = "68.5";
+  document.getElementById("procedencia_paciente").value = "Comas, Lima";
+  document.getElementById("familiar_a_cargo").value = "Elena Huamán Quispe (Hermana)";
+  document.getElementById("celular_familiar_cargo").value = "987654321";
+  document.getElementById("antecedentes_relevantes").value = "Niega alergias a medicamentos. Intento autolítico deliberado.";
+
+  document.getElementById("agente_principal").value = "Metamidofos (Tamaron 600)";
+  document.getElementById("grupo_toxico").value = "Plaguicidas";
+  document.getElementById("dosis_estimada").value = "Aprox. 100 ml";
+  document.getElementById("via_exposicion").value = "Oral";
+  document.getElementById("intencionalidad").value = "Autolesión/suicida";
+  document.getElementById("tiempo_exposicion_h").value = "2.0";
+  document.getElementById("toxidrome").value = "Colinérgico (Muscarínico / Nicotínico)";
+  document.getElementById("relato_clinico").value = "Varón de 34 años con ingesta intencional de organofosforado hace 2 horas. Ingresa a Shock Trauma con broncorrea profusa, sialorrea, miosis puntiforme y depresión respiratoria. Se realizó IOT y se administraron 6 mg de atropina previa a la interconsulta.";
+
+  document.getElementById("soporte_via_aerea").value = "Intubación Orotraqueal (IOT)";
+  document.getElementById("soporte_ventilatorio").value = "Ventilación Mecánica Invasiva (VMI)";
+  document.getElementById("soporte_hemodinamico").value = "Noradrenalina";
+  document.getElementById("dosis_vasopresor").value = "0.15 mcg/kg/min";
+  document.getElementById("pas").value = "90";
+  document.getElementById("pad").value = "55";
+  document.getElementById("fc").value = "52";
+  document.getElementById("fr").value = "24";
+  document.getElementById("spo2").value = "91";
+  document.getElementById("temperatura").value = "36.2";
+  document.getElementById("paciente_critico").value = "Sí";
+
+  document.getElementById("gcs_ocular").value = "1";
+  document.getElementById("gcs_verbal").value = "1";
+  document.getElementById("gcs_motor").value = "3";
+  document.getElementById("gcs_total").value = "5 / 15 (O:1, V:1, M:3)";
+  document.getElementById("pupilas_diametro").value = "Puntiformes / Miosis (< 2 mm)";
+  document.getElementById("pupilas_reactividad").value = "Lenta";
+  document.getElementById("neurologico_fasciculaciones").value = "Generalizadas continuas";
+
+  // PSS demostrativo
+  pssValues["respiratorio"] = 3;
+  pssValues["nervioso"] = 3;
+  pssValues["cardiovascular"] = 2;
+  pssValues["gastrointestinal"] = 2;
+  pssValues["metabolico"] = 2;
+  recalcPssGlobal();
+  actualizarBotonesPssVisual();
+
+  // POP demostrativo
+  popValues["pupilas"] = 2;
+  popValues["fr"] = 2;
+  popValues["fc"] = 1;
+  popValues["fasciculaciones"] = 2;
+  popValues["conciencia"] = 2;
+  popValues["convulsiones"] = 0;
+  recalcPopGlobal();
+  actualizarBotonesPopVisual();
+
+  document.getElementById("lab_ph").value = "7.24";
+  document.getElementById("lab_pco2").value = "48.0";
+  document.getElementById("lab_hco3").value = "18.2";
+  document.getElementById("lab_lactato").value = "3.8";
+  document.getElementById("lab_glucosa").value = "165";
+  document.getElementById("lab_colinesterasa").value = "980 U/L (inhibición 88%)";
+
+  document.getElementById("diagnostico_1").value = "Efecto tóxico de insecticidas organofosforados y carbamatos";
+  document.getElementById("cie10_1").value = "T60.0";
+  document.getElementById("certeza_dx_1").value = "Confirmado";
+  document.getElementById("diagnostico_2").value = "Autointoxicación intencional por plaguicidas";
+  document.getElementById("cie10_2").value = "X68";
+  document.getElementById("certeza_dx_2").value = "Confirmado";
+
+  document.getElementById("analisis_toxicologico").value = "Paciente en shock mixto e insuficiencia respiratoria aguda por síndrome colinérgico severo secundario a ingesta de organofosforado (Metamidofos). PSS: 3 (Grave), POP: 9 (Grave). Requiere titulación rápida de atropina y traslado a UCI.";
+  document.getElementById("plan_sugerencias").value = "1. VÍA AÉREA: Ventilación mecánica protectora.\n2. ATROPINIZACIÓN: Bolos de sulfato de atropina 2 a 5 mg EV cada 5 a 10 min hasta cese de broncorrea y FC > 80 lpm. Luego infusión horaria.\n3. OXIMAS: Pralidoxima 1-2 g EV.\n4. TRASLADO: UCI Adultos HNCH.\n5. Psiquiatría una vez estabilizado.";
+  document.getElementById("destino_recomendado").value = "Traslado urgente a UCI Adultos";
+  document.getElementById("revaloracion_indicada").value = "Sí (en 2-4 horas)";
+  document.getElementById("interconsulta_psiquiatria").value = "Sí - Obligatoria por intento de autolesión";
+
+  alert("Caso demostrativo hospitalario cargado con éxito.");
+}
+
+function actualizarBotonesPssVisual(){
+  Object.entries(pssValues).forEach(([k, v]) => {
+    const btn = document.querySelector(`.pss-val-btn-ic[data-id="${k}"][data-val="${v}"]`);
+    if(btn){
+      btn.parentElement.querySelectorAll(".pss-val-btn-ic").forEach(b => b.className = "pss-val-btn-ic");
+      btn.classList.add(`active-${v}`);
+    }
+  });
+}
+
+function actualizarBotonesPopVisual(){
+  Object.entries(popValues).forEach(([k, v]) => {
+    const btn = document.querySelector(`.pop-val-btn-ic[data-id="${k}"][data-val="${v}"]`);
+    if(btn){
+      btn.parentElement.querySelectorAll(".pop-val-btn-ic").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+  });
+}
+
+/* 8. Generadores de Análisis y Plan */
+function initFormActions(){
+  document.getElementById("btnGenerarAnalisis")?.addEventListener("click", () => {
+    const pac = document.getElementById("nombre_paciente").value || "Paciente";
+    const agente = document.getElementById("agente_principal").value || "tóxico no especificado";
+    const pss = document.getElementById("pssScoreDisplay").textContent;
+    const pop = document.getElementById("popScoreDisplay").textContent;
+    const srv = document.getElementById("servicio_solicitante").value || "Servicio hospitalario";
+    const cama = document.getElementById("cama_ubicacion").value || "cama no especificada";
+
+    document.getElementById("analisis_toxicologico").value = 
+      `Evaluación toxicológica intrahospitalaria en ${srv} (${cama}) para ${pac}. Cuadro clínico compatible con intoxicación aguda por ${agente}. Estratificación clínica de gravedad: Poisoning Severity Score (PSS) grado ${pss} y escala de Peradeniya (POP) ${pop} puntos. Paciente en condición monitorizada con indicación de soporte intensivo y terapia antídoto específica.`;
+  });
+
+  document.getElementById("btnGenerarPlan")?.addEventListener("click", () => {
+    const grupo = document.getElementById("grupo_toxico").value;
+    if(grupo === "Plaguicidas"){
+      document.getElementById("plan_sugerencias").value = 
+        `1. SOPORTE RESPIRATORIO: Aspiración periódica de secreciones y oxigenoterapia / VMI según evolución.\n2. ATROPINIZACIÓN: Titulación en bolos rápidos cada 5-10 min hasta lograr criterios de atropinización (ausencia de broncorrea, FC > 80 lpm). Continuar infusión horaria.\n3. OXIMAS: Administrar Pralidoxima según disponibilidad.\n4. DESTINO: Traslado y monitoreo continuo en UCI.\n5. Interconsulta obligatoria a Psiquiatría si hubo autolesión.`;
+    } else {
+      document.getElementById("plan_sugerencias").value = 
+        `1. MEDIDAS GENERALES: Vía aérea permeable, monitorización continua y balance hídrico.\n2. DESCONTAMINACIÓN / ANTÍDOTO: Manejo según agente y tiempo transcurrido.\n3. REEVALUACIÓN: Control analítico seriado (gases, función hepática/renal y ECG).`;
+    }
+  });
+
+  document.getElementById("btnLimpiarFormulario")?.addEventListener("click", resetForm);
+  document.getElementById("btnPrevisualizarPdf")?.addEventListener("click", previsualizarInforme);
+  document.getElementById("btnGuardarLocal")?.addEventListener("click", () => guardarInterconsulta(false));
+  document.getElementById("btnGuardarYArchivarPdf")?.addEventListener("click", () => guardarInterconsulta(true));
+
+  document.getElementById("btnCerrarModal")?.addEventListener("click", () => {
+    document.getElementById("modalPreview").classList.remove("show");
+  });
+  document.getElementById("btnImprimirModal")?.addEventListener("click", () => window.print());
+}
+
+/* 9. Compilación del Registro Clínico */
+function compilarRegistroDesdeFormulario(){
+  const id = document.getElementById("case_id").value || ("HNCH-IC-" + Date.now());
+  const regDate = document.getElementById("fecha_hora_registro").value || new Date().toISOString();
+
+  return {
+    case_id: id,
+    // MODALIDAD UNIFICADA FORMAL:
+    modalidad: "INTERCONSULTA",
+    fecha_hora_registro: regDate,
+    servicio_solicitante: document.getElementById("servicio_solicitante")?.value || "",
+    cama_ubicacion: document.getElementById("cama_ubicacion")?.value || "",
+    medico_solicitante: document.getElementById("medico_solicitante")?.value || "",
+    fecha_hora_solicitud: document.getElementById("fecha_hora_solicitud")?.value || "",
+    fecha_hora_interconsulta: document.getElementById("fecha_hora_interconsulta")?.value || "",
+    tiempo_respuesta_min: document.getElementById("tiempo_respuesta_min")?.value || "",
+    medico_evaluador: document.getElementById("medico_evaluador")?.value || "Dr. Moisés Torres Maure",
+    motivo_interconsulta: document.getElementById("motivo_interconsulta")?.value || "",
+
+    numero_documento: document.getElementById("numero_documento")?.value || "",
+    dni_paciente: document.getElementById("numero_documento")?.value || "",
+    nombre_paciente: document.getElementById("nombre_paciente")?.value || "",
+    historia_clinica: document.getElementById("historia_clinica")?.value || "",
+    edad_anios: document.getElementById("edad_anios")?.value || "",
+    sexo: document.getElementById("sexo")?.value || "Masculino",
+    peso_kg: document.getElementById("peso_kg")?.value || "",
+    gestacion: document.getElementById("gestacion")?.value || "No aplica",
+    procedencia_paciente: document.getElementById("procedencia_paciente")?.value || "",
+    familiar_a_cargo: document.getElementById("familiar_a_cargo")?.value || "",
+    celular_familiar_cargo: document.getElementById("celular_familiar_cargo")?.value || "",
+    antecedentes_relevantes: document.getElementById("antecedentes_relevantes")?.value || "",
+
+    agente_principal: document.getElementById("agente_principal")?.value || "",
+    grupo_toxico: document.getElementById("grupo_toxico")?.value || "Plaguicidas",
+    dosis_estimada: document.getElementById("dosis_estimada")?.value || "",
+    via_exposicion: document.getElementById("via_exposicion")?.value || "Oral",
+    intencionalidad: document.getElementById("intencionalidad")?.value || "Autolesión/suicida",
+    tiempo_exposicion_h: document.getElementById("tiempo_exposicion_h")?.value || "",
+    toxidrome: document.getElementById("toxidrome")?.value || "Ninguno / Inespecífico",
+    relato_clinico: document.getElementById("relato_clinico")?.value || "",
+
+    soporte_via_aerea: document.getElementById("soporte_via_aerea")?.value || "Permeable / Espontánea",
+    soporte_ventilatorio: document.getElementById("soporte_ventilatorio")?.value || "Aire ambiente",
+    soporte_hemodinamico: document.getElementById("soporte_hemodinamico")?.value || "Sin vasopresores",
+    dosis_vasopresor: document.getElementById("dosis_vasopresor")?.value || "",
+    pas: document.getElementById("pas")?.value || "",
+    pad: document.getElementById("pad")?.value || "",
+    fc: document.getElementById("fc")?.value || "",
+    fr: document.getElementById("fr")?.value || "",
+    spo2: document.getElementById("spo2")?.value || "",
+    temperatura: document.getElementById("temperatura")?.value || "",
+    paciente_critico: document.getElementById("paciente_critico")?.value || "No",
+    diuresis_horaria: document.getElementById("diuresis_horaria")?.value || "",
+
+    gcs_ocular: document.getElementById("gcs_ocular")?.value || "4",
+    gcs_verbal: document.getElementById("gcs_verbal")?.value || "5",
+    gcs_motor: document.getElementById("gcs_motor")?.value || "6",
+    gcs_total: document.getElementById("gcs_total")?.value || "15 / 15",
+    pupilas_diametro: document.getElementById("pupilas_diametro")?.value || "Normal (2 a 4 mm)",
+    pupilas_reactividad: document.getElementById("pupilas_reactividad")?.value || "Reactiva bilateral",
+    neurologico_fasciculaciones: document.getElementById("neurologico_fasciculaciones")?.value || "Ausentes",
+    neurologico_convulsiones: document.getElementById("neurologico_convulsiones")?.value || "Ausentes",
+    examen_neurologico_detalle: document.getElementById("examen_neurologico_detalle")?.value || "",
+
+    pss_score: document.getElementById("pssScoreDisplay")?.textContent || "0",
+    pss_values: Object.assign({}, pssValues),
+    pop_score: document.getElementById("popScoreDisplay")?.textContent || "0",
+    pop_values: Object.assign({}, popValues),
+
+    lab_ph: document.getElementById("lab_ph")?.value || "",
+    lab_pco2: document.getElementById("lab_pco2")?.value || "",
+    lab_hco3: document.getElementById("lab_hco3")?.value || "",
+    lab_lactato: document.getElementById("lab_lactato")?.value || "",
+    lab_glucosa: document.getElementById("lab_glucosa")?.value || "",
+    lab_electrolitos: document.getElementById("lab_electrolitos")?.value || "",
+    lab_creatinina: document.getElementById("lab_creatinina")?.value || "",
+    lab_cpk: document.getElementById("lab_cpk")?.value || "",
+    lab_hepatico: document.getElementById("lab_hepatico")?.value || "",
+    lab_colinesterasa: document.getElementById("lab_colinesterasa")?.value || "",
+    lab_ecg: document.getElementById("lab_ecg")?.value || "",
+    lab_otros: document.getElementById("lab_otros")?.value || "",
+
+    diagnostico_1: document.getElementById("diagnostico_1")?.value || "",
+    cie10_1: document.getElementById("cie10_1")?.value || "",
+    certeza_dx_1: document.getElementById("certeza_dx_1")?.value || "Confirmado",
+    diagnostico_2: document.getElementById("diagnostico_2")?.value || "",
+    cie10_2: document.getElementById("cie10_2")?.value || "",
+    certeza_dx_2: document.getElementById("certeza_dx_2")?.value || "",
+
+    analisis_toxicologico: document.getElementById("analisis_toxicologico")?.value || "",
+    plan_sugerencias: document.getElementById("plan_sugerencias")?.value || "",
+    destino_recomendado: document.getElementById("destino_recomendado")?.value || "Mantener en Shock Trauma / Emergencia",
+    revaloracion_indicada: document.getElementById("revaloracion_indicada")?.value || "Sí (en 2-4 horas)",
+    interconsulta_psiquiatria: document.getElementById("interconsulta_psiquiatria")?.value || "No aplica"
+  };
+}
+
+/* 10. Persistencia Unificada vía MotorAlmacenamiento (100% Autónoma en Navegador) */
+function guardarInterconsulta(generarPdf = false){
+  // Validar secuencialmente todas las 8 secciones clínicas antes del guardado final
+  for (let s = 0; s < 8; s++) {
+    const res = validarSeccion(s);
+    if (!res.valido) {
+      activarSeccionSinValidar(s);
+      if (res.primerControl) {
+        try {
+          res.primerControl.scrollIntoView({ behavior: "smooth", block: "center" });
+          res.primerControl.focus();
+        } catch(e) {
+          res.primerControl.focus();
+        }
+      }
+      return;
+    }
+  }
+
+  const record = compilarRegistroDesdeFormulario();
+  if(!record) return;
+
+  // Persistir mediante MotorAlmacenamiento en localStorage
+  let guardado = false;
+  if(typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.guardarCaso === "function"){
+    guardado = MotorAlmacenamiento.guardarCaso(record);
+  } else {
+    let db = [];
+    try { db = JSON.parse(localStorage.getItem("HNCH_TOX_OPERATIONAL_DB")) || []; } catch { db = []; }
+    const idx = db.findIndex(c => c.case_id === record.case_id);
+    if(idx >= 0) db[idx] = record; else db.unshift(record);
+    localStorage.setItem("HNCH_TOX_OPERATIONAL_DB", JSON.stringify(db));
+    guardado = true;
+  }
+
+  document.getElementById("case_id").value = record.case_id;
+
+  const status = document.getElementById("footerStatusText");
+  if(status){
+    status.innerHTML = `<span style="color:var(--green)">✓ Interconsulta guardada exitosamente (${record.case_id})</span>`;
+  }
+
+  loadCasesTable();
+  updateMetrics();
+
+  if(generarPdf){
+    imprimirDocumentoOficial(record);
+  } else {
+    alert(`¡Interconsulta guardada y registrada con éxito en el navegador!\n\nCódigo: ${record.case_id}\nPaciente: ${record.nombre_paciente}\nCama: ${record.cama_ubicacion}\nModalidad: INTERCONSULTA`);
+  }
+}
+
+/* 11. Generación de PDF Oficial 100% Autónoma vía window.print() */
+function imprimirDocumentoOficial(record){
+  const status = document.getElementById("footerStatusText");
+  if(status) status.innerHTML = `<span>🖨️ Abriendo generador de PDF e impresión A4...</span>`;
+
+  previsualizarInforme(record);
+
+  // Invocar diálogo nativo de impresión/guardado en PDF del navegador
+  setTimeout(() => {
+    window.print();
+    if(status) status.innerHTML = `<span style="color:var(--green)">✓ Documento A4 preparado para guardar en PDF / Imprimir</span>`;
+  }, 400);
+}
+
+/* 12. Plantilla HTML Oficial para Imprimir / PDF */
+function generarDocumentoHtmlImprimible(r){
+  const PSS_DEFS = [
+    { id: "gastrointestinal", nombre: "1. Tracto Gastrointestinal" },
+    { id: "respiratorio", nombre: "2. Sistema Respiratorio" },
+    { id: "nervioso", nombre: "3. Sistema Nervioso" },
+    { id: "cardiovascular", nombre: "4. Sistema Cardiovascular" },
+    { id: "metabolico", nombre: "5. Balance Metabólico" },
+    { id: "hepatico", nombre: "6. Hígado" },
+    { id: "renal", nombre: "7. Riñón" },
+    { id: "sangre", nombre: "8. Sangre y Coagulación" },
+    { id: "muscular", nombre: "9. Sistema Muscular" },
+    { id: "piel", nombre: "10. Efectos Locales Piel" },
+    { id: "ojos", nombre: "11. Efectos Locales Ojos" },
+    { id: "mordedura", nombre: "12. Picadura / Mordedura" }
+  ];
+  const PSS_GRADOS_TXT = ["0 (Ninguno)", "1 (Menor)", "2 (Moderado)", "3 (Severo)", "4 (Fatal)"];
+  const pssObj = r.pss_values || {};
+
+  let pssGridHtml = "";
+  for (let i = 0; i < PSS_DEFS.length; i += 2) {
+    const s1 = PSS_DEFS[i];
+    const s2 = PSS_DEFS[i + 1];
+    const v1 = pssObj[s1.id] !== undefined ? parseInt(pssObj[s1.id], 10) : 0;
+    const v2 = s2 && pssObj[s2.id] !== undefined ? parseInt(pssObj[s2.id], 10) : 0;
+
+    const c1 = v1 >= 3 ? 'color:#b91c1c;font-weight:bold' : v1 > 0 ? 'color:#1e40af;font-weight:bold' : 'color:#475569';
+    const c2 = v2 >= 3 ? 'color:#b91c1c;font-weight:bold' : v2 > 0 ? 'color:#1e40af;font-weight:bold' : 'color:#475569';
+
+    pssGridHtml += `
+      <tr style="border-bottom:1px solid #e2e8f0;">
+        <td style="padding:2.5px 6px;width:34%;font-weight:600;">${s1.nombre}</td>
+        <td style="padding:2.5px 6px;width:16%;text-align:center;${c1}">${PSS_GRADOS_TXT[v1] || v1}</td>
+        <td style="padding:2.5px 6px;width:34%;font-weight:600;">${s2 ? s2.nombre : ''}</td>
+        <td style="padding:2.5px 6px;width:16%;text-align:center;${c2}">${s2 ? (PSS_GRADOS_TXT[v2] || v2) : ''}</td>
+      </tr>
+    `;
+  }
+
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Interconsulta — ${r.nombre_paciente || ''}</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;margin:20px;color:#111;font-size:11.5px;line-height:1.4}
+  .header-box{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #17365d;padding-bottom:8px;margin-bottom:12px}
+  .sec-box{border:1px solid #94a3b8;border-radius:4px;margin-bottom:8px;overflow:hidden}
+  .sec-h{background:#eef4fb;color:#17365d;font-weight:bold;padding:4px 8px;font-size:11px;text-transform:uppercase;border-bottom:1px solid #94a3b8}
+  .sec-b{padding:6px 8px}
+  .g-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .g-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .val-b{font-weight:bold;color:#0f172a}
+  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:35px;text-align:center}
+  .sig-line{border-top:1px solid #000;padding-top:4px;font-size:10px}
+</style>
+</head>
+<body>
+  <div class="header-box">
+    <div>
+      <h1 style="color:#17365d;font-size:16px;margin:0;text-transform:uppercase">HOSPITAL NACIONAL CAYETANO HEREDIA</h1>
+      <div style="color:#4b5563;font-size:11px">CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</div>
+      <div style="color:#17365d;font-size:11px;font-weight:bold">INFORME OFICIAL DE INTERCONSULTA HOSPITALARIA PRESENCIAL</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:10px;color:#64748b">CÓDIGO: <b>${r.case_id || '—'}</b></div>
+      <div style="font-size:10px;color:#64748b">FECHA: ${r.fecha_hora_interconsulta ? r.fecha_hora_interconsulta.replace("T"," ") : '—'}</div>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">I. SOLICITUD Y UBICACIÓN HOSPITALARIA</div>
+    <div class="sec-b g-3">
+      <div><b>SERVICIO SOLICITANTE:</b> <span class="val-b" style="color:#17365d">${r.servicio_solicitante || '—'}</span></div>
+      <div><b>N° CAMA HOSPITALARIA / UBICACIÓN:</b> <span class="val-b" style="color:#c62828;font-size:12px">${r.cama_ubicacion || '—'}</span></div>
+      <div><b>MÉDICO TRATANTE / SOLICITANTE:</b> <span class="val-b">${r.medico_solicitante || '—'}</span></div>
+      <div><b>FECHA/HORA SOLICITUD:</b> ${r.fecha_hora_solicitud ? r.fecha_hora_solicitud.replace("T"," ") : '—'}</div>
+      <div><b>FECHA/HORA EVALUACIÓN:</b> ${r.fecha_hora_interconsulta ? r.fecha_hora_interconsulta.replace("T"," ") : '—'}</div>
+      <div><b>TIEMPO RESPUESTA TOXICOLOGÍA:</b> <span class="val-b">${r.tiempo_respuesta_min || '—'}</span></div>
+      <div style="grid-column:1/-1"><b>MOTIVO DE INTERCONSULTA:</b> ${r.motivo_interconsulta || '—'}</div>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">II. DATOS DEL PACIENTE</div>
+    <div class="sec-b g-3">
+      <div><b>PACIENTE:</b> <span class="val-b">${r.nombre_paciente || '—'}</span></div>
+      <div><b>DNI:</b> ${r.numero_documento || '—'}</div>
+      <div><b>HISTORIA CLÍNICA:</b> <span class="val-b">${r.historia_clinica || '—'}</span></div>
+      <div><b>EDAD:</b> ${r.edad_anios || '—'} años</div>
+      <div><b>SEXO:</b> ${r.sexo || '—'}</div>
+      <div><b>PESO:</b> ${r.peso_kg || '—'} kg</div>
+      <div style="grid-column:1/-1"><b>ANTECEDENTES:</b> ${r.antecedentes_relevantes || 'Niega antecedentes de relevancia'}</div>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">III. EXPOSICIÓN AGUDA Y EVALUACIÓN CLÍNICA</div>
+    <div class="sec-b g-3">
+      <div><b>AGENTE:</b> <span class="val-b" style="color:#b45309">${r.agente_principal || '—'}</span></div>
+      <div><b>GRUPO:</b> ${r.grupo_toxico || '—'}</div>
+      <div><b>VÍA / DOSIS:</b> ${r.via_exposicion || '—'} / ${r.dosis_estimada || '—'}</div>
+      <div><b>INTENCIONALIDAD:</b> ${r.intencionalidad || '—'}</div>
+      <div><b>TIEMPO DESDE EXPOSICIÓN:</b> ${r.tiempo_exposicion_h || '—'} h</div>
+      <div><b>TOXIDROME:</b> <span class="val-b">${r.toxidrome || '—'}</span></div>
+      <div style="grid-column:1/-1"><b>RELATO CLÍNICO:</b><br>${r.relato_clinico || '—'}</div>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">IV. SOPORTE VITAL Y EXAMEN NEUROLÓGICO</div>
+    <div class="sec-b g-3">
+      <div><b>VÍA AÉREA:</b> ${r.soporte_via_aerea || '—'}</div>
+      <div><b>VENTILACIÓN:</b> ${r.soporte_ventilatorio || '—'}</div>
+      <div><b>VASOPRESORES:</b> ${r.soporte_hemodinamico || '—'} (${r.dosis_vasopresor || '0'})</div>
+      <div><b>PA / PAM:</b> ${r.pas || '—'}/${r.pad || '—'} mmHg</div>
+      <div><b>FC / FR:</b> ${r.fc || '—'} lpm / ${r.fr || '—'} rpm</div>
+      <div><b>SpO2 / T°:</b> ${r.spo2 || '—'}% / ${r.temperatura || '—'} °C</div>
+      <div><b>GLASGOW TOTAL:</b> <span class="val-b">${r.gcs_total || '—'}</span></div>
+      <div><b>PUPILAS:</b> ${r.pupilas_diametro || '—'} (${r.pupilas_reactividad || '—'})</div>
+      <div><b>FASCICULACIONES:</b> ${r.neurologico_fasciculaciones || 'Ausentes'}</div>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">V. ESCALAS TOXICOLÓGICAS (PSS Y POP)</div>
+    <div class="sec-b">
+      <div class="g-2" style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #cbd5e1;">
+        <div><b>POISONING SEVERITY SCORE (PSS GLOBAL):</b> <span class="val-b" style="color:${parseInt(r.pss_score,10)>=3?'#b91c1c':'#17365d'};font-size:12px">Grado ${r.pss_score || 0} (${parseInt(r.pss_score,10)===0?'Ninguno':parseInt(r.pss_score,10)===1?'Menor':parseInt(r.pss_score,10)===2?'Moderado':parseInt(r.pss_score,10)===3?'Severo / Grave':'Fatal'})</span></div>
+        <div><b>PERADENIYA SCALE (POP ORGANOFOSFORADOS):</b> <span class="val-b" style="color:${parseInt(r.pop_score,10)>=8?'#b91c1c':'#b45309'};font-size:12px">${r.pop_score || 0} Puntos (${parseInt(r.pop_score,10)<=3?'Leve':parseInt(r.pop_score,10)<=7?'Moderada':'Grave'})</span></div>
+      </div>
+
+      <div style="font-size:10px;font-weight:bold;color:#17365d;margin-bottom:4px;text-transform:uppercase;">
+        Desglose de los 12 Subsistemas PSS (Poisoning Severity Score):
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:9.5px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;">
+        <thead>
+          <tr style="background:#e2e8f0;font-weight:bold;color:#1e293b;">
+            <th style="padding:3px 6px;text-align:left;">Subsistema PSS</th>
+            <th style="padding:3px 6px;text-align:center;">Grado</th>
+            <th style="padding:3px 6px;text-align:left;">Subsistema PSS</th>
+            <th style="padding:3px 6px;text-align:center;">Grado</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${pssGridHtml}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">VI. DIAGNÓSTICOS CIE-10 ASISTIDOS</div>
+    <div class="sec-b">
+      <div><b>1. DIAGNÓSTICO PRINCIPAL:</b> [${r.cie10_1 || '—'}] ${r.diagnostico_1 || '—'} — <i>${r.certeza_dx_1 || 'Confirmado'}</i></div>
+      ${r.diagnostico_2 ? `<div><b>2. SEGUNDO DIAGNÓSTICO:</b> [${r.cie10_2 || '—'}] ${r.diagnostico_2}</div>` : ''}
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">VII. ANÁLISIS TOXICOLÓGICO Y PLAN</div>
+    <div class="sec-b">
+      <b>ANÁLISIS CLÍNICO:</b><br>${(r.analisis_toxicologico || '—').replace(/\n/g,"<br>")}<br><br>
+      <b>PLAN Y SUGERENCIAS:</b><br>${(r.plan_sugerencias || '—').replace(/\n/g,"<br>")}<br><br>
+      <b>DESTINO:</b> <span class="val-b">${r.destino_recomendado || '—'}</span> | <b>REVALORACIÓN:</b> ${r.revaloracion_indicada || '—'}
+    </div>
+  </div>
+
+  <div class="sig-grid">
+    <div>
+      <div class="sig-line">
+        <b>${r.medico_evaluador || 'Médico Evaluador'}</b><br>
+        Unidad Funcional de Toxicología CIAT — HNCH
+      </div>
+    </div>
+    <div>
+      <div class="sig-line">
+        <b>Dr. Moisés Torres Maure</b><br>
+        CMP: 34120 — RNE: 18940<br>
+        Jefe del CIAT — Hospital Nacional Cayetano Heredia
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+function previsualizarInforme(){
+  const record = compilarRegistroDesdeFormulario();
+  if(!record) return;
+  const html = generarDocumentoHtmlImprimible(record);
+  const body = document.getElementById("modalPreviewBody");
+  if(body) body.innerHTML = `<div class="print-document-ic">${html}</div>`;
+  document.getElementById("modalPreview")?.classList.add("show");
+}
+
+/* 13. Verificación de Modo Autónomo */
+function checkPdfService(){
+  const dot = document.getElementById("pdfDot");
+  const text = document.getElementById("pdfServiceStatusText");
+  if(dot) dot.className = "indicator-dot-ic online";
+  if(text) text.textContent = "🟢 Modo Web Autónomo (100% Navegador)";
+}
+
+/* 14. Carga y Filtro de la Tabla de Casos */
+function loadCasesTable(){
+  const tbody = document.getElementById("tablaCasosBody");
+  if(!tbody) return;
+
+  const casos = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerCasos === "function")
+    ? MotorAlmacenamiento.obtenerCasos()
+    : (JSON.parse(localStorage.getItem("HNCH_TOX_OPERATIONAL_DB") || "[]"));
+
+  const interconsultas = casos.filter(c => {
+    const mod = String(c.modalidad || "").toUpperCase();
+    return mod.includes("INTERCONSULTA") || mod.includes("PRESENCIAL") || (!c.modalidad && c.cama_ubicacion);
+  });
+
+  const filtroTexto = document.getElementById("tablaFiltroTexto")?.value.toLowerCase() || "";
+  const filtroSrv = document.getElementById("tablaFiltroServicio")?.value.toLowerCase() || "";
+
+  const filtrados = interconsultas.filter(c => {
+    const mTxt = !filtroTexto || 
+      (c.nombre_paciente || "").toLowerCase().includes(filtroTexto) ||
+      (c.numero_documento || "").toLowerCase().includes(filtroTexto) ||
+      (c.cama_ubicacion || "").toLowerCase().includes(filtroTexto) ||
+      (c.case_id || "").toLowerCase().includes(filtroTexto);
+    const mSrv = !filtroSrv || (c.servicio_solicitante || "").toLowerCase().includes(filtroSrv);
+    return mTxt && mSrv;
+  });
+
+  if(!filtrados.length){
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#64748b">No hay interconsultas registradas con los filtros actuales.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(c => `
+    <tr>
+      <td>${c.fecha_hora_interconsulta ? c.fecha_hora_interconsulta.replace("T"," ") : (c.fecha_hora_registro ? c.fecha_hora_registro.slice(0,16).replace("T"," ") : '—')}</td>
+      <td><b style="color:var(--red)">${c.cama_ubicacion || '—'}</b></td>
+      <td>${c.servicio_solicitante || '—'}</td>
+      <td><b>${c.nombre_paciente || '—'}</b></td>
+      <td>${c.numero_documento || '—'}</td>
+      <td>${c.agente_principal || '—'}</td>
+      <td><span class="sem ${c.pss_score>=3?'rojo':c.pss_score>=2?'amarillo':'verde'}">PSS ${c.pss_score || 0}</span></td>
+      <td><b style="color:#b45309">POP ${c.pop_score || 0}</b></td>
+      <td><small>${c.medico_evaluador || '—'}</small></td>
+      <td>
+        <button type="button" class="btn btn-outline" onclick="cargarCasoParaEditar('${c.case_id}')" style="font-size:11px;padding:3px 7px">Editar</button>
+        <button type="button" class="btn btn-primary" onclick="reimprimirPdf('${c.case_id}')" style="font-size:11px;padding:3px 7px">PDF</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("tablaFiltroTexto")?.addEventListener("input", loadCasesTable);
+document.getElementById("tablaFiltroServicio")?.addEventListener("change", loadCasesTable);
+
+window.cargarCasoParaEditar = function(caseId){
+  const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
+  const r = casos.find(c => c.case_id === caseId);
+  if(!r) return;
+
+  document.getElementById("case_id").value = r.case_id || "";
+  document.getElementById("fecha_hora_registro").value = r.fecha_hora_registro || "";
+  document.getElementById("servicio_solicitante").value = r.servicio_solicitante || "";
+  document.getElementById("cama_ubicacion").value = r.cama_ubicacion || "";
+  document.getElementById("medico_solicitante").value = r.medico_solicitante || "";
+  document.getElementById("fecha_hora_solicitud").value = r.fecha_hora_solicitud || "";
+  document.getElementById("fecha_hora_interconsulta").value = r.fecha_hora_interconsulta || "";
+  document.getElementById("tiempo_respuesta_min").value = r.tiempo_respuesta_min || "";
+  document.getElementById("medico_evaluador").value = r.medico_evaluador || "Dr. Moisés Torres Maure";
+  document.getElementById("motivo_interconsulta").value = r.motivo_interconsulta || "";
+
+  document.getElementById("numero_documento").value = r.numero_documento || "";
+  document.getElementById("nombre_paciente").value = r.nombre_paciente || "";
+  document.getElementById("historia_clinica").value = r.historia_clinica || "";
+  document.getElementById("edad_anios").value = r.edad_anios || "";
+  document.getElementById("sexo").value = r.sexo || "Masculino";
+  document.getElementById("peso_kg").value = r.peso_kg || "";
+  document.getElementById("procedencia_paciente").value = r.procedencia_paciente || "";
+  document.getElementById("familiar_a_cargo").value = r.familiar_a_cargo || "";
+  document.getElementById("celular_familiar_cargo").value = r.celular_familiar_cargo || "";
+  document.getElementById("antecedentes_relevantes").value = r.antecedentes_relevantes || "";
+
+  document.getElementById("agente_principal").value = r.agente_principal || "";
+  document.getElementById("grupo_toxico").value = r.grupo_toxico || "Plaguicidas";
+  document.getElementById("dosis_estimada").value = r.dosis_estimada || "";
+  document.getElementById("via_exposicion").value = r.via_exposicion || "Oral";
+  document.getElementById("intencionalidad").value = r.intencionalidad || "Autolesión/suicida";
+  document.getElementById("tiempo_exposicion_h").value = r.tiempo_exposicion_h || "";
+  document.getElementById("toxidrome").value = r.toxidrome || "Ninguno / Inespecífico";
+  document.getElementById("relato_clinico").value = r.relato_clinico || "";
+
+  document.getElementById("soporte_via_aerea").value = r.soporte_via_aerea || "Permeable / Espontánea";
+  document.getElementById("soporte_ventilatorio").value = r.soporte_ventilatorio || "Aire ambiente";
+  document.getElementById("soporte_hemodinamico").value = r.soporte_hemodinamico || "Sin vasopresores";
+  document.getElementById("dosis_vasopresor").value = r.dosis_vasopresor || "";
+  document.getElementById("pas").value = r.pas || "";
+  document.getElementById("pad").value = r.pad || "";
+  document.getElementById("fc").value = r.fc || "";
+  document.getElementById("fr").value = r.fr || "";
+  document.getElementById("spo2").value = r.spo2 || "";
+  document.getElementById("temperatura").value = r.temperatura || "";
+  document.getElementById("paciente_critico").value = r.paciente_critico || "No";
+
+  document.getElementById("gcs_total").value = r.gcs_total || "15 / 15";
+  document.getElementById("pupilas_diametro").value = r.pupilas_diametro || "Normal (2 a 4 mm)";
+  document.getElementById("pupilas_reactividad").value = r.pupilas_reactividad || "Reactiva bilateral";
+  document.getElementById("neurologico_fasciculaciones").value = r.neurologico_fasciculaciones || "Ausentes";
+  document.getElementById("examen_neurologico_detalle").value = r.examen_neurologico_detalle || "";
+
+  if(r.pss_values) pssValues = Object.assign({}, r.pss_values);
+  recalcPssGlobal();
+  actualizarBotonesPssVisual();
+
+  if(r.pop_values) popValues = Object.assign({}, r.pop_values);
+  recalcPopGlobal();
+  actualizarBotonesPopVisual();
+
+  document.getElementById("lab_ph").value = r.lab_ph || "";
+  document.getElementById("lab_pco2").value = r.lab_pco2 || "";
+  document.getElementById("lab_hco3").value = r.lab_hco3 || "";
+  document.getElementById("lab_lactato").value = r.lab_lactato || "";
+  document.getElementById("lab_glucosa").value = r.lab_glucosa || "";
+  document.getElementById("lab_electrolitos").value = r.lab_electrolitos || "";
+  document.getElementById("lab_colinesterasa").value = r.lab_colinesterasa || "";
+  document.getElementById("lab_ecg").value = r.lab_ecg || "";
+
+  document.getElementById("diagnostico_1").value = r.diagnostico_1 || "";
+  document.getElementById("cie10_1").value = r.cie10_1 || "";
+  document.getElementById("certeza_dx_1").value = r.certeza_dx_1 || "Confirmado";
+  document.getElementById("diagnostico_2").value = r.diagnostico_2 || "";
+  document.getElementById("cie10_2").value = r.cie10_2 || "";
+
+  document.getElementById("analisis_toxicologico").value = r.analisis_toxicologico || "";
+  document.getElementById("plan_sugerencias").value = r.plan_sugerencias || "";
+  document.getElementById("destino_recomendado").value = r.destino_recomendado || "Mantener en Shock Trauma / Emergencia";
+  document.getElementById("revaloracion_indicada").value = r.revaloracion_indicada || "Sí (en 2-4 horas)";
+  document.getElementById("interconsulta_psiquiatria").value = r.interconsulta_psiquiatria || "No aplica";
+
+  activarSeccionSinValidar(0);
+  window.scrollTo({ top: 120, behavior: "smooth" });
+};
+
+window.reimprimirPdf = function(caseId){
+  const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
+  const r = casos.find(c => c.case_id === caseId);
+  if(r) archivarPdfEnServicio(r);
+};
+
+/* 15. Métricas del Panel */
+function updateMetrics(){
+  const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
+  const interconsultas = casos.filter(c => {
+    const mod = String(c.modalidad || "").toUpperCase();
+    return mod.includes("INTERCONSULTA") || mod.includes("PRESENCIAL") || (!c.modalidad && c.cama_ubicacion);
+  });
+
+  const total = interconsultas.length;
+  const criticos = interconsultas.filter(c => c.paciente_critico === "Sí" || (c.servicio_solicitante || "").includes("UCI") || (c.servicio_solicitante || "").includes("Shock")).length;
+  const pssGrave = interconsultas.filter(c => parseInt(c.pss_score, 10) >= 3).length;
+  const popGrave = interconsultas.filter(c => parseInt(c.pop_score, 10) >= 4).length;
+
+  if(document.getElementById("kpiTotalCasos")) document.getElementById("kpiTotalCasos").textContent = total;
+  if(document.getElementById("kpiCriticos")) document.getElementById("kpiCriticos").textContent = criticos;
+  if(document.getElementById("kpiPssGrave")) document.getElementById("kpiPssGrave").textContent = pssGrave;
+  if(document.getElementById("kpiPopGrave")) document.getElementById("kpiPopGrave").textContent = popGrave;
+
+  if(document.getElementById("kpiTotalCasosTop")) document.getElementById("kpiTotalCasosTop").textContent = total;
+  if(document.getElementById("kpiCriticosTop")) document.getElementById("kpiCriticosTop").textContent = criticos;
+  if(document.getElementById("kpiPssGraveTop")) document.getElementById("kpiPssGraveTop").textContent = pssGrave;
+
+  const srvCounts = {};
+  interconsultas.forEach(c => {
+    const s = c.servicio_solicitante || "No especificado";
+    srvCounts[s] = (srvCounts[s] || 0) + 1;
+  });
+
+  const distBox = document.getElementById("distribucionServiciosBox");
+  if(distBox){
+    if(!total){
+      distBox.innerHTML = "<em>Sin interconsultas registradas aún.</em>";
+    } else {
+      distBox.innerHTML = Object.entries(srvCounts).map(([srv, cnt]) => `
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding:4px 0">
+          <span>🏥 <b>${srv}</b></span>
+          <span>${cnt} casos (${Math.round((cnt/total)*100)}%)</span>
+        </div>
+      `).join("");
+    }
+  }
+}
+
+/* 16. Reset */
+function resetForm(){
+  document.getElementById("formInterconsulta").reset();
+  document.getElementById("case_id").value = "HNCH-IC-" + Date.now();
+  const now = new Date();
+  document.getElementById("fecha_hora_registro").value = now.toISOString();
+  document.getElementById("fecha_hora_solicitud").value = now.toISOString().slice(0, 16);
+  document.getElementById("fecha_hora_interconsulta").value = now.toISOString().slice(0, 16);
+  document.getElementById("tiempo_respuesta_min").value = "0 min (Inmediata)";
+
+  Object.keys(pssValues).forEach(k => pssValues[k] = 0);
+  recalcPssGlobal();
+  actualizarBotonesPssVisual();
+
+  Object.keys(popValues).forEach(k => popValues[k] = 0);
+  recalcPopGlobal();
+  actualizarBotonesPopVisual();
+
+  const timelineBox = document.getElementById("dniTimelineContainer");
+  if(timelineBox) { timelineBox.innerHTML = ""; timelineBox.style.display = "none"; }
+
+  const status = document.getElementById("footerStatusText");
+  if(status) status.innerHTML = "<span>💾 Listo para registrar nueva interconsulta</span>";
+}
+</script>
+
+</body>
+</html>

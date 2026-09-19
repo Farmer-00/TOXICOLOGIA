@@ -1,0 +1,46 @@
+SISTEMA DE TOXICOVIGILANCIA Y ASISTENCIA TOXICOLOGICA HNCH — SISTEMA V2.0 MODULAR
+===================================================================================
+
+Esta carpeta contiene la arquitectura modular, optimizada y lista para operacion clinica
+del Centro de Informacion y Asistencia Toxicologica (CIAT) del Hospital Nacional Cayetano Heredia.
+
+ESTRUCTURA DEL SISTEMA MODULAR:
+
+1. index.html (Portal Matriz y Buscador Longitudinal DNI):
+   Puerta de enlace principal del sistema. Integra:
+   - Hub de busqueda rapida de pacientes por DNI / Historia Clinica con linea de tiempo longitudinal.
+   - Enrutador a los 3 modulos asistenciales autonomos.
+   - Indicador reactivo del microservicio local (puerto 8765).
+   - Acceso directo a la Bandeja Unificada y Respaldo.
+
+2. Modulos Asistenciales Autonomos (Subcarpetas Independientes):
+   - Interconsulta/
+     * index.html: Atencion presencial (Emergencias, Hospitalizacion, UCI), PSS y POP.
+     * Generacion PDF Interconsulta/: Carpeta fisica de almacenamiento de informes PDF.
+   - Teleinterconsulta/
+     * index.html: Soporte medico a distancia para la red IPRESS nacional.
+     * Generacion PDF Teleinterconsulta/: Carpeta fisica de almacenamiento de teleconsultas.
+   - Consultorio Externo/
+     * index.html: Consulta ambulatoria, medicina ocupacional y ambiental.
+     * Generacion PDF Consultorio Externo/: Carpeta fisica de almacenamiento de consultas.
+
+3. Compartido/ (Capa Central Unificada):
+   - css/estilos_base.css: Paleta de diseno institucional HNCH y componentes visuales.
+   - js/motor_almacenamiento.js: Persistencia unificada bajo la clave 'HNCH_TOX_OPERATIONAL_DB'.
+   - js/buscador_dni.js: Motor de busqueda universal y linea de tiempo clinica.
+   - js/catalogo_cie10.js y datos/catalogo_cie10_76.json: Catalogo oficial de 76 diagnosticos.
+   - js/calculadoras_clinicas.js: Escalas validadas PSS, POP y SAD PERSONS.
+   - vistas/casos_registrados.html: Bandeja consolidada de todos los pacientes de las 3 areas.
+   - vistas/respaldo_configuracion.html: Centro de respaldo fisico JSON y microservicio.
+
+4. Uso del Sistema (100% Autónomo en Navegador):
+   - Doble clic en index.html: Abre el Portal en Microsoft Edge o Google Chrome de inmediato.
+   - No requiere instalar nada ni ejecutar consolas de comandos.
+   - Opcional: ABRIR_COMO_PAGINA_WEB.bat o ABRIR_SISTEMA_V2.bat (para acceso directo en modo ventana).
+
+5. _Historico/:
+   Archivos de versiones anteriores y respaldos protegidos (incluye index_monolitico_original.html).
+
+6. Soporte y Documentacion:
+   - Manual_de_Usuario_Toxicovigilancia_HNCH_V53.docx: Manual oficial para personal asistencial.
+   - SERVIDOR_LOCAL_V2.ps1: Microservicio local en PowerShell (puerto 8765).

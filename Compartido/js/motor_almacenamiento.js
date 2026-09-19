@@ -1,0 +1,872 @@
+/**
+ * SISTEMA V2.0 DE TOXICOVIGILANCIA — HOSPITAL NACIONAL CAYETANO HEREDIA (HNCH)
+ * CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)
+ * 
+ * ARCHIVO COMPARTIDO: js/motor_almacenamiento.js
+ * Capa centralizada de persistencia (localStorage + Microservicio local puerto 8765).
+ * Codificación: UTF-8
+ */
+
+(function (global) {
+  "use strict";
+
+  // Constantes de Persistencia Unificada
+  const STORAGE_KEY = "HNCH_TOX_OPERATIONAL_DB";
+  const DRAFT_KEY = STORAGE_KEY + "_DRAFT";
+  const META_KEY = STORAGE_KEY + "_META";
+  const CUSTOM_KEY = STORAGE_KEY + "_CUSTOM_FIELDS";
+  const MEDICOS_KEY = "HNCH_TOX_MEDICOS_EVALUADORES";
+
+  const MEDICOS_PREDETERMINADOS = [
+    {
+      id: "MED-001",
+      genero: "Masculino",
+      prefijo: "Dr.",
+      nombres: "Moisés",
+      apellidos: "Torres Maure",
+      nombreCompleto: "Dr. Moisés Torres Maure",
+      cmp: "34120",
+      rne: "18940",
+      cargo: "Director CIAT",
+      activo: true
+    },
+    {
+      id: "MED-002",
+      genero: "Femenino",
+      prefijo: "Dra.",
+      nombres: "Elvia Ximena",
+      apellidos: "Tapia Ibañez",
+      nombreCompleto: "Dra. Elvia Ximena Tapia Ibañez",
+      cmp: "",
+      rne: "",
+      cargo: "Médico Evaluador CIAT",
+      activo: true
+    },
+    {
+      id: "MED-003",
+      genero: "Masculino",
+      prefijo: "Dr.",
+      nombres: "Joel",
+      apellidos: "Llerena Flores",
+      nombreCompleto: "Dr. Joel Llerena Flores",
+      cmp: "",
+      rne: "",
+      cargo: "Médico Evaluador CIAT",
+      activo: true
+    },
+    {
+      id: "MED-004",
+      genero: "Masculino",
+      prefijo: "Dr.",
+      nombres: "Igor Lludbick Thomas",
+      apellidos: "Vega Cornejo",
+      nombreCompleto: "Dr. Igor Lludbick Thomas Vega Cornejo",
+      cmp: "",
+      rne: "",
+      cargo: "Médico Evaluador CIAT",
+      activo: true
+    },
+    {
+      id: "MED-005",
+      genero: "Masculino",
+      prefijo: "Dr.",
+      nombres: "David Roman",
+      apellidos: "Espinoza Colonia",
+      nombreCompleto: "Dr. David Roman Espinoza Colonia",
+      cmp: "",
+      rne: "",
+      cargo: "Médico Evaluador CIAT",
+      activo: true
+    }
+  ];
+
+  // Microservicio Local HNCH
+  const MICROSERVICE_URL = "http://127.0.0.1:8765";
+  const MICROSERVICE_TOKEN = "HNCH_TOX_V33_LOCAL_ARCHIVE_8F3D2A";
+  const APP_VERSION = "V2.0";
+
+  // Lista de suscriptores para reactividad ante cambios
+  const suscriptores = [];
+
+  /**
+   * Genera un identificador único para el caso
+   */
+  function generarIdCaso(prefijo = "HNCH-TOX") {
+    const d = new Date();
+    const anio = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    return `${prefijo}-${anio}${mes}${dia}-${rand}`;
+  }
+
+  /**
+   * Obtiene la clave de identificación de un registro
+   */
+  function obtenerClaveRegistro(r, index = 0) {
+    return String(r?.case_id || r?.id || r?.numero_caso || `HNCH_TMP_${index}`).trim();
+  }
+
+  /**
+   * Normaliza un registro para garantizar consistencia de campos clínicos base
+   */
+  function normalizarRegistro(r) {
+    if (!r || typeof r !== "object") return null;
+    const item = { ...r };
+    if (!item.case_id && item.id) item.case_id = item.id;
+    if (!item.case_id) item.case_id = generarIdCaso();
+    if (!item.fecha_hora_registro) item.fecha_hora_registro = new Date().toISOString();
+    return item;
+  }
+
+  /**
+   * Fusión inteligente de dos colecciones de registros sin pérdida de datos,
+   * resolviendo conflictos por fecha de última modificación.
+   */
+  function fusionarColecciones(base = [], entrante = []) {
+    const mapa = new Map();
+
+    base.forEach((r, idx) => {
+      const norm = normalizarRegistro(r);
+      if (norm) mapa.set(obtenerClaveRegistro(norm, idx), norm);
+    });
+
+    entrante.forEach((r, idx) => {
+      const norm = normalizarRegistro(r);
+      if (!norm) return;
+      const k = obtenerClaveRegistro(norm, idx);
+      if (!mapa.has(k)) {
+        mapa.set(k, norm);
+      } else {
+        const actual = mapa.get(k);
+        const fechaActual = String(actual.fecha_ultima_modificacion || actual.fecha_hora_registro || "");
+        const fechaNueva = String(norm.fecha_ultima_modificacion || norm.fecha_hora_registro || "");
+        mapa.set(k, fechaNueva >= fechaActual ? { ...actual, ...norm } : { ...norm, ...actual });
+      }
+    });
+
+    return Array.from(mapa.values());
+  }
+
+  const MotorAlmacenamiento = {
+    // Claves y Configuración
+    STORAGE_KEY,
+    DRAFT_KEY,
+    META_KEY,
+    CUSTOM_KEY,
+    MICROSERVICE_URL,
+    MICROSERVICE_TOKEN,
+    APP_VERSION,
+
+    /**
+     * Obtiene todos los casos guardados en el almacenamiento local
+     * @returns {Array} Colección de registros de pacientes
+     */
+    obtenerCasos: function () {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.map(normalizarRegistro).filter(Boolean);
+        if (Array.isArray(parsed?.records)) return parsed.records.map(normalizarRegistro).filter(Boolean);
+        if (Array.isArray(parsed?.registros)) return parsed.registros.map(normalizarRegistro).filter(Boolean);
+        return [];
+      } catch (err) {
+        console.error("Error al leer casos de localStorage:", err);
+        return [];
+      }
+    },
+
+    /**
+     * Guarda la colección completa de casos en localStorage y sincroniza con el microservicio
+     * @param {Array} registros Casos a guardar
+     * @param {Object} opciones { sincronizarMicroservicio: boolean, motivo: string }
+     */
+    guardarCasos: function (registros, opciones = {}) {
+      if (!Array.isArray(registros)) return false;
+      const sinc = opciones.sincronizarMicroservicio !== false;
+      const motivo = opciones.motivo || "guardado_general";
+
+      try {
+        const payload = JSON.stringify(registros);
+        localStorage.setItem(STORAGE_KEY, payload);
+        localStorage.setItem(META_KEY, JSON.stringify({
+          version: APP_VERSION,
+          modificado: new Date().toISOString(),
+          conteo: registros.length,
+          bytes: new Blob([payload]).size
+        }));
+
+        // Notificar suscriptores
+        suscriptores.forEach(fn => {
+          try { fn(registros); } catch (e) { console.error(e); }
+        });
+
+        // Sincronización asíncrona no bloqueante con microservicio local (puerto 8765)
+        if (sinc) {
+          this.sincronizarConMicroservicio(registros, motivo).catch(() => {});
+        }
+
+        return true;
+      } catch (err) {
+        console.error("Error al guardar casos en localStorage:", err);
+        return false;
+      }
+    },
+
+    /**
+     * Busca un caso específico por ID interno, número de caso o historia clínica
+     */
+    obtenerCasoPorId: function (id) {
+      if (!id) return null;
+      const idBuscado = String(id).trim();
+      const casos = this.obtenerCasos();
+      return casos.find(c =>
+        c.case_id === idBuscado ||
+        c.id === idBuscado ||
+        c.numero_caso === idBuscado ||
+        c.historia_clinica === idBuscado
+      ) || null;
+    },
+
+    /**
+     * Inserta o actualiza un caso individual
+     */
+    guardarCaso: function (caso) {
+      if (!caso || typeof caso !== "object") return false;
+      const norm = normalizarRegistro(caso);
+      norm.fecha_ultima_modificacion = new Date().toISOString();
+
+      const casos = this.obtenerCasos();
+      const idx = casos.findIndex(c => c.case_id === norm.case_id);
+
+      if (idx >= 0) {
+        casos[idx] = { ...casos[idx], ...norm };
+      } else {
+        casos.unshift(norm);
+      }
+
+      return this.guardarCasos(casos, { motivo: "actualizacion_caso" });
+    },
+
+    /**
+     * Elimina un caso por su ID
+     */
+    eliminarCaso: function (caseId) {
+      if (!caseId) return false;
+      const idBuscado = String(caseId).trim();
+      const casos = this.obtenerCasos().filter(c => c.case_id !== idBuscado && c.id !== idBuscado);
+      return this.guardarCasos(casos, { motivo: "eliminacion_caso" });
+    },
+
+    /**
+     * Guarda un borrador temporal de trabajo
+     */
+    guardarBorrador: function (datosFormulario) {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          datos: datosFormulario,
+          fecha: new Date().toISOString()
+        }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /**
+     * Recupera el borrador temporal si existe
+     */
+    obtenerBorrador: function () {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    },
+
+    /**
+     * Limpia el borrador temporal
+     */
+    limpiarBorrador: function () {
+      localStorage.removeItem(DRAFT_KEY);
+    },
+
+    /**
+     * Suscripción a cambios de la base de datos
+     */
+    suscribirCambios: function (callback) {
+      if (typeof callback === "function" && !suscriptores.includes(callback)) {
+        suscriptores.push(callback);
+      }
+      return () => {
+        const i = suscriptores.indexOf(callback);
+        if (i >= 0) suscriptores.splice(i, 1);
+      };
+    },
+
+    /* ==========================================================================
+       CONEXIÓN CON MICROSERVICIO LOCAL (PUERTO 8765)
+       ========================================================================== */
+
+    /**
+     * Verifica la disponibilidad del microservicio local
+     */
+    verificarMicroservicio: async function () {
+      try {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 600) : null;
+        const res = await fetch(`${MICROSERVICE_URL}/health`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
+        if (timeoutId) clearTimeout(timeoutId);
+        if (!res.ok) return { online: false, error: `HTTP ${res.status}` };
+        const data = await res.json().catch(() => ({}));
+        return { online: data?.ok === true, carpeta: data?.folder || "" };
+      } catch (err) {
+        return { online: false, error: err.message || "Microservicio no disponible" };
+      }
+    },
+
+    /**
+     * Consulta el estado del respaldo físico atómico (Base_Toxicovigilancia_LATEST.json)
+     */
+    obtenerEstadoRespaldoFisico: async function () {
+      try {
+        const res = await fetch(`${MICROSERVICE_URL}/backupstatus`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ token: MICROSERVICE_TOKEN })
+        });
+        if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+        return await res.json();
+      } catch (err) {
+        return { ok: false, error: err.message || "Microservicio no responde" };
+      }
+    },
+
+    /**
+     * Envía la colección de casos para respaldo físico atómico en el microservicio
+     */
+    sincronizarConMicroservicio: async function (registros, motivo = "sincronizacion") {
+      const records = registros || this.obtenerCasos();
+      const payload = {
+        token: MICROSERVICE_TOKEN,
+        version: APP_VERSION,
+        reason: motivo,
+        count: records.length,
+        records: records,
+        metadata: {
+          generated: new Date().toISOString(),
+          storage_key: STORAGE_KEY,
+          app_version: APP_VERSION
+        }
+      };
+
+      try {
+        const res = await fetch(`${MICROSERVICE_URL}/backupdb`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok && data?.ok === true, data };
+      } catch (err) {
+        return { ok: false, error: err.message || "Fallo de conexión" };
+      }
+    },
+
+    /**
+     * Recupera la base física directamente del microservicio local
+     */
+    recuperarDesdeMicroservicio: async function () {
+      try {
+        const res = await fetch(`${MICROSERVICE_URL}/backupread`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ token: MICROSERVICE_TOKEN })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.records)) {
+          throw new Error(data?.error || "Respaldo físico inválido o ausente");
+        }
+
+        const entrantes = data.records;
+        const actuales = this.obtenerCasos();
+        const fusionados = fusionarColecciones(actuales, entrantes);
+        this.guardarCasos(fusionados, { sincronizarMicroservicio: false });
+
+        return {
+          ok: true,
+          recuperados: entrantes.length,
+          total: fusionados.length,
+          ruta: data.path
+        };
+      } catch (err) {
+        return { ok: false, error: err.message || "No se pudo leer el respaldo físico" };
+      }
+    },
+
+    /**
+     * Solicita al microservicio la generación desatendida de un PDF oficial con Edge Headless
+     */
+    generarPdfMicroservicio: async function (htmlContenido, nombreArchivo, subcarpeta = "", abrirAlFinalizar = true) {
+      if (!htmlContenido || !nombreArchivo) {
+        return { ok: false, error: "Contenido HTML o nombre de archivo ausente" };
+      }
+
+      const payload = {
+        token: MICROSERVICE_TOKEN,
+        html: htmlContenido,
+        filename: nombreArchivo,
+        folder: subcarpeta,
+        open_after: Boolean(abrirAlFinalizar)
+      };
+
+      try {
+        const res = await fetch(`${MICROSERVICE_URL}/savepdf`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || `HTTP ${res.status}`);
+        }
+        return { ok: true, ruta: data.path, nombre: data.filename };
+      } catch (err) {
+        return { ok: false, error: err.message || "Error al generar PDF" };
+      }
+    },
+
+    /**
+     * Determina la subcarpeta de destino para el informe PDF según la modalidad del caso
+     */
+    obtenerSubcarpetaPdf: function (modalidad) {
+      const m = String(modalidad || "").toLowerCase();
+      if (m.includes("tele")) return "Teleinterconsulta/Generación PDF Teleinterconsulta";
+      if (m.includes("consultorio") || m.includes("ambulatorio")) return "Consultorio Externo/Generación PDF Consultorio Externo";
+      return "Interconsulta/Generación PDF Interconsulta";
+    },
+
+    /**
+     * Construye el documento HTML oficial con formato de impresión médica HNCH CIAT
+     */
+    generarHtmlImpresionCaso: function (caso) {
+      if (!caso) return "";
+      const v = (campo, defecto = "—") => caso[campo] !== undefined && caso[campo] !== null && String(caso[campo]).trim() !== "" ? caso[campo] : defecto;
+
+      const subcarpeta = this.obtenerSubcarpetaPdf(caso.modalidad);
+      const modTitulo = String(caso.modalidad || "INTERCONSULTA HOSPITALARIA").toUpperCase();
+      const fechaDoc = caso.fecha_hora_registro ? new Date(caso.fecha_hora_registro).toLocaleString("es-PE", { dateStyle: "long", timeStyle: "short" }) : "—";
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe Toxicológico - ${v("nombre_paciente")} (${v("case_id")})</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #162033; margin: 0; padding: 10px; }
+  .header-inst { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #17365d; padding-bottom: 8px; margin-bottom: 12px; }
+  .header-inst h1 { font-size: 13pt; margin: 0; color: #17365d; }
+  .header-inst h2 { font-size: 9.5pt; margin: 2px 0 0; color: #475569; }
+  .tag-mod { display: inline-block; padding: 4px 10px; background: #eef4fb; border: 1px solid #8fb7df; border-radius: 4px; font-weight: bold; font-size: 9pt; color: #17365d; }
+  .sec-title { font-size: 10pt; font-weight: bold; color: #17365d; background: #eef4fb; padding: 4px 8px; border-left: 4px solid #2f75b5; margin: 10px 0 6px; }
+  table.kv { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9pt; }
+  table.kv th, table.kv td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.kv th { width: 26%; background: #f8fafc; color: #334155; font-weight: 600; }
+  .narrative { background: #fafafa; border: 1px solid #e2e8f0; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; font-size: 9pt; }
+  .signature-box { margin-top: 24px; display: flex; justify-content: flex-end; }
+  .signature-line { width: 240px; text-align: center; border-top: 1px solid #334155; padding-top: 4px; font-size: 8.5pt; }
+  @media print { .no-print { display: none !important; } }
+</style>
+</head>
+<body>
+  <div class="header-inst">
+    <div>
+      <h1>HOSPITAL NACIONAL CAYETANO HEREDIA</h1>
+      <h2>CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</h2>
+      <div style="font-size:8.5pt;color:#64748b;margin-top:2px;">Director: Dr. Moisés Torres Maure · CMP: 34120 — RNE: 18940</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="tag-mod">${modTitulo}</span>
+      <div style="font-size:8pt;color:#64748b;margin-top:4px;">ID: <b>${v("case_id")}</b></div>
+      <div style="font-size:8pt;color:#64748b;">${fechaDoc}</div>
+    </div>
+  </div>
+
+  <div class="sec-title">1. DATOS DEL PACIENTE Y FILIACIÓN</div>
+  <table class="kv">
+    <tr>
+      <th>Nombre Completo:</th><td><b>${v("nombre_paciente")}</b></td>
+      <th>Historia Clínica / DNI:</th><td><b>${v("historia_clinica")}</b> / ${v("dni_paciente", v("dni"))}</td>
+    </tr>
+    <tr>
+      <th>Edad / Sexo:</th><td>${v("edad_anios")} años / ${v("sexo")}</td>
+      <th>Procedencia:</th><td>${v("procedencia_paciente")}</td>
+    </tr>
+    <tr>
+      <th>Familiar / Contacto:</th><td>${v("familiar_a_cargo")} (${v("parentesco_familiar_cargo")}) - Cel: ${v("celular_familiar_cargo")}</td>
+      <th>Médico Solicitante:</th><td>${v("medico_solicitante")}</td>
+    </tr>
+  </table>
+
+  <div class="sec-title">2. EXPOSICIÓN Y EVALUACIÓN CLÍNICA TOXICOLÓGICA</div>
+  <table class="kv">
+    <tr>
+      <th>Agente Principal:</th><td><b>${v("agente_principal")}</b> (Grupo: ${v("grupo_toxico")})</td>
+      <th>Vía / Intencionalidad:</th><td>${v("via")} / ${v("intencionalidad")}</td>
+    </tr>
+    <tr>
+      <th>Signos Vitales:</th>
+      <td colspan="3">PA: ${v("pas")}/${v("pad")} mmHg · FC: ${v("fc")} lpm · FR: ${v("fr")} rpm · SatO₂: ${v("spo2")}% · T°: ${v("temperatura")}°C · Glasgow: ${v("gcs")}</td>
+    </tr>
+    <tr>
+      <th>Escala PSS (Severidad):</th><td>${v("pss_descripcion_calculada", v("pss"))}</td>
+      <th>Escala POP (Organofosf.):</th><td>${v("pop_severidad")} (Score: ${v("pop_score")})</td>
+    </tr>
+    <tr>
+      <th>Escala SAD PERSONS:</th><td colspan="3">${v("sad_persons_nivel")} · Factores: ${v("sad_persons_factores_presentes")}</td>
+    </tr>
+  </table>
+
+  <div class="sec-title">3. ANÁLISIS TOXICOLÓGICO INTEGRAL</div>
+  <div class="narrative">${v("analisis_toxicologico", "Sin relato registrado.")}</div>
+
+  <div class="sec-title">4. DIAGNÓSTICO Y CÓDIGOS CIE-10</div>
+  <table class="kv">
+    <tr>
+      <th style="width:10%;">N°</th><th style="width:55%;">Diagnóstico Clínico</th><th style="width:15%;">CIE-10</th><th style="width:20%;">Certeza</th>
+    </tr>
+    <tr>
+      <td>1 (Principal)</td><td><b>${v("diagnostico_1")}</b></td><td><b>${v("cie10_1")}</b></td><td>${v("certeza_dx_1")}</td>
+    </tr>
+    ${caso.diagnostico_2 ? `<tr><td>2</td><td>${v("diagnostico_2")}</td><td>${v("cie10_2")}</td><td>${v("certeza_dx_2")}</td></tr>` : ""}
+    ${caso.diagnostico_3 ? `<tr><td>3</td><td>${v("diagnostico_3")}</td><td>${v("cie10_3")}</td><td>${v("certeza_dx_3")}</td></tr>` : ""}
+  </table>
+
+  <div class="sec-title">5. PLAN Y RECOMENDACIONES TOXICOLÓGICAS</div>
+  <table class="kv">
+    <tr>
+      <th>Recomendación Principal:</th><td><b>${v("recomendacion_principal")}</b></td>
+      <th>Recomendación Secundaria:</th><td>${v("recomendacion_secundaria")}</td>
+    </tr>
+    <tr>
+      <th>Destino / Conducta:</th><td>${v("destino_final", v("recomendacion_principal"))}</td>
+      <th>Revaloración Indicada:</th><td>${v("revaloracion_indicada")}</td>
+    </tr>
+  </table>
+  <div class="narrative" style="margin-top:6px;"><b>Plan de Manejo Clínico:</b>\n${v("plan_sugerencia_texto", "Continuar monitoreo y soporte de funciones vitales.")}</div>
+
+  <div class="signature-box">
+    <div class="signature-line">
+      <b>${v("medico_unidad_evaluador", "Médico Evaluador CIAT")}</b><br>
+      Unidad Funcional de Toxicovigilancia<br>
+      Hospital Nacional Cayetano Heredia
+    </div>
+  </div>
+
+  <div style="font-size:7.5pt;color:#94a3b8;margin-top:14px;border-top:1px dashed #cbd5e1;padding-top:4px;">
+    Documento emitido por el Sistema V2.0 HNCH · Destino de archivo: <code>${subcarpeta}/</code>
+  </div>
+</body>
+</html>`;
+    },
+
+    /**
+     * Imprime o exporta a PDF un caso específico llamando al microservicio o con fallback en navegador
+     */
+    imprimirOExportarPdfCaso: async function (caso) {
+      if (!caso) return { ok: false, error: "Caso no proporcionado" };
+
+      const subcarpeta = this.obtenerSubcarpetaPdf(caso.modalidad);
+      const safeHc = String(caso.historia_clinica || caso.dni_paciente || "SIN_HC").replace(/[^\w-]/g, "");
+      const safeId = String(caso.case_id || "ID").replace(/[^\w-]/g, "");
+      const nombreArchivo = `INFORME_TOX_${safeHc}_${safeId}.pdf`;
+      const html = this.generarHtmlImpresionCaso(caso);
+
+      // Intentar generación desatendida vía microservicio Edge Headless
+      const stServicio = await this.verificarMicroservicio();
+      if (stServicio.online) {
+        const res = await this.generarPdfMicroservicio(html, nombreArchivo, subcarpeta, true);
+        if (res.ok) return { ok: true, metodo: "microservicio", ruta: res.ruta, subcarpeta, nombre: nombreArchivo };
+      }
+
+      // Fallback: Abrir ventana de impresión nativa en el navegador
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+        setTimeout(() => {
+          printWindow.focus();
+          printWindow.print();
+        }, 300);
+        return { ok: true, metodo: "impresion_navegador", subcarpeta, nombre: nombreArchivo };
+      }
+
+      return { ok: false, error: "No se pudo abrir la ventana de impresión ni conectar con el microservicio" };
+    },
+
+    /* ==========================================================================
+       EXPORTACIÓN / IMPORTACIÓN (JSON Y CSV)
+       ========================================================================== */
+
+    /**
+     * Descarga un archivo JSON con el respaldo completo
+     */
+    descargarRespaldoJson: function () {
+      const casos = this.obtenerCasos();
+      const backup = {
+        tipo: "HNCH_TOX_RESPALDO_COMPLETO_V2",
+        fecha_exportacion: new Date().toISOString(),
+        version: APP_VERSION,
+        conteo: casos.length,
+        records: casos
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const d = new Date();
+      const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      a.href = url;
+      a.download = `Respaldo_Toxicovigilancia_HNCH_${fecha}_${casos.length}casos.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },
+
+    /**
+     * Exporta los casos a una matriz CSV compatible con Excel (con codificación UTF-8 con BOM)
+     * conteniendo todos los campos clínicos consolidados de los pacientes.
+     */
+    descargarMatrizCsv: function (nombreArchivo = null) {
+      const casos = this.obtenerCasos();
+      if (!casos.length) {
+        alert("No hay casos registrados en la base para exportar.");
+        return;
+      }
+
+      // Orden prioritario de campos clínicos para análisis epidemiológico
+      const camposPrioritarios = [
+        "case_id", "fecha_hora_registro", "modalidad", "nombre_paciente", "dni_paciente",
+        "historia_clinica", "edad_anios", "sexo", "procedencia_paciente", "familiar_a_cargo",
+        "parentesco_familiar_cargo", "celular_familiar_cargo", "medico_solicitante",
+        "agente_principal", "grupo_toxico", "via", "intencionalidad", "tiempo_exposicion_h",
+        "pas", "pad", "fc", "fr", "spo2", "temperatura", "gcs",
+        "pss", "pss_descripcion_calculada", "pop_score", "pop_severidad",
+        "sad_persons_score", "sad_persons_nivel", "sad_persons_factores_presentes",
+        "imc_ce", "talla_m_ce", "peso_kg_ce",
+        "diagnostico_1", "cie10_1", "certeza_dx_1",
+        "diagnostico_2", "cie10_2", "certeza_dx_2",
+        "diagnostico_3", "cie10_3", "certeza_dx_3",
+        "analisis_toxicologico", "recomendacion_principal", "recomendacion_secundaria",
+        "destino_final", "revaloracion_indicada", "medico_unidad_evaluador"
+      ];
+
+      // Consolidar todos los campos existentes en los registros
+      const cabecerasSet = new Set(camposPrioritarios);
+      casos.forEach(c => Object.keys(c).forEach(k => cabecerasSet.add(k)));
+      const cabeceras = Array.from(cabecerasSet);
+
+      const delimitador = ";"; // Separador estándar en Excel para Perú / Latinoamérica
+      const lineas = [];
+
+      // Fila 1: Cabeceras
+      lineas.push(cabeceras.map(c => `"${String(c).replace(/"/g, '""')}"`).join(delimitador));
+
+      // Filas de datos
+      casos.forEach(c => {
+        const fila = cabeceras.map(k => {
+          let val = c[k];
+          if (val === undefined || val === null) val = "";
+          else if (typeof val === "object") val = JSON.stringify(val);
+          else val = String(val);
+
+          // Sanitizar saltos de línea para mantener 1 registro por línea en Excel
+          val = val.replace(/\r?\n/g, " ").replace(/"/g, '""');
+          return `"${val}"`;
+        });
+        lineas.push(fila.join(delimitador));
+      });
+
+      // Codificación UTF-8 con BOM (\uFEFF) para visualización inmediata en Microsoft Excel
+      const csvContent = "\uFEFF" + lineas.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const d = new Date();
+      const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      a.href = url;
+      a.download = nombreArchivo || `Matriz_Toxicovigilancia_HNCH_${fecha}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },
+
+    /**
+     * Importa registros desde un texto JSON
+     */
+    importarJson: function (jsonTexto) {
+      try {
+        const parsed = JSON.parse(jsonTexto);
+        let entrantes = [];
+        if (Array.isArray(parsed)) entrantes = parsed;
+        else if (Array.isArray(parsed?.records)) entrantes = parsed.records;
+        else if (Array.isArray(parsed?.registros)) entrantes = parsed.registros;
+        else if (parsed?.record) entrantes = [parsed.record];
+        else throw new Error("Estructura JSON no reconocida");
+
+        const actuales = this.obtenerCasos();
+        const fusionados = fusionarColecciones(actuales, entrantes);
+        this.guardarCasos(fusionados);
+
+        return {
+          ok: true,
+          importados: entrantes.length,
+          total: fusionados.length
+        };
+      } catch (err) {
+        return { ok: false, error: err.message || "JSON inválido" };
+      }
+    },
+
+    /* ==========================================================================
+       GESTIÓN DE MÉDICOS EVALUADORES CIAT
+       ========================================================================== */
+
+    /**
+     * Obtiene la lista de médicos evaluadores registrados
+     */
+    obtenerMedicosEvaluadores: function () {
+      try {
+        const raw = localStorage.getItem(MEDICOS_KEY);
+        if (!raw) {
+          localStorage.setItem(MEDICOS_KEY, JSON.stringify(MEDICOS_PREDETERMINADOS));
+          return [...MEDICOS_PREDETERMINADOS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...MEDICOS_PREDETERMINADOS];
+      } catch (e) {
+        console.error("Error al leer médicos evaluadores:", e);
+        return [...MEDICOS_PREDETERMINADOS];
+      }
+    },
+
+    /**
+     * Guarda la lista de médicos evaluadores en localStorage
+     */
+    guardarMedicosEvaluadores: function (lista) {
+      if (!Array.isArray(lista)) return false;
+      try {
+        localStorage.setItem(MEDICOS_KEY, JSON.stringify(lista));
+        return true;
+      } catch (e) {
+        console.error("Error al guardar médicos evaluadores:", e);
+        return false;
+      }
+    },
+
+    /**
+     * Registra un nuevo médico evaluador
+     * Obligatorios: nombres, apellidos, genero
+     * Opcionales: cmp, rne
+     */
+    agregarMedicoEvaluador: function (data) {
+      if (!data || !data.nombres || !data.apellidos || !data.genero) {
+        return { ok: false, error: "Nombres, apellidos y género son obligatorios." };
+      }
+      const lista = this.obtenerMedicosEvaluadores();
+      const esFemenino = String(data.genero).toLowerCase().startsWith("f");
+      const prefijo = esFemenino ? "Dra." : "Dr.";
+      const nombres = String(data.nombres).trim();
+      const apellidos = String(data.apellidos).trim();
+      const nombreCompleto = `${prefijo} ${nombres} ${apellidos}`;
+      const cmp = String(data.cmp || "").trim();
+      const rne = String(data.rne || "").trim();
+
+      const nuevo = {
+        id: "MED-" + Date.now(),
+        genero: esFemenino ? "Femenino" : "Masculino",
+        prefijo,
+        nombres,
+        apellidos,
+        nombreCompleto,
+        cmp,
+        rne,
+        cargo: "Médico Evaluador CIAT",
+        fechaRegistro: new Date().toISOString()
+      };
+
+      lista.push(nuevo);
+      const ok = this.guardarMedicosEvaluadores(lista);
+      return { ok, medico: nuevo };
+    },
+
+    /**
+     * Actualiza los datos de un médico evaluador existente
+     */
+    actualizarMedicoEvaluador: function (id, data) {
+      if (!id || !data || !data.nombres || !data.apellidos || !data.genero) {
+        return { ok: false, error: "ID, nombres, apellidos y género son obligatorios." };
+      }
+      const lista = this.obtenerMedicosEvaluadores();
+      const idx = lista.findIndex(m => m.id === id);
+      if (idx === -1) {
+        return { ok: false, error: "Médico evaluador no encontrado." };
+      }
+
+      const esFemenino = String(data.genero).toLowerCase().startsWith("f");
+      const prefijo = esFemenino ? "Dra." : "Dr.";
+      const nombres = String(data.nombres).trim();
+      const apellidos = String(data.apellidos).trim();
+      const nombreCompleto = `${prefijo} ${nombres} ${apellidos}`;
+      const cmp = String(data.cmp || "").trim();
+      const rne = String(data.rne || "").trim();
+
+      lista[idx] = {
+        ...lista[idx],
+        genero: esFemenino ? "Femenino" : "Masculino",
+        prefijo,
+        nombres,
+        apellidos,
+        nombreCompleto,
+        cmp,
+        rne,
+        fechaModificacion: new Date().toISOString()
+      };
+
+      const ok = this.guardarMedicosEvaluadores(lista);
+      return { ok, medico: lista[idx] };
+    },
+
+    /**
+     * Elimina un médico evaluador por su ID
+     */
+    eliminarMedicoEvaluador: function (id) {
+      if (!id) return false;
+      const lista = this.obtenerMedicosEvaluadores();
+      const filtrada = lista.filter(m => m.id !== id);
+      return this.guardarMedicosEvaluadores(filtrada);
+    },
+
+    fusionarColecciones: fusionarColecciones,
+    generarIdCaso: generarIdCaso
+  };
+
+  // Exportación Universal
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = MotorAlmacenamiento;
+  }
+  global.MotorAlmacenamiento = MotorAlmacenamiento;
+
+})(typeof window !== "undefined" ? window : globalThis);

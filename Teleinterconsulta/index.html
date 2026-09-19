@@ -1,0 +1,3647 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teleinterconsulta Toxicológica a Distancia — CIAT HNCH</title>
+  <link rel="icon" type="image/x-icon" href="../Centro_Toxicologico_HNCH.ico">
+
+  <!-- 1. ESTILOS BASE COMPARTIDOS (HNCH CIAT) -->
+  <link rel="stylesheet" href="../Compartido/css/estilos_base.css">
+
+  <!-- 2. SCRIPTS COMPARTIDOS (MOTOR DE PERSISTENCIA, BUSCADOR DNI, CIE-10 Y CALCULADORAS) -->
+  <script src="../Compartido/js/catalogo_cie10.js"></script>
+  <script src="../Compartido/js/calculadoras_clinicas.js"></script>
+  <script src="../Compartido/js/motor_almacenamiento.js"></script>
+  <script src="../Compartido/js/buscador_dni.js"></script>
+
+  <!-- 3. ESTILOS ESPECIALIZADOS DE TELEMEDICINA Y PESTAÑAS CLÍNICAS (INSPIRADOS EN CONSULTORIO EXTERNO) -->
+  <style>
+    :root {
+      --primary: #17365d;        /* Azul Marino Sólido Institucional */
+      --primary-hover: #0e2238;  /* Azul Marino Oscuro Hover */
+      --primary-dark: #0a1828;   /* Azul Marino Profundo */
+      --primary-light: #234c7e;  /* Azul Marino Medio */
+      --primary-soft: #f0f4f8;   /* Fondo tenue */
+      --primary-surface: #e2eaf2;/* Superficie de contraste */
+      --primary-border: #b8cede; /* Borde sutil */
+
+      /* Alias unificados al Azul Marino Institucional */
+      --teal-primary: #17365d;
+      --teal-dark: #0e2238;
+      --teal-darker: #17365d;
+      --teal-light: #234c7e;
+      --teal-accent: #17365d;
+      --teal-soft: #f0f4f8;
+      --teal-surface: #e2eaf2;
+      --teal-border: #b8cede;
+
+      --green-local: #059669;
+      --green-soft: #ecfdf5;
+      --amber-obs: #d97706;
+      --amber-soft: #fffbeb;
+      --red-transfer: #dc2626;
+      --red-soft: #fef2f2;
+      --bg-page: #f4f6f9;
+      --border-card: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 30px;
+    }
+
+    /* ENCABEZADO INSTITUCIONAL - AZUL MARINO SÓLIDO (SIN DEGRADÉ) */
+    header.tele-header {
+      background: #17365d;
+      color: #ffffff;
+      padding: 12px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 3px 8px rgba(14, 34, 56, 0.25);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-logo {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .header-titles h1 {
+      font-size: 16.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+    .header-titles p {
+      font-size: 11.5px;
+      opacity: 0.92;
+      font-weight: 500;
+      margin: 2px 0 0;
+      color: #e2e8f0;
+    }
+    .tele-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      color: #0e2238;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-portal-back {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+    .btn-portal-back:hover {
+      background: #ffffff;
+      color: #0e2238;
+      border-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .main-container {
+      max-width: 1420px;
+      width: 100%;
+      margin: 16px auto;
+      padding: 0 18px;
+    }
+
+    /* BANNER INFORMATIVO Y RESUMEN KPI TELEMEDICINA - HOMÓLOGO EXACTO A IMAGEN */
+    .tele-banner {
+      background: #f4f8fc;
+      border: 1px solid #d0dbe7;
+      border-left: 6px solid #17365d;
+      border-radius: 10px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      gap: 14px;
+    }
+    .tele-banner-info {
+      width: 100%;
+    }
+    .tele-banner-info h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #17365d;
+      margin: 0 0 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.2px;
+    }
+    .tele-banner-info p {
+      font-size: 12px;
+      color: #4b5563;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .tele-banner-kpis {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .kpi-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 18px;
+      text-align: center;
+      min-width: 130px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .kpi-pill .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #17365d;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+    .kpi-pill .kpi-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* BARRA DE BÚSQUEDA DE DNI Y ANTECEDENTES COMPARTIDOS */
+    .dni-search-card {
+      background: #fff;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .dni-search-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dni-search-header h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--teal-darker);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dni-search-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .dni-input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .dni-input-group input {
+      padding: 9px 14px 9px 38px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      width: 220px;
+      transition: all 0.2s ease;
+    }
+    .dni-input-group input:focus {
+      border-color: #17365d;
+      box-shadow: 0 0 0 3px rgba(23, 54, 93, 0.18);
+    }
+    .dni-input-icon {
+      position: absolute;
+      left: 12px;
+      color: #64748b;
+      font-size: 16px;
+    }
+    .btn-dni-search, #btnBuscarDni {
+      background: #17365d !important;
+      color: #fff !important;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease;
+    }
+    .btn-dni-search:hover, #btnBuscarDni:hover {
+      background: #0e2238 !important;
+    }
+    .btn-clear-form, #btnLimpiarFormulario {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-clear-form:hover, #btnLimpiarFormulario:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    /* PESTAÑAS DE NAVEGACIÓN CLÍNICA (ESTRUCTURA IDÉNTICA A CONSULTORIO EXTERNO) */
+    .clinical-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 4px 12px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 72px;
+      background: var(--bg-page);
+      z-index: 90;
+      scrollbar-width: thin;
+    }
+    .clinical-tab {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .clinical-tab:hover {
+      background: #f0f4f8;
+      color: #17365d;
+      border-color: #b8cede;
+    }
+    .clinical-tab.active {
+      background: #17365d;
+      color: #ffffff;
+      border-color: #17365d;
+      box-shadow: 0 3px 8px rgba(23, 54, 93, 0.35);
+    }
+    .clinical-tab-badge {
+      background: rgba(0, 0, 0, 0.15);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      margin-left: 2px;
+    }
+
+    /* CONTENIDO DE CADA PESTAÑA (SOLO UNA VISIBLE A LA VEZ) */
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+      animation: fadeInTab 0.25s ease;
+    }
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PANELES DE FORMULARIO */
+    .form-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #17365d;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2eaf2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .panel-title small {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    /* GRILLAS DE FORMULARIO */
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .col-span-2 { grid-column: span 2; }
+    .col-span-3 { grid-column: span 3; }
+    .col-span-4 { grid-column: span 4; }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .form-field.required label:after {
+      content: " *";
+      color: var(--red-transfer);
+      font-weight: 800;
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #1e293b;
+      transition: all 0.15s ease;
+    }
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: #17365d;
+      box-shadow: 0 0 0 3px rgba(23, 54, 93, 0.18);
+    }
+    .form-field textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .field-hint {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* RESALTADO ROJO ESTRICTO PARA CAMPOS OBLIGATORIOS FALTANTES */
+    .input-error-required {
+      border: 2px solid #dc2626 !important;
+      background-color: #fff5f5 !important;
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25) !important;
+    }
+
+    /* BANNER DESTACADO DE ALERTA DE VALIDACIÓN POR SECCIÓN */
+    .section-validation-banner {
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      border-left: 6px solid #dc2626;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .validation-banner-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .validation-banner-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #991b1b;
+    }
+    .btn-close-banner {
+      background: transparent;
+      border: 0;
+      color: #991b1b;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .validation-banner-list {
+      list-style: none;
+      padding-left: 4px;
+      font-size: 12px;
+      color: #7f1d1d;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 4px 12px;
+    }
+
+    /* TIEMPOS DE TELEMEDICINA */
+    .tele-time-box {
+      background: #f0fdfa;
+      border: 1px solid var(--teal-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .tele-time-box .time-badge {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teal-darker);
+    }
+
+    /* DROPDOWN CIE-10 */
+    .cie-autocomplete-wrap {
+      position: relative;
+    }
+    .cie-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+      margin-top: 3px;
+    }
+    .cie-item {
+      padding: 9px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .cie-item:hover {
+      background: #f0fdfa;
+      color: var(--teal-darker);
+    }
+
+    /* IMÁGENES Y ANEXOS */
+    .image-dropzone {
+      border: 2px dashed var(--teal-border);
+      background: #f0fdfa;
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .image-dropzone:hover {
+      border-color: var(--teal-light);
+      background: #e6fffa;
+    }
+    .attachments-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .attachment-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .attachment-thumb {
+      height: 120px;
+      width: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+    .attachment-meta {
+      padding: 8px 10px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .attachment-desc-input {
+      font-size: 11px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      width: 100%;
+    }
+    .btn-remove-attach {
+      color: var(--red-transfer);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      align-self: flex-end;
+    }
+
+    /* RECOMENDACIÓN TELEMÉDICA Y PSS */
+    .pss-grid-systems {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pss-system-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .pss-system-card h4 {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .transfer-checklist {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .checklist-items {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .checklist-label {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #78350f;
+    }
+    .recommendation-panel {
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .recommendation-panel.local {
+      background: #ecfdf5;
+      border: 2px solid #a7f3d0;
+      color: #065f46;
+    }
+    .recommendation-panel.obs {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      color: #92400e;
+    }
+    .recommendation-panel.transfer {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      color: #991b1b;
+    }
+    .rec-badge-large {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .rec-score-box {
+      text-align: center;
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      min-width: 90px;
+    }
+    .rec-score-num {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    /* CRITERIOS CONDICIONALES DE TRANSFERENCIA URGENTE */
+    .box-transfer-urgent {
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      border-left: 6px solid #dc2626;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .box-transfer-urgent h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #991b1b;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* PROTOCOLOS RÁPIDOS */
+    .plan-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .btn-plan-suggest {
+      background: #fff;
+      border: 1px solid #b8cede;
+      color: #17365d;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-plan-suggest:hover {
+      background: #f0f4f8;
+      border-color: #17365d;
+    }
+
+    /* BARRA DE NAVEGACIÓN PASO A PASO (STEPPER) POR SECCIÓN */
+    .stepper-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .stepper-indicator {
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .stepper-indicator strong {
+      color: #17365d;
+    }
+    .btn-stepper {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      border: none;
+    }
+    .btn-stepper-prev {
+      background: #ffffff;
+      color: #17365d;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-stepper-prev:hover:not(:disabled) {
+      background: #f0f4f8;
+      color: #0e2238;
+      border-color: #17365d;
+    }
+    .btn-stepper-prev:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: #e2e8f0;
+    }
+    .btn-stepper-next {
+      background: #17365d;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(23, 54, 93, 0.25);
+    }
+    .btn-stepper-next:hover {
+      background: #0e2238;
+      box-shadow: 0 4px 10px rgba(14, 34, 56, 0.35);
+    }
+
+    /* BOTONES FINALES DE CIERRE EXCLUSIVOS DE LA SECCIÓN 8 */
+    .stepper-final-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-action-save {
+      background: #17365d;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-action-save:hover { background: #0e2238; }
+    .btn-action-preview {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-action-preview:hover { background: #1e293b; }
+    .btn-action-pdf {
+      background: #17365d;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(23, 54, 93, 0.3);
+      transition: background 0.15s;
+    }
+    .btn-action-pdf:hover {
+      background: #0e2238;
+      box-shadow: 0 4px 10px rgba(14, 34, 56, 0.4);
+    }
+
+    /* TABLA DE CASOS REGISTRADOS */
+    .tele-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .tele-table th, .tele-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .tele-table th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #334155;
+    }
+    .tele-table tr:hover {
+      background: #f0f4f8;
+    }
+    .badge-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .badge-chip.teal { background: #e2eaf2; color: #17365d; }
+    .badge-chip.green { background: #d1fae5; color: #065f46; }
+    .badge-chip.amber { background: #fef3c7; color: #92400e; }
+    .badge-chip.red { background: #fee2e2; color: #991b1b; }
+
+    /* MODAL DE VISTA PREVIA */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 1050;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-content {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teal-darker);
+      margin: 0;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #64748b;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      background: #f1f5f9;
+    }
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) {
+      .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .col-span-4, .col-span-3 { grid-column: span 2; }
+      .checklist-items { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .col-span-4, .col-span-3, .col-span-2 { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       ENCABEZADO INSTITUCIONAL TELEMEDICINA
+       ========================================================================= -->
+  <header class="tele-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <img src="../Logo_CIAT_HNCH.png" alt="CIAT HNCH" class="header-logo" onerror="this.style.display='none'">
+        <div class="header-titles">
+          <h1>
+            <span>CIAT · HOSPITAL NACIONAL CAYETANO HEREDIA</span>
+            <span class="tele-badge">🌐 Teleinterconsulta</span>
+          </h1>
+          <p>Telemedicina Toxicológica a Distancia · Asistencia Sincrónica y Asincrónica a IPRESS</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- BOTÓN OFICIAL DE RETORNO AL PORTAL PRINCIPAL -->
+        <a href="../index.html" class="btn-portal-back" id="btn-portal-principal" title="Volver al Portal Principal del Sistema V2.0">
+          ← Volver al Portal Principal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       CONTENEDOR PRINCIPAL
+       ========================================================================= -->
+  <div class="main-container">
+
+    <!-- ==========================================================================
+         BANNER INFORMATIVO Y RESUMEN KPI (HOMÓLOGO A CONSULTORIO EXTERNO)
+         ========================================================================== -->
+    <div class="tele-banner">
+      <div class="tele-banner-info">
+        <h2>📞 MÓDULO DE TELEINTERCONSULTA TOXICOLÓGICA</h2>
+        <p>Soporte toxicológico a distancia y teleasistencia especializada para médicos tratantes de IPRESS a nivel regional y nacional.</p>
+      </div>
+      <div class="tele-banner-kpis">
+        <div class="kpi-pill">
+          <div class="kpi-val" id="kpi_total_casos">0</div>
+          <div class="kpi-lbl">TELECONSULTAS ATENDIDAS</div>
+        </div>
+        <div class="kpi-pill">
+          <div class="kpi-val" id="kpi_regiones_conectadas">0</div>
+          <div class="kpi-lbl">REGIONES CONECTADAS</div>
+        </div>
+        <div class="kpi-pill">
+          <div class="kpi-val" id="kpi_transferencias">0</div>
+          <div class="kpi-lbl">TRANSFERENCIAS URGENTES</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA DE BÚSQUEDA DE DNI Y ANTECEDENTES COMPARTIDOS (ESTANDARIZADA) -->
+    <div class="dni-search-card">
+      <div class="dni-search-header">
+        <h3>🔍 Búsqueda de Paciente por DNI / Historia Clínica (Compartido CIAT)</h3>
+        <span style="font-size: 11.5px; color: #64748b;">
+          Motor unificado: <code>BuscadorDNI.buscar(dni)</code>
+        </span>
+      </div>
+      <div class="dni-search-box">
+        <div style="min-width:140px">
+          <select id="buscarTipoDoc" style="font-weight:600; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13px; background:#fff;">
+            <option value="DNI">DNI (8 dígitos)</option>
+            <option value="CE">Carné de Extranjería</option>
+            <option value="PASAPORTE">Pasaporte</option>
+            <option value="SD">Sin Documento</option>
+          </select>
+        </div>
+        <div class="dni-input-group">
+          <span class="dni-input-icon">🪪</span>
+          <input type="text" id="search_dni_header_input" placeholder="Ej. 46892314" maxlength="15">
+        </div>
+        <button type="button" class="btn-dni-search" id="btnBuscarDni" onclick="ejecutarBusquedaDniGlobal()">
+          🔍 Buscar DNI
+        </button>
+        <button type="button" class="btn-clear-form" id="btnLimpiarFormulario" onclick="iniciarNuevaTeleinterconsulta()" style="margin-left:auto;">
+          🧹 Limpiar Formulario
+        </button>
+      </div>
+
+      <!-- ALERTA DINÁMICA DE ANTECEDENTES Y ATENCIONES PREVIAS (LIMA / REGIONES) -->
+      <div id="historialPrevioBox" style="display: none; margin-top: 12px;"></div>
+    </div>
+
+    <!-- =========================================================================
+         PESTAÑAS DE NAVEGACIÓN CLÍNICA (ESTRUCTURA IDÉNTICA A CONSULTORIO EXTERNO)
+         ========================================================================= -->
+    <div class="clinical-tabs" id="clinicalTabsContainer">
+      <button type="button" class="clinical-tab active" data-tab="tab-solicitud" onclick="intentarCambiarTab('tab-solicitud')">
+        🏥 1. Solicitud & Regiones
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-filiacion" onclick="intentarCambiarTab('tab-filiacion')">
+        👤 2. Filiación & DNI
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-exposicion" onclick="intentarCambiarTab('tab-exposicion')">
+        🧪 3. Exposición & Relato IPRESS
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-anexos" onclick="intentarCambiarTab('tab-anexos')">
+        📷 4. Imágenes & Anexos
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-vitales" onclick="intentarCambiarTab('tab-vitales')">
+        🩺 5. Signos Vitales & Estado
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-pss" onclick="intentarCambiarTab('tab-pss')">
+        ⚖️ 6. Escala PSS & Severidad
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-diagnostico" onclick="intentarCambiarTab('tab-diagnostico')">
+        📖 7. Diagnóstico CIE-10
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-plan" onclick="intentarCambiarTab('tab-plan')">
+        📋 8. Plan & Transferencia
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-casos" onclick="intentarCambiarTab('tab-casos')">
+        📁 9. Casos Registrados <span class="clinical-tab-badge" id="countTabCasos">0</span>
+      </button>
+      <button type="button" class="clinical-tab" data-tab="tab-metricas" onclick="intentarCambiarTab('tab-metricas')">
+        📊 10. Métricas Telesalud
+      </button>
+    </div>
+
+    <!-- =========================================================================
+         FORMULARIO CLÍNICO TELEMÉDICO EN CONTENEDORES TAB-CONTENT
+         ========================================================================= -->
+    <form id="teleForm" onsubmit="event.preventDefault();">
+
+      <!-- =====================================================================
+           TAB 1: SOLICITUD Y CONECTIVIDAD CON REGIONES
+           ===================================================================== -->
+      <div class="tab-content active" id="tab-solicitud" data-step="1">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>🏥 1. Datos de Solicitud y Conectividad con Regiones</span>
+            <small>IPRESS Remitente, Médico Consultante a Distancia y Calidad del Enlace</small>
+          </div>
+
+          <!-- Banner dinámico de alerta para validación fallida -->
+          <div class="section-validation-banner" id="banner_val_step_1"></div>
+
+          <div class="form-grid grid-4">
+            <div class="form-field required col-span-2">
+              <label for="ipress_nombre">IPRESS Remitente (Centro de Salud / Hospital de provincia)</label>
+              <input type="text" id="ipress_nombre" list="lista_ipress_comunes" placeholder="Nombre del Centro de Salud / Hospital de provincia solicitante" required>
+              <datalist id="lista_ipress_comunes">
+                <option value="C.S. Mazamari - Junín">
+                <option value="C.S. Pichanaki - Junín">
+                <option value="C.S. Satipo - Junín">
+                <option value="P.S. Nauta - Loreto">
+                <option value="C.S. San Jerónimo - Cusco">
+                <option value="Hospital de Apoyo San Francisco - Ayacucho (VRAEM)">
+                <option value="Hospital Santa Gema - Yurimaguas (Loreto)">
+                <option value="C.S. Ancón - Lima Norte">
+                <option value="C.S. Santa Rosa de Lima - Lima Norte">
+                <option value="Hospital de Huacho - Lima Provincias">
+              </datalist>
+              <span class="field-hint">Nombre de la institución remitente en provincia o Lima periférica</span>
+            </div>
+
+            <div class="form-field required">
+              <label for="ipress_categoria">Nivel / Categoría IPRESS</label>
+              <select id="ipress_categoria" required>
+                <option value="">Seleccione...</option>
+                <option value="I-1">I-1 (Puesto de salud sin médico)</option>
+                <option value="I-2">I-2 (Puesto de salud con médico)</option>
+                <option value="I-3">I-3 (Centro de salud sin internamiento)</option>
+                <option value="I-4">I-4 (Centro de salud con internamiento)</option>
+                <option value="II-1">II-1 (Hospital de apoyo provincial)</option>
+                <option value="II-2">II-2 (Hospital regional)</option>
+                <option value="Privada">IPRESS Privada / Clínica provincial</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="ipress_departamento">Región / Departamento</label>
+              <select id="ipress_departamento" required onchange="actualizarProvinciaDistritoSugerido()">
+                <option value="">Seleccione región...</option>
+                <option value="Amazonas">Amazonas</option>
+                <option value="Áncash">Áncash</option>
+                <option value="Apurímac">Apurímac</option>
+                <option value="Arequipa">Arequipa</option>
+                <option value="Ayacucho">Ayacucho</option>
+                <option value="Cajamarca">Cajamarca</option>
+                <option value="Callao">Callao</option>
+                <option value="Cusco">Cusco</option>
+                <option value="Huancavelica">Huancavelica</option>
+                <option value="Huánuco">Huánuco</option>
+                <option value="Ica">Ica</option>
+                <option value="Junín">Junín</option>
+                <option value="La Libertad">La Libertad</option>
+                <option value="Lambayeque">Lambayeque</option>
+                <option value="Lima Provincias">Lima Provincias</option>
+                <option value="Lima Metropolitana">Lima Metropolitana (Periférica)</option>
+                <option value="Loreto">Loreto</option>
+                <option value="Madre de Dios">Madre de Dios</option>
+                <option value="Moquegua">Moquegua</option>
+                <option value="Pasco">Pasco</option>
+                <option value="Piura">Piura</option>
+                <option value="Puno">Puno</option>
+                <option value="San Martín">San Martín</option>
+                <option value="Tacna">Tacna</option>
+                <option value="Tumbes">Tumbes</option>
+                <option value="Ucayali">Ucayali</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="ipress_provincia">Provincia</label>
+              <input type="text" id="ipress_provincia" placeholder="Ej. Satipo / Loreto / Huamanga" required>
+            </div>
+
+            <div class="form-field required">
+              <label for="ipress_distrito">Distrito</label>
+              <input type="text" id="ipress_distrito" placeholder="Ej. Mazamari / Nauta / Ayna" required>
+            </div>
+
+            <!-- Médico Consultante a Distancia (Nombre, CMP, Tel/WhatsApp) -->
+            <div class="form-field required col-span-2">
+              <label for="medico_solicitante">Médico Consultante a Distancia (Nombre completo)</label>
+              <input type="text" id="medico_solicitante" placeholder="Ej. Dr. Juan Mendoza Sánchez" required>
+            </div>
+
+            <div class="form-field required">
+              <label for="medico_cmp">CMP / Colegiatura</label>
+              <input type="text" id="medico_cmp" placeholder="Ej. 84210" required>
+            </div>
+
+            <div class="form-field required">
+              <label for="contacto_telefono">Teléfono / WhatsApp de contacto directo</label>
+              <input type="tel" id="contacto_telefono" placeholder="Ej. 964123456" required>
+            </div>
+
+            <div class="form-field">
+              <label for="contacto_whatsapp">WhatsApp Alternativo</label>
+              <input type="tel" id="contacto_whatsapp" placeholder="Ej. 964987654">
+            </div>
+
+            <div class="form-field">
+              <label for="contacto_email">Correo Electrónico Oficial</label>
+              <input type="email" id="contacto_email" placeholder="telesalud.ipress@minsa.gob.pe">
+            </div>
+
+            <div class="form-field">
+              <label for="medico_cargo">Cargo / Rol Solicitante</label>
+              <select id="medico_cargo">
+                <option value="Médico SERUMS">Médico SERUMS</option>
+                <option value="Médico de Guardia / Emergencia">Médico de Guardia / Emergencia</option>
+                <option value="Jefe de Puesto / Centro">Jefe de Puesto / Centro</option>
+                <option value="Médico General">Médico General</option>
+                <option value="Lic. Enfermería">Lic. Enfermería (Puesto I-1)</option>
+                <option value="Otro">Otro profesional de salud</option>
+              </select>
+            </div>
+
+            <!-- Canal de Teleinterconsulta -->
+            <div class="form-field required col-span-2">
+              <label for="canal_comunicacion">Canal de Teleinterconsulta</label>
+              <select id="canal_comunicacion" required>
+                <option value="Telefónica / WhatsApp institucional">Telefónica / WhatsApp institucional</option>
+                <option value="Videollamada sincrónica (Zoom/Meet)">Videollamada sincrónica (Zoom/Meet)</option>
+                <option value="Plataforma Teleatiendo MINSA">Plataforma Teleatiendo MINSA</option>
+                <option value="Correo electrónico oficial">Correo electrónico oficial</option>
+              </select>
+              <span class="field-hint">Vía de enlace utilizada para la sesión de telemedicina</span>
+            </div>
+
+            <!-- Condición de Conectividad -->
+            <div class="form-field required col-span-2">
+              <label for="condicion_conectividad">Condición de Conectividad</label>
+              <select id="condicion_conectividad" required>
+                <option value="Estable / Audio y Video">Estable / Audio y Video</option>
+                <option value="Solo audio / Señal deficiente">Solo audio / Señal deficiente</option>
+                <option value="Asincrónica / Por reporte y fotos">Asincrónica / Por reporte y fotos</option>
+              </select>
+              <span class="field-hint">Calidad del enlace telemédico con el centro de provincia</span>
+            </div>
+
+            <!-- Cronómetro y Tiempos de Atención -->
+            <div class="tele-time-box col-span-4">
+              <div>
+                <div class="field-hint" style="font-weight: bold; color: var(--teal-dark);">⏱️ Oportunidad de Atención Telemédica:</div>
+                <div style="display: flex; gap: 14px; margin-top: 4px; flex-wrap: wrap;">
+                  <label style="font-size: 11px;">
+                    Solicitud IPRESS:
+                    <input type="datetime-local" id="fecha_hora_solicitud" style="font-size: 11px; padding: 4px 6px;" onchange="calcularTiempoRespuesta()">
+                  </label>
+                  <label style="font-size: 11px;">
+                    Respuesta CIAT:
+                    <input type="datetime-local" id="fecha_hora_respuesta" style="font-size: 11px; padding: 4px 6px;" onchange="calcularTiempoRespuesta()">
+                  </label>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div class="field-hint">Tiempo de Respuesta:</div>
+                <div class="time-badge" id="tiempoRespuestaDisplay">0 min</div>
+                <span id="oportunidadBadge" class="badge-chip green" style="margin-top: 3px;">Inmediata</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" disabled>
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 1 de 8</span> · <strong>Solicitud y Conectividad</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(2)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 2: FILIACIÓN Y DNI DEL PACIENTE
+           ===================================================================== -->
+      <div class="tab-content" id="tab-filiacion" data-step="2">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>👤 2. Filiación del Paciente y Verificación de Antecedentes en Lima</span>
+            <small>Autocompletado con BuscadorDNI.buscar() y detección de atenciones previas en HNCH</small>
+          </div>
+
+          <!-- Banner dinámico de alerta para validación fallida -->
+          <div class="section-validation-banner" id="banner_val_step_2"></div>
+
+          <div class="form-grid grid-4">
+            <div class="form-field required">
+              <label for="tipo_documento">Tipo Documento</label>
+              <select id="tipo_documento" required>
+                <option value="DNI">DNI (Documento Nacional de Identidad)</option>
+                <option value="Carné de Extranjería">Carné de Extranjería</option>
+                <option value="Pasaporte">Pasaporte</option>
+                <option value="Sin documento / Recién Nacido / NN">Sin documento / Recién Nacido / NN</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="numero_documento">N° Documento</label>
+              <div class="dni-input-group">
+                <input type="text" id="numero_documento" placeholder="DNI (8 dígitos)" maxlength="15" required oninput="alEscribirDni(this.value)">
+                <button type="button" class="btn-dni-search" style="padding: 0 10px; font-size: 11px;" onclick="ejecutarBusquedaDniInterna()" title="Consultar antecedentes en todo el hospital">
+                  🔍 Buscar
+                </button>
+              </div>
+              <span class="field-hint">Detecta si el paciente derivado ya fue atendido en Lima / HNCH</span>
+            </div>
+
+            <div class="form-field required col-span-2">
+              <label for="nombre_paciente">Nombres y Apellidos Completos</label>
+              <input type="text" id="nombre_paciente" placeholder="Apellidos y Nombres" required>
+            </div>
+
+            <div class="form-field required">
+              <label for="edad_anios">Edad (Años)</label>
+              <input type="number" id="edad_anios" min="0" max="120" placeholder="Ej. 34" required>
+            </div>
+
+            <div class="form-field">
+              <label for="edad_meses">Edad (Meses - Lactantes)</label>
+              <input type="number" id="edad_meses" min="0" max="11" placeholder="Ej. 6">
+            </div>
+
+            <div class="form-field required">
+              <label for="sexo">Sexo</label>
+              <select id="sexo" required>
+                <option value="">Seleccione...</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Masculino">Masculino</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="peso_kg">Peso Estimado (kg)</label>
+              <input type="number" id="peso_kg" step="0.1" min="1" max="250" placeholder="Ej. 65.0" required>
+              <span class="field-hint">Crítico para dosificación exacta de antídotos por kg</span>
+            </div>
+
+            <div class="form-field">
+              <label for="tipo_seguro">Tipo de Seguro</label>
+              <select id="tipo_seguro">
+                <option value="SIS">SIS (Seguro Integral de Salud)</option>
+                <option value="EsSalud">EsSalud</option>
+                <option value="SOAT">SOAT (Accidente de Tránsito)</option>
+                <option value="Sanidad PNP / FFAA">Sanidad PNP / FFAA</option>
+                <option value="Particular">Particular / Sin seguro</option>
+              </select>
+            </div>
+
+            <div class="form-field col-span-2">
+              <label for="familiar_acompanante">Familiar o Acompañante en la IPRESS</label>
+              <input type="text" id="familiar_acompanante" placeholder="Nombre completo y parentesco">
+            </div>
+
+            <div class="form-field">
+              <label for="telefono_familiar">Teléfono del Familiar</label>
+              <input type="tel" id="telefono_familiar" placeholder="Ej. 998765432">
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(1)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 2 de 8</span> · <strong>Filiación y DNI</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(3)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 3: HISTORIA DE EXPOSICIÓN Y RELATO IPRESS
+           ===================================================================== -->
+      <div class="tab-content" id="tab-exposicion" data-step="3">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>🧪 3. Historia de Exposición y Relato Diferido de la IPRESS</span>
+            <small>Agente químico o biológico sospechoso, vías de ingreso y evolución clínica</small>
+          </div>
+
+          <!-- Banner dinámico de alerta para validación fallida -->
+          <div class="section-validation-banner" id="banner_val_step_3"></div>
+
+          <div class="form-grid grid-3">
+            <div class="form-field required">
+              <label for="agente_principal">Agente Sospechoso o Confirmado</label>
+              <input type="text" id="agente_principal" list="lista_agentes_comunes" placeholder="Ej. Clorpirifos / Bothrops atrox / Paracetamol" required oninput="actualizarRecomendacionesSegunAgente()">
+              <datalist id="lista_agentes_comunes">
+                <option value="Organofosforado (Clorpirifos / Metamidofos)">
+                <option value="Carbamato (Metomilo / Furadán / Aldicarb)">
+                <option value="Paraquat (Gramoxone)">
+                <option value="Mordedura de serpiente Bothrops (Jergón)">
+                <option value="Mordedura de serpiente Lachesis (Shushupe)">
+                <option value="Picadura de araña Loxosceles (Araña casera)">
+                <option value="Picadura de araña Latrodectus (Viuda negra)">
+                <option value="Accidente escorpiónico (Tityus / Hadruroides)">
+                <option value="Paracetamol (Acetaminofén)">
+                <option value="Benzodiacepinas (Clonazepam / Diazepam / Alprazolam)">
+                <option value="Antidepresivos tricíclicos (Amitriptilina)">
+                <option value="Ácido muriático / Sulfúrico (Cáustico ácido)">
+                <option value="Soda cáustica / Hidróxido de sodio (Cáustico alcalino)">
+                <option value="Alcohol metílico / Metanol (Licor adulterado)">
+                <option value="Rodenticida anticoagulante (Warfarínicos / Superwarfarinas)">
+                <option value="Planta tóxica (Brugmansia / Floripondio)">
+              </datalist>
+            </div>
+
+            <div class="form-field required">
+              <label for="grupo_toxico">Grupo Toxicológico</label>
+              <select id="grupo_toxico" required onchange="actualizarRecomendacionesSegunAgente()">
+                <option value="">Seleccione grupo...</option>
+                <option value="Plaguicidas e Insecticidas">Plaguicidas e Insecticidas (Organofosforados, Carbamatos)</option>
+                <option value="Animales Ponzoñosos y Biotoxinas">Animales Ponzoñosos y Biotoxinas (Serpientes, Arañas)</option>
+                <option value="Medicamentos y Fármacos">Medicamentos y Fármacos (Paracetamol, Psicofármacos)</option>
+                <option value="Cáusticos y Corrosivos">Cáusticos y Corrosivos (Ácidos y Álcalis)</option>
+                <option value="Alcoholes Tóxicos y Glicoles">Alcoholes Tóxicos y Glicoles (Metanol, Etilenglicol)</option>
+                <option value="Rodenticidas y Raticidas">Rodenticidas y Raticidas (Anticoagulantes, Estricnina)</option>
+                <option value="Plantas y Hongos Tóxicos">Plantas y Hongos Tóxicos (Floripondio, Hongos silvestres)</option>
+                <option value="Gases e Inhalantes">Gases e Inhalantes (Monóxido de carbono, Cianuro)</option>
+                <option value="Metales Pesados">Metales Pesados (Plomo, Mercurio, Arsénico)</option>
+                <option value="Otro">Otro tóxico o desconocido</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="via_exposicion">Vía de Exposición</label>
+              <select id="via_exposicion" required>
+                <option value="Oral / Digestiva">Oral / Digestiva</option>
+                <option value="Mordedura / Inoculación Biológica">Mordedura / Inoculación Biológica</option>
+                <option value="Dérmica / Cutánea">Dérmica / Cutánea</option>
+                <option value="Inhalatoria">Inhalatoria</option>
+                <option value="Ocular">Ocular</option>
+                <option value="Parenteral / Endovenosa">Parenteral / Endovenosa</option>
+                <option value="Múltiples vías">Múltiples vías</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="intencionalidad">Intencionalidad</label>
+              <select id="intencionalidad" required>
+                <option value="Accidental / No intencional">Accidental / No intencional</option>
+                <option value="Laboral / Ocupacional (Agrícola / Minera)">Laboral / Ocupacional (Agrícola / Minera)</option>
+                <option value="Autolítica / Intento Suicida">Autolítica / Intento Suicida</option>
+                <option value="Delictiva / Facilitada por sustancias">Delictiva / Facilitada por sustancias</option>
+                <option value="Recreacional / Sobredosis">Recreacional / Sobredosis</option>
+                <option value="Desconocida / En investigación">Desconocida / En investigación</option>
+              </select>
+            </div>
+
+            <div class="form-field required">
+              <label for="tiempo_exposicion_horas">Tiempo desde Exposición (Horas)</label>
+              <input type="number" id="tiempo_exposicion_horas" step="0.5" min="0" max="720" placeholder="Ej. 2.5" required>
+              <span class="field-hint">Horas transcurridas desde el contacto con el tóxico</span>
+            </div>
+
+            <div class="form-field">
+              <label for="primeros_auxilios">Primeros Auxilios Administrados en la IPRESS</label>
+              <input type="text" id="primeros_auxilios" placeholder="Ej. Lavado con agua corriente, vía EV con NaCl, O2 por cánula">
+            </div>
+
+            <div class="form-field required col-span-3">
+              <label for="relato_diferido">Relato Clínico Transmitido por la IPRESS (Anamnesis Remota)</label>
+              <textarea id="relato_diferido" rows="4" placeholder="Describa cómo ocurrieron los hechos, sintomatología inicial, progresión del cuadro, hora exacta del evento y tratamientos previos instaurados..." required></textarea>
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(2)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 3 de 8</span> · <strong>Historia de Exposición</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(4)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 4: IMÁGENES Y ANEXOS REMITIDOS
+           ===================================================================== -->
+      <div class="tab-content" id="tab-anexos" data-step="4">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>📷 4. Imágenes y Anexos Remitidos por la IPRESS</span>
+            <small>Fotografías de lesiones dérmicas, espécimen animal/planta, envases de plaguicidas o ECG</small>
+          </div>
+
+          <!-- Zona Dropzone -->
+          <div class="image-dropzone" onclick="document.getElementById('fileInputTele').click()">
+            <input type="file" id="fileInputTele" multiple accept="image/*" style="display: none;" onchange="procesarImagenesAdjuntas(event)">
+            <div style="font-size: 36px; margin-bottom: 8px;">📷 📂</div>
+            <div style="font-weight: 800; font-size: 14px; color: var(--teal-darker);">
+              Haga clic aquí o arrastre fotografías remitidas por WhatsApp o correo institucional
+            </div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
+              Formatos soportados: JPG, PNG, WEBP · Se integrarán visualmente en el informe PDF oficial
+            </div>
+          </div>
+
+          <!-- Galería de anexos -->
+          <div class="attachments-gallery" id="attachmentsGallery"></div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(3)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 4 de 8</span> · <strong>Imágenes y Anexos</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(5)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 5: SIGNOS VITALES Y ESTADO CLÍNICO
+           ===================================================================== -->
+      <div class="tab-content" id="tab-vitales" data-step="5">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>🩺 5. Signos Vitales y Estado Clínico a Distancia</span>
+            <small>Parámetros fisiológicos informados en tiempo real por el equipo de provincia</small>
+          </div>
+
+          <!-- Banner dinámico de alerta para validación fallida -->
+          <div class="section-validation-banner" id="banner_val_step_5"></div>
+
+          <!-- Alerta de Signos Vitales Críticos -->
+          <div id="vitalsAlertBox" style="display: none; background: #fef2f2; border: 1px solid #f87171; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; color: #991b1b;"></div>
+
+          <div class="form-grid grid-4">
+            <div class="form-field required">
+              <label for="pas">Presión Arterial Sistólica (PAS)</label>
+              <input type="number" id="pas" min="30" max="280" placeholder="Ej. 110 mmHg" required oninput="evaluarSignosVitales(); calcularPssAutomatico();">
+            </div>
+
+            <div class="form-field required">
+              <label for="pad">Presión Arterial Diastólica (PAD)</label>
+              <input type="number" id="pad" min="20" max="180" placeholder="Ej. 70 mmHg" required oninput="evaluarSignosVitales();">
+            </div>
+
+            <div class="form-field required">
+              <label for="fc">Frecuencia Cardíaca (FC)</label>
+              <input type="number" id="fc" min="20" max="250" placeholder="Ej. 78 lpm" required oninput="evaluarSignosVitales();">
+            </div>
+
+            <div class="form-field required">
+              <label for="fr">Frecuencia Respiratoria (FR)</label>
+              <input type="number" id="fr" min="5" max="70" placeholder="Ej. 18 rpm" required oninput="evaluarSignosVitales();">
+            </div>
+
+            <div class="form-field required">
+              <label for="temperatura">Temperatura Corporal (°C)</label>
+              <input type="number" id="temperatura" step="0.1" min="30" max="44" placeholder="Ej. 36.8" required>
+            </div>
+
+            <div class="form-field required">
+              <label for="spo2">Saturación O2 (%)</label>
+              <input type="number" id="spo2" min="40" max="100" placeholder="Ej. 98" required oninput="evaluarSignosVitales(); calcularPssAutomatico();">
+            </div>
+
+            <div class="form-field required">
+              <label for="gcs">Glasgow Coma Scale (GCS)</label>
+              <input type="number" id="gcs" min="3" max="15" placeholder="3 a 15" required oninput="evaluarSignosVitales(); calcularPssAutomatico();">
+            </div>
+
+            <div class="form-field required">
+              <label for="pupilas">Estado Pupilar</label>
+              <select id="pupilas" required onchange="evaluarSignosVitales()">
+                <option value="Isocóricas y fotorreactivas">Isocóricas y fotorreactivas (Normales)</option>
+                <option value="Miosis puntiforme bilateral">Miosis puntiforme bilateral (Colinérgico / Opioide)</option>
+                <option value="Midriasis bilateral reactiva">Midriasis bilateral reactiva (Simpaticomimético)</option>
+                <option value="Midriasis arreactiva fija">Midriasis arreactiva fija (Severo / Hipoxia)</option>
+                <option value="Anisocoria">Anisocoria (Compromiso focal neurológico)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="glucemia_mgdl">Glucemia Capilar (mg/dL)</label>
+              <input type="number" id="glucemia_mgdl" min="10" max="800" placeholder="Ej. 95 (Opcional)">
+            </div>
+
+            <div class="form-field col-span-3">
+              <label for="hallazgos_examen_remoto">Examen Segmentario Relevante Transmitido</label>
+              <input type="text" id="hallazgos_examen_remoto" placeholder="Ej. Estertores crepitantes bilaterales, broncorrea, sialorrea, diaforesis, fasciculaciones linguales">
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(4)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 5 de 8</span> · <strong>Signos Vitales y Estado Clínico</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(6)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 6: ESCALA PSS Y SEVERIDAD
+           ===================================================================== -->
+      <div class="tab-content" id="tab-pss" data-step="6">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>⚖️ 6. Escala de Severidad Toxicológica (Poisoning Severity Score — PSS)</span>
+            <small>Criterio objetivo para decisión de permanencia en IPRESS vs. transferencia hospitalaria</small>
+          </div>
+
+          <!-- Sub-sistemas PSS -->
+          <div class="pss-grid-systems">
+            <div class="pss-system-card">
+              <h4>Gastrointestinal</h4>
+              <select id="pss_gastro" class="form-field" onchange="calcularPssAutomatico()">
+                <option value="0">0 - Ninguno</option>
+                <option value="1">1 - Náuseas / Vómitos leves</option>
+                <option value="2">2 - Vómitos incoercibles / Dolor severo</option>
+                <option value="3">3 - Hemorragia / Perforación / Íleo</option>
+              </select>
+            </div>
+
+            <div class="pss-system-card">
+              <h4>Respiratorio</h4>
+              <select id="pss_respiratorio" class="form-field" onchange="calcularPssAutomatico()">
+                <option value="0">0 - Normal</option>
+                <option value="1">1 - Tos leve / Taquipnea leve</option>
+                <option value="2">2 - Broncoespasmo / Broncorrea / SatO2 90-94%</option>
+                <option value="3">3 - Insuficiencia respiratoria / SatO2 &lt; 90%</option>
+              </select>
+            </div>
+
+            <div class="pss-system-card">
+              <h4>Sistema Nervioso</h4>
+              <select id="pss_nervioso" class="form-field" onchange="calcularPssAutomatico()">
+                <option value="0">0 - Alerta / Orientado</option>
+                <option value="1">1 - Somnolencia / Agitación leve</option>
+                <option value="2">2 - Confusión / Estupor / Fasciculaciones</option>
+                <option value="3">3 - Coma (GCS &le; 8) / Convulsiones activas</option>
+              </select>
+            </div>
+
+            <div class="pss-system-card">
+              <h4>Cardiovascular</h4>
+              <select id="pss_cardio" class="form-field" onchange="calcularPssAutomatico()">
+                <option value="0">0 - Normal</option>
+                <option value="1">1 - Taquicardia o bradicardia leve</option>
+                <option value="2">2 - Arritmia / Hipotensión transitoria</option>
+                <option value="3">3 - Shock / Paro cardiaco / Arritmia letal</option>
+              </select>
+            </div>
+
+            <div class="pss-system-card">
+              <h4>Metabólico / Renal</h4>
+              <select id="pss_metabolico" class="form-field" onchange="calcularPssAutomatico()">
+                <option value="0">0 - Normal</option>
+                <option value="1">1 - Leve deshidratación</option>
+                <option value="2">2 - Acidosis metabólica moderada</option>
+                <option value="3">3 - Falla renal anúrica / Acidosis severa</option>
+              </select>
+            </div>
+
+            <div class="pss-system-card">
+              <h4>Accidente Animal / Local</h4>
+              <select id="pss_local" class="form-field" onchange="calcularPssAutomatico()">
+                <option value="0">0 - No aplica / Sin lesión</option>
+                <option value="1">1 - Dolor / Edema local leve</option>
+                <option value="2">2 - Edema extenso de todo el miembro</option>
+                <option value="3">3 - Necrosis extensa / Síndrome compartimental</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CHECKLIST DE CRITERIOS CRÍTICOS -->
+          <div class="transfer-checklist">
+            <h4 style="font-size: 12px; font-weight: 800; color: #78350f; margin-bottom: 6px;">
+              🚨 Criterios Críticos de Transferencia Inmediata a Hospital Nivel II / III (HNCH):
+            </h4>
+            <div class="checklist-items">
+              <label class="checklist-label">
+                <input type="checkbox" id="chk_crit_via_aerea" onchange="calcularPssAutomatico()">
+                Insuficiencia respiratoria / SatO2 &lt; 90% o requerimiento de IOT
+              </label>
+              <label class="checklist-label">
+                <input type="checkbox" id="chk_crit_shock" onchange="calcularPssAutomatico()">
+                Hipotensión refractaria o requerimiento de vasopresores
+              </label>
+              <label class="checklist-label">
+                <input type="checkbox" id="chk_crit_coma" onchange="calcularPssAutomatico()">
+                Deterioro neurológico grave (Glasgow &le; 8) o convulsiones activas
+              </label>
+              <label class="checklist-label">
+                <input type="checkbox" id="chk_crit_antidoto" onchange="calcularPssAutomatico()">
+                Antídoto o suero antiveneno NO disponible en la IPRESS remitente
+              </label>
+              <label class="checklist-label">
+                <input type="checkbox" id="chk_crit_toxico_letal" onchange="calcularPssAutomatico()">
+                Ingesta de tóxico de alta letalidad comprobada (Paraquat, Metanol)
+              </label>
+              <label class="checklist-label">
+                <input type="checkbox" id="chk_crit_uci" onchange="calcularPssAutomatico()">
+                Requerimiento potencial de UCI o hemodiálisis urgente
+              </label>
+            </div>
+          </div>
+
+          <!-- PANEL DE RECOMENDACIÓN ALGORÍTMICA -->
+          <div id="recommendationPanel" class="recommendation-panel local">
+            <div>
+              <div class="rec-badge-large" id="recBadgeTitle">
+                🟢 MANEJO AMBULATORIO / LOCAL EN LA IPRESS DE ORIGEN
+              </div>
+              <div class="rec-text" id="recBadgeDesc" style="font-size: 12px;">
+                Paciente con intoxicación leve o asintomática (PSS 0–1). Signos vitales estables y capacidad resolutiva suficiente en el establecimiento de origen.
+              </div>
+            </div>
+            <div class="rec-score-box">
+              <div class="rec-score-num" id="pssScoreVal">1</div>
+              <div class="rec-score-lbl" id="pssScoreText" style="font-size: 11px; font-weight: 700;">PSS: LEVE</div>
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(5)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 6 de 8</span> · <strong>Escala PSS y Severidad</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(7)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 7: DIAGNÓSTICO CIE-10
+           ===================================================================== -->
+      <div class="tab-content" id="tab-diagnostico" data-step="7">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>📖 7. Diagnósticos Asistidos (CIE-10 CatalogoCIE10.buscar())</span>
+            <small>Catálogo toxicológico oficial CIAT de 76 diagnósticos compartido</small>
+          </div>
+
+          <!-- Banner dinámico de alerta para validación fallida -->
+          <div class="section-validation-banner" id="banner_val_step_7"></div>
+
+          <div class="form-grid grid-3">
+            <div class="form-field required cie-autocomplete-wrap col-span-2">
+              <label for="diagnostico_1">Diagnóstico Principal (Escriba agente o cuadro clínico)</label>
+              <input type="text" id="diagnostico_1" placeholder="Ej. Plaguicida / Bothrops / Paracetamol..." required autocomplete="off" oninput="filtrarCie10(1, this.value)">
+              <div id="cieDropdown1" class="cie-dropdown"></div>
+              <span class="field-hint">Catálogo toxicológico oficial CIAT conectado a catalogo_cie10.js</span>
+            </div>
+
+            <div class="form-field required">
+              <label for="cie10_1">Código CIE-10 Principal</label>
+              <input type="text" id="cie10_1" placeholder="Ej. T60.0" required readonly>
+            </div>
+
+            <div class="form-field required">
+              <label for="certeza_dx_1">Certeza Diagnóstica Principal</label>
+              <select id="certeza_dx_1" required>
+                <option value="Confirmado">Confirmado</option>
+                <option value="Probable">Probable</option>
+                <option value="En estudio / Sospecha">En estudio / Sospecha</option>
+                <option value="Descartado">Descartado</option>
+              </select>
+            </div>
+
+            <div class="form-field cie-autocomplete-wrap col-span-2">
+              <label for="diagnostico_2">Segundo Diagnóstico (Complicación / Causa secundaria)</label>
+              <input type="text" id="diagnostico_2" placeholder="Opcional..." autocomplete="off" oninput="filtrarCie10(2, this.value)">
+              <div id="cieDropdown2" class="cie-dropdown"></div>
+            </div>
+
+            <div class="form-field">
+              <label for="cie10_2">Código CIE-10 Secundario</label>
+              <input type="text" id="cie10_2" placeholder="Ej. J96.0" readonly>
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(6)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 7 de 8</span> · <strong>Diagnóstico CIE-10</strong>
+            </div>
+            <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(8)">
+              Sección siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 8: PLAN DE TELEORIENTACIÓN Y CRITERIO DE TRANSFERENCIA
+           ===================================================================== -->
+      <div class="tab-content" id="tab-plan" data-step="8">
+        <div class="form-panel">
+          <div class="panel-title">
+            <span>📋 8. Plan de Teleorientación y Criterio de Transferencia Hospitalaria</span>
+            <small>Directiva Médica CIAT - HNCH y Determinación Oficial de Destino</small>
+          </div>
+
+          <!-- Banner dinámico de alerta para validación fallida -->
+          <div class="section-validation-banner" id="banner_val_step_8"></div>
+
+          <!-- Protocolos Rápidos de Asistencia -->
+          <div class="plan-tools">
+            <button type="button" class="btn-plan-suggest" onclick="generarPlanTelemédicoSugerido()">
+              ⚕ Generar Plan Telemédico y Recomendaciones Sugeridas
+            </button>
+            <button type="button" class="btn-plan-suggest" onclick="insertarProtocoloAtropinizacion()">
+              💉 Protocolo de Atropinización (Organofosforados)
+            </button>
+            <button type="button" class="btn-plan-suggest" onclick="insertarProtocoloAntiofidico()">
+              🐍 Protocolo Suero Antiofídico (Bothrops)
+            </button>
+            <button type="button" class="btn-plan-suggest" onclick="insertarProtocoloNac()">
+              💊 Protocolo N-Acetilcisteína (Paracetamol)
+            </button>
+          </div>
+
+          <div class="form-field required" style="margin-bottom: 14px;">
+            <label for="plan_recomendaciones_texto">Indicaciones y Plan de Teleorientación Toxicológica</label>
+            <textarea id="plan_recomendaciones_texto" rows="8" placeholder="Haga clic en 'Generar Plan Telemédico' para autocompletar las indicaciones estructuradas o redacte las medidas de estabilización, descontaminación, dosificación de antídotos y criterios de alarma..." required></textarea>
+            <span class="field-hint">Incluye medidas de soporte, dosis de antídotos calculadas por peso y monitoreo clínico horario</span>
+          </div>
+
+          <div class="form-grid grid-3">
+            <div class="form-field required">
+              <label for="medico_consultor_ciat">Médico Toxicólogo Interconsultor (CIAT - HNCH)</label>
+              <input type="text" id="medico_consultor_ciat" value="Dr. Moisés Torres Maure" required>
+            </div>
+
+            <div class="form-field required">
+              <label for="cmp_consultor_ciat">CMP / RNE Interconsultor</label>
+              <input type="text" id="cmp_consultor_ciat" value="CMP: 34120 — RNE: 18940" required>
+            </div>
+
+            <!-- Selector Determinante de Destino -->
+            <div class="form-field required">
+              <label for="conclusion_destino">Recomendación de Destino</label>
+              <select id="conclusion_destino" required onchange="manejarCambioDestino()">
+                <option value="Manejo ambulatorio / local en la IPRESS de origen">Manejo ambulatorio / local en la IPRESS de origen</option>
+                <option value="Observación hospitalaria local por 24-48 horas">Observación hospitalaria local por 24-48 horas</option>
+                <option value="TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH">TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH</option>
+                <option value="Alta con control en postas de salud">Alta con control en postas de salud</option>
+              </select>
+              <span class="field-hint">Determinación médica oficial sobre el destino del paciente</span>
+            </div>
+          </div>
+
+          <!-- Campos condicionales para TRANSFERENCIA URGENTE -->
+          <div id="boxTransferenciaUrgente" class="box-transfer-urgent" style="display: none;">
+            <h4>🚑 Criterios Operativos de Transferencia Hospitalaria Urgente (HNCH)</h4>
+            <div class="form-grid grid-2">
+              <div class="form-field required">
+                <label for="prioridad_ambulancia">Prioridad de ambulancia</label>
+                <select id="prioridad_ambulancia">
+                  <option value="Prioridad I (Roja - Emergencia Vital / Ambulancia Tipo III - SAMU)">Prioridad I (Roja - Emergencia Vital / Ambulancia Tipo III - SAMU)</option>
+                  <option value="Prioridad II (Amarilla - Urgencia Mayor / Ambulancia Tipo II asistida)">Prioridad II (Amarilla - Urgencia Mayor / Ambulancia Tipo II asistida)</option>
+                  <option value="Prioridad III (Verde - Traslado Asistencial Básico / Tipo I)">Prioridad III (Verde - Traslado Asistencial Básico / Tipo I)</option>
+                </select>
+                <span class="field-hint">Tipo de ambulancia y equipamiento indispensable para el traslado</span>
+              </div>
+              <div class="form-field required">
+                <label for="soporte_traslado">Soporte durante el traslado (vía aérea, infusión)</label>
+                <input type="text" id="soporte_traslado" placeholder="Ej. Vía aérea permeable con O2, NaCl 0.9% a infusión continua, monitor portátil...">
+                <span class="field-hint">Medidas activas obligatorias durante el transporte asistido</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEPPER ACTIONS FINALES DE LA SECCIÓN 8 -->
+          <div class="stepper-actions-bar">
+            <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(7)">
+              ← Sección anterior
+            </button>
+            <div class="stepper-indicator">
+              <span>Paso 8 de 8</span> · <strong>Plan y Cierre</strong>
+            </div>
+            <div class="stepper-final-group">
+              <button type="button" class="btn-action-save" onclick="guardarTeleinterconsulta(true)">
+                💾 Guardar Teleinterconsulta
+              </button>
+              <button type="button" class="btn-action-preview" onclick="abrirModalVistaPrevia()">
+                👁️ Vista Previa
+              </button>
+              <button type="button" class="btn-action-pdf" onclick="guardarYGenerarPdfOficial()">
+                📄 Guardar y Generar PDF Oficial
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- =========================================================================
+         TAB 9: BANDEJA DE CASOS REGISTRADOS
+         ========================================================================= -->
+    <div class="tab-content" id="tab-casos" data-step="9">
+      <div class="form-panel">
+        <div class="panel-title">
+          <span>📁 Bandeja de Casos de Teleinterconsulta Registrados (Base Unificada HNCH)</span>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge-chip teal" id="labelConteoBandeja">0 Casos</span>
+            <button type="button" class="btn-clear-form" style="padding: 4px 10px; font-size: 11px;" onclick="renderizarTablaCasos()">🔄 Actualizar</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+          <input type="text" id="searchRecordsInput" placeholder="Filtrar por DNI, paciente, IPRESS o agente..." style="flex: 1; min-width: 240px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;" oninput="filtrarCasosTabla()">
+          <select id="filterRecordsDestino" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;" onchange="filtrarCasosTabla()">
+            <option value="">Todos los destinos...</option>
+            <option value="Manejo ambulatorio">Manejo ambulatorio / local</option>
+            <option value="Observación">Observación hospitalaria local</option>
+            <option value="TRANSFERENCIA URGENTE">TRANSFERENCIA URGENTE</option>
+          </select>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="tele-table">
+            <thead>
+              <tr>
+                <th>Fecha/Hora</th>
+                <th>IPRESS Remitente</th>
+                <th>Región</th>
+                <th>Paciente</th>
+                <th>Agente Tóxico</th>
+                <th>Severidad</th>
+                <th>Destino Determinante</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaCasosTeleBody">
+              <!-- Rellenado dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         TAB 10: MÉTRICAS Y TABLERO DE CONTROL TELESALUD
+         ========================================================================= -->
+    <div class="tab-content" id="tab-metricas" data-step="10">
+      <div class="form-panel">
+        <div class="panel-title">
+          <span>📊 Métricas de Oportunidad y Conectividad Regional (CIAT - HNCH)</span>
+          <small>Monitoreo epidemiológico y tiempos de respuesta telemédica</small>
+        </div>
+
+        <div class="form-grid grid-4" style="margin-bottom: 20px;">
+          <div class="kpi-pill" style="padding: 14px;">
+            <div class="kpi-val" id="metric_total">0</div>
+            <div class="kpi-lbl">Total Atenciones</div>
+          </div>
+          <div class="kpi-pill" style="padding: 14px;">
+            <div class="kpi-val" id="metric_transferencias" style="color: #dc2626;">0</div>
+            <div class="kpi-lbl">Transferencias Urgentes</div>
+          </div>
+          <div class="kpi-pill" style="padding: 14px;">
+            <div class="kpi-val" id="metric_tiempo_prom">0 min</div>
+            <div class="kpi-lbl">Tiempo Promedio Respuesta</div>
+          </div>
+          <div class="kpi-pill" style="padding: 14px;">
+            <div class="kpi-val" id="metric_regiones" style="color: var(--teal-primary);">0</div>
+            <div class="kpi-lbl">Regiones Conectadas</div>
+          </div>
+        </div>
+
+        <div class="form-grid grid-2">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+            <h4 style="font-size: 13px; font-weight: 800; color: var(--teal-darker); margin-bottom: 8px;">
+              📍 Top 5 Regiones con Mayor Solicitud Telemédica
+            </h4>
+            <div id="metricTopRegionesList" style="font-size: 12.5px; color: #475569;">
+              No hay suficientes datos registrados aún.
+            </div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+            <h4 style="font-size: 13px; font-weight: 800; color: var(--teal-darker); margin-bottom: 8px;">
+              🧪 Principales Grupos Toxicológicos Consultados
+            </h4>
+            <div id="metricTopGruposList" style="font-size: 12.5px; color: #475569;">
+              No hay suficientes datos registrados aún.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /main-container -->
+
+  <!-- =========================================================================
+       MODAL DE PREVISUALIZACIÓN OFICIAL DEL INFORME (A4)
+       ========================================================================= -->
+  <div class="modal-overlay" id="previewModalOverlay" style="display: none;" onclick="cerrarModalVistaPrevia()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>👁️ Previsualización Oficial: Informe de Teleinterconsulta Toxicológica</h3>
+        <button type="button" class="modal-close" onclick="cerrarModalVistaPrevia()">&times;</button>
+      </div>
+      <div class="modal-body" id="previewModalBody">
+        <!-- Renderizado de documento A4 -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-clear-form" onclick="cerrarModalVistaPrevia()">
+          Cerrar
+        </button>
+        <button type="button" class="btn-action-pdf" onclick="imprimirDesdeVistaPrevia()">
+          🖨️ Imprimir / Guardar como PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE IMÁGENES / ANEXOS EXPANDIDOS -->
+  <div class="modal-overlay" id="imageModalOverlay" style="display: none;" onclick="cerrarModalImagen()">
+    <div class="modal-content" style="max-width: 680px;" onclick="event.stopPropagation()">
+      <img id="imageModalImg" src="" alt="Anexo ampliado" style="max-height: 70vh; width: 100%; object-fit: contain; background: #000;">
+      <div style="padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;">
+        <span id="imageModalCaption" style="font-size: 12px; font-weight: 700; color: #374151;"></span>
+        <button type="button" class="btn-clear-form" onclick="cerrarModalImagen()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CONTROLADOR JAVASCRIPT DEL MÓDULO DE TELEINTERCONSULTA
+       ========================================================================= -->
+  <script>
+    "use strict";
+
+    // Constantes de Persistencia Unificada
+    const UNIFIED_STORAGE_KEY = "HNCH_TOX_OPERATIONAL_DB";
+    const MODALIDAD_EXACTA = "TELE INTERCONSULTA";
+
+    // Mapeo de Pestañas y Pasos Clínicos
+    const CLINICAL_STEPS = [
+      { step: 1, tabId: "tab-solicitud", label: "Solicitud y Conectividad" },
+      { step: 2, tabId: "tab-filiacion", label: "Filiación y DNI" },
+      { step: 3, tabId: "tab-exposicion", label: "Historia de Exposición" },
+      { step: 4, tabId: "tab-anexos", label: "Imágenes y Anexos" },
+      { step: 5, tabId: "tab-vitales", label: "Signos Vitales y Estado" },
+      { step: 6, tabId: "tab-pss", label: "Escala PSS y Severidad" },
+      { step: 7, tabId: "tab-diagnostico", label: "Diagnóstico CIE-10" },
+      { step: 8, tabId: "tab-plan", label: "Plan y Cierre" },
+      { step: 9, tabId: "tab-casos", label: "Casos Registrados" },
+      { step: 10, tabId: "tab-metricas", label: "Métricas Telesalud" }
+    ];
+
+    let currentStepIndex = 1;
+    let attachmentsList = [];
+    let currentEditingCaseId = null;
+    let debounceTimerDni = null;
+
+    // Inicialización al cargar la página
+    document.addEventListener("DOMContentLoaded", () => {
+      migrarCasosAisladosSiExisten();
+      inicializarTiempos();
+      actualizarContadorCasos();
+      calcularPssAutomatico();
+      manejarCambioDestino();
+      configurarSincronizacionDni();
+    });
+
+    /**
+     * Sincronización bidireccional entre la barra superior de búsqueda y la pestaña de filiación.
+     */
+    function configurarSincronizacionDni() {
+      const headerTipoDoc = document.getElementById("buscarTipoDoc");
+      const headerInput = document.getElementById("search_dni_header_input");
+      const formTipoDoc = document.getElementById("tipo_documento");
+      const formInput = document.getElementById("numero_documento");
+
+      if (headerTipoDoc && formTipoDoc) {
+        headerTipoDoc.addEventListener("change", () => {
+          const v = headerTipoDoc.value;
+          if (v === "DNI") formTipoDoc.value = "DNI";
+          else if (v === "CE") formTipoDoc.value = "Carné de Extranjería";
+          else if (v === "PASAPORTE") formTipoDoc.value = "Pasaporte";
+          else if (v === "SD") formTipoDoc.value = "Sin documento / Recién Nacido / NN";
+        });
+
+        formTipoDoc.addEventListener("change", () => {
+          const v = formTipoDoc.value;
+          if (v === "DNI") headerTipoDoc.value = "DNI";
+          else if (v.includes("Extranjería") || v === "CE") headerTipoDoc.value = "CE";
+          else if (v.includes("Pasaporte")) headerTipoDoc.value = "PASAPORTE";
+          else if (v.includes("Sin documento") || v === "SD") headerTipoDoc.value = "SD";
+        });
+      }
+
+      if (headerInput && formInput) {
+        headerInput.addEventListener("input", () => {
+          formInput.value = headerInput.value;
+        });
+
+        formInput.addEventListener("input", () => {
+          headerInput.value = formInput.value;
+        });
+
+        headerInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            ejecutarBusquedaDniGlobal();
+          }
+        });
+      }
+    }
+
+    /**
+     * Migración atómica de casos antiguos bajo la clave aislada 'HNCH_TELEINTERCONSULTA_DB'
+     * hacia la clave unificada oficial 'HNCH_TOX_OPERATIONAL_DB'.
+     */
+    function migrarCasosAisladosSiExisten() {
+      try {
+        const aisladosRaw = localStorage.getItem("HNCH_TELEINTERCONSULTA_DB");
+        if (aisladosRaw) {
+          const aislados = JSON.parse(aisladosRaw);
+          if (Array.isArray(aislados) && aislados.length > 0) {
+            aislados.forEach(caso => {
+              caso.modalidad = MODALIDAD_EXACTA;
+              if (typeof MotorAlmacenamiento !== "undefined") {
+                MotorAlmacenamiento.guardarCaso(caso);
+              }
+            });
+            console.log(`[Teleinterconsulta] Se migraron exitosamente ${aislados.length} caso(s) a la base unificada.`);
+          }
+          localStorage.removeItem("HNCH_TELEINTERCONSULTA_DB");
+        }
+      } catch (e) {
+        console.warn("[Teleinterconsulta] Error durante verificación de migración:", e);
+      }
+    }
+
+    // Inicializar Tiempos de Solicitud y Respuesta
+    function inicializarTiempos() {
+      const now = new Date();
+      const formatIsoLocal = date => {
+        const pad = n => String(n).padStart(2, "0");
+        return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      };
+
+      const solicitudInput = document.getElementById("fecha_hora_solicitud");
+      const respuestaInput = document.getElementById("fecha_hora_respuesta");
+
+      if (solicitudInput && !solicitudInput.value) {
+        solicitudInput.value = formatIsoLocal(new Date(now.getTime() - 15 * 60000));
+      }
+      if (respuestaInput && !respuestaInput.value) {
+        respuestaInput.value = formatIsoLocal(now);
+      }
+      calcularTiempoRespuesta();
+    }
+
+    function calcularTiempoRespuesta() {
+      const sol = document.getElementById("fecha_hora_solicitud")?.value;
+      const resp = document.getElementById("fecha_hora_respuesta")?.value;
+      const display = document.getElementById("tiempoRespuestaDisplay");
+      const badge = document.getElementById("oportunidadBadge");
+
+      if (!sol || !resp) return;
+
+      const diffMs = new Date(resp) - new Date(sol);
+      const diffMin = Math.max(0, Math.round(diffMs / 60000));
+
+      if (display) display.textContent = `${diffMin} min`;
+
+      if (badge) {
+        if (diffMin <= 30) {
+          badge.className = "badge-chip green";
+          badge.textContent = "Inmediata (< 30m)";
+        } else if (diffMin <= 120) {
+          badge.className = "badge-chip amber";
+          badge.textContent = "Oportuna (< 2h)";
+        } else {
+          badge.className = "badge-chip red";
+          badge.textContent = "Diferida (> 2h)";
+        }
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN PASO A PASO (STEPPER) Y PESTAÑAS CLÍNICAS
+    // =========================================================================
+
+    function intentarCambiarTab(targetTabId) {
+      const targetStepObj = CLINICAL_STEPS.find(s => s.tabId === targetTabId);
+      if (!targetStepObj) return;
+
+      const targetStep = targetStepObj.step;
+
+      // Si el usuario quiere ir a la Bandeja de Casos o a Métricas, permitir sin bloquear
+      if (targetStep >= 9) {
+        activarTabPorId(targetTabId);
+        return;
+      }
+
+      // Si nos movemos hacia adelante desde el paso actual, validar la sección activa
+      if (targetStep > currentStepIndex) {
+        if (!validarSeccion(currentStepIndex)) {
+          return; // Bloquea avance si hay campos obligatorios faltantes
+        }
+      }
+
+      // Si es válido o si navega hacia una sección anterior, autorizar cambio
+      activarTabPorId(targetTabId);
+    }
+
+    function navegarPaso(nuevoPaso) {
+      if (nuevoPaso < 1 || nuevoPaso > 8) return;
+
+      // Si avanza hacia adelante, validar estrictamente la sección actual
+      if (nuevoPaso > currentStepIndex) {
+        if (!validarSeccion(currentStepIndex)) {
+          return; // Bloquea avance
+        }
+      }
+
+      const targetStepObj = CLINICAL_STEPS.find(s => s.step === nuevoPaso);
+      if (targetStepObj) {
+        activarTabPorId(targetStepObj.tabId);
+      }
+    }
+
+    function activarTabPorId(targetTabId) {
+      document.querySelectorAll(".clinical-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+      const tabBtn = document.querySelector(`.clinical-tab[data-tab="${targetTabId}"]`);
+      const tabContent = document.getElementById(targetTabId);
+
+      if (tabBtn) tabBtn.classList.add("active");
+      if (tabContent) tabContent.classList.add("active");
+
+      const stepObj = CLINICAL_STEPS.find(s => s.tabId === targetTabId);
+      if (stepObj) {
+        currentStepIndex = stepObj.step;
+      }
+
+      if (targetTabId === "tab-casos") {
+        renderizarTablaCasos();
+      } else if (targetTabId === "tab-metricas") {
+        renderizarMetricas();
+      }
+
+      // Scroll suave hacia la parte superior de trabajo
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // REGLA ESTRICTA DE VALIDACIÓN POR SECCIÓN
+    // =========================================================================
+
+    function validarSeccion(stepIndex) {
+      limpiarAlertasValidacion(stepIndex);
+
+      const tabContent = document.querySelector(`.tab-content[data-step="${stepIndex}"]`);
+      if (!tabContent) return true;
+
+      // Buscar todos los campos obligatorios del tab
+      const camposRequeridos = Array.from(tabContent.querySelectorAll("input[required], select[required], textarea[required]"));
+
+      // Validación condicional especial para sección 8 si transferencia urgente
+      if (stepIndex === 8) {
+        const destino = document.getElementById("conclusion_destino")?.value || "";
+        if (destino.includes("TRANSFERENCIA URGENTE")) {
+          const prio = document.getElementById("prioridad_ambulancia");
+          const soporte = document.getElementById("soporte_traslado");
+          if (prio && !camposRequeridos.includes(prio)) camposRequeridos.push(prio);
+          if (soporte && !camposRequeridos.includes(soporte)) camposRequeridos.push(soporte);
+        }
+      }
+
+      const faltantes = [];
+      let primerCampoFaltante = null;
+
+      camposRequeridos.forEach(campo => {
+        // Ignorar si el campo está dentro de un contenedor condicional actualmente oculto
+        const boxUrgente = campo.closest("#boxTransferenciaUrgente");
+        if (boxUrgente && boxUrgente.style.display === "none") {
+          return;
+        }
+
+        const valor = (campo.value || "").trim();
+        if (!valor) {
+          const labelTexto = obtenerNombreLegibleCampo(campo);
+          faltantes.push({ campo, label: labelTexto });
+          marcarCampoConError(campo);
+          if (!primerCampoFaltante) {
+            primerCampoFaltante = campo;
+          }
+        } else {
+          desmarcarCampoError(campo);
+        }
+      });
+
+      if (faltantes.length > 0) {
+        mostrarAlertaBloqueoSeccion(stepIndex, faltantes);
+        if (primerCampoFaltante) {
+          try {
+            primerCampoFaltante.focus();
+            primerCampoFaltante.scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (e) {}
+        }
+        return false;
+      }
+
+      return true;
+    }
+
+    function obtenerNombreLegibleCampo(campo) {
+      if (campo.id) {
+        const lbl = document.querySelector(`label[for="${campo.id}"]`);
+        if (lbl) return lbl.textContent.replace(/\*/g, "").trim();
+      }
+      const parentLbl = campo.closest(".form-field")?.querySelector("label");
+      if (parentLbl) return parentLbl.textContent.replace(/\*/g, "").trim();
+      return campo.getAttribute("placeholder") || campo.name || campo.id || "Campo obligatorio";
+    }
+
+    function marcarCampoConError(campo) {
+      campo.classList.add("input-error-required");
+      const limpiar = () => {
+        if ((campo.value || "").trim().length > 0) {
+          campo.classList.remove("input-error-required");
+          campo.removeEventListener("input", limpiar);
+          campo.removeEventListener("change", limpiar);
+        }
+      };
+      campo.addEventListener("input", limpiar);
+      campo.addEventListener("change", limpiar);
+    }
+
+    function desmarcarCampoError(campo) {
+      campo.classList.remove("input-error-required");
+    }
+
+    function limpiarAlertasValidacion(stepIndex) {
+      const banner = document.getElementById(`banner_val_step_${stepIndex}`);
+      if (banner) banner.style.display = "none";
+    }
+
+    function mostrarAlertaBloqueoSeccion(stepIndex, faltantes) {
+      // 100% visual: sin alert(...) emergente ni banners intrusivos
+      const banner = document.getElementById(`banner_val_step_${stepIndex}`);
+      if (banner) {
+        banner.style.display = "none";
+      }
+    }
+
+    // =========================================================================
+    // BUSCADOR DNI Y ANTECEDENTES COMPARTIDOS
+    // =========================================================================
+
+    function alEscribirDni(val) {
+      clearTimeout(debounceTimerDni);
+      val = (val || "").trim();
+      if (val.length === 8) {
+        debounceTimerDni = setTimeout(() => {
+          ejecutarBusquedaDni(val, false);
+        }, 300);
+      }
+    }
+
+    function ejecutarBusquedaDniGlobal() {
+      const tipoDocVal = document.getElementById("buscarTipoDoc")?.value || "DNI";
+      const dniVal = document.getElementById("search_dni_header_input")?.value.trim();
+      if (!dniVal || dniVal.length < 4) {
+        alert("Por favor ingrese un número de documento de identidad (DNI/CE) válido.");
+        return;
+      }
+      if (document.getElementById("tipo_documento")) {
+        // Mapear selección a opciones de tipo_documento si coincide
+        const tipoDocEl = document.getElementById("tipo_documento");
+        if (tipoDocVal === "DNI") tipoDocEl.value = "DNI";
+        else if (tipoDocVal === "CE") tipoDocEl.value = "Carné de Extranjería";
+        else if (tipoDocVal === "PASAPORTE") tipoDocEl.value = "Pasaporte";
+        else if (tipoDocVal === "SD") tipoDocEl.value = "Sin documento / Recién Nacido / NN";
+      }
+      document.getElementById("numero_documento").value = dniVal;
+      ejecutarBusquedaDni(dniVal, true);
+      // Tras buscar, enfocar la pestaña de filiación
+      activarTabPorId("tab-filiacion");
+    }
+
+    function ejecutarBusquedaDniInterna() {
+      const dniVal = document.getElementById("numero_documento")?.value.trim();
+      if (!dniVal || dniVal.length < 4) {
+        alert("Por favor ingrese un número de documento de identidad válido.");
+        return;
+      }
+      ejecutarBusquedaDni(dniVal, true);
+    }
+
+    function ejecutarBusquedaDni(dni, manual = true) {
+      const banner = document.getElementById("historialPrevioBox");
+      if (!banner) return;
+
+      let perfil = null;
+      if (typeof BuscadorDNI !== "undefined" && typeof BuscadorDNI.buscar === "function") {
+        try {
+          perfil = BuscadorDNI.buscar(dni);
+        } catch (e) {
+          console.warn("Error en BuscadorDNI:", e);
+        }
+      }
+
+      if (!perfil) {
+        const casos = obtenerCasosUnificados();
+        const eps = casos.filter(c => (c.numero_documento === dni || c.dni === dni || c.historia_clinica === dni));
+        if (eps.length) {
+          const u = eps[0];
+          perfil = {
+            documento: dni,
+            nombreCompleto: u.nombre_paciente || "",
+            edad: u.edad_anios || "",
+            sexo: u.sexo || "",
+            departamento: u.ipress_departamento || u.region || "",
+            provincia: u.ipress_provincia || u.provincia_procedencia || "",
+            distrito: u.ipress_distrito || u.distrito_procedencia || "",
+            totalEpisodios: eps.length,
+            episodios: eps
+          };
+        }
+      }
+
+      if (perfil && perfil.totalEpisodios > 0) {
+        if (perfil.nombreCompleto && !document.getElementById("nombre_paciente").value) {
+          document.getElementById("nombre_paciente").value = perfil.nombreCompleto;
+        }
+        if (perfil.edad && !document.getElementById("edad_anios").value) {
+          document.getElementById("edad_anios").value = perfil.edad;
+        }
+        if (perfil.sexo && !document.getElementById("sexo").value) {
+          document.getElementById("sexo").value = perfil.sexo;
+        }
+        if (perfil.departamento && !document.getElementById("ipress_departamento").value) {
+          document.getElementById("ipress_departamento").value = perfil.departamento;
+          actualizarProvinciaDistritoSugerido();
+        }
+        if (perfil.provincia && !document.getElementById("ipress_provincia").value) {
+          document.getElementById("ipress_provincia").value = perfil.provincia;
+        }
+        if (perfil.distrito && !document.getElementById("ipress_distrito").value) {
+          document.getElementById("ipress_distrito").value = perfil.distrito;
+        }
+
+        const tieneAtencionEnLima = (perfil.episodios || []).some(ep => {
+          const d = ep.datosCrudos || ep;
+          const reg = String(d.region || d.ipress_departamento || d.departamento || "").toLowerCase();
+          const cama = String(d.cama_ubicacion || d.de_donde_viene_paciente || "").toLowerCase();
+          const mod = String(ep.modalidad || "").toLowerCase();
+          return reg.includes("lima") || reg.includes("callao") || cama.includes("hnch") || mod.includes("interconsulta") || mod.includes("consultorio");
+        });
+
+        banner.style.display = "block";
+        banner.className = "section-validation-banner";
+        banner.style.background = "#fffbeb";
+        banner.style.border = "1px solid #fde68a";
+        banner.style.borderLeft = "6px solid #d97706";
+
+        let episodiosPreviosTexto = (perfil.episodios || []).slice(0, 3).map(ep => `
+          <div style="font-size: 11.5px; margin-top: 3px; color: #78350f;">
+            • <b>${escapeHtml(ep.modalidad || "Atención")}:</b> ${escapeHtml(ep.diagnostico || ep.agente || "Atención previa")} (${ep.fecha ? new Date(ep.fecha).toLocaleDateString("es-PE") : "Fecha previa"})
+          </div>
+        `).join("");
+
+        const encabezadoAlerta = tieneAtencionEnLima
+          ? `⚠️ Paciente derivado de provincia con atención previa en Lima / HNCH registrada (${perfil.totalEpisodios} episodio(s) previo(s))`
+          : `⚠️ Paciente con atenciones previas registradas (${perfil.totalEpisodios} episodio(s) en HNCH)`;
+
+        banner.innerHTML = `
+          <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <b style="font-size: 13px; color: #92400e;">${encabezadoAlerta}</b>
+              <button type="button" style="border: 0; background: transparent; cursor: pointer; color: #92400e; font-weight: bold;" onclick="document.getElementById('historialPrevioBox').style.display='none'">✕</button>
+            </div>
+            <div style="font-size: 12px; margin-top: 4px; color: #78350f;">
+              Se autocompletaron automáticamente los datos filiatorios recuperados del historial central.
+            </div>
+            ${episodiosPreviosTexto}
+          </div>
+        `;
+      } else {
+        if (manual) {
+          banner.style.display = "block";
+          banner.style.background = "#f0fdf4";
+          banner.style.border = "1px solid #bbf7d0";
+          banner.style.borderLeft = "6px solid #16a34a";
+          banner.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; color: #166534; font-size: 12.5px;">
+              <span>✅ Paciente Nuevo: No se registraron atenciones previas en el sistema hospitalario para el documento <b>${dni}</b>.</span>
+              <button type="button" style="border: 0; background: transparent; cursor: pointer; color: #166534; font-weight: bold;" onclick="document.getElementById('historialPrevioBox').style.display='none'">✕</button>
+            </div>
+          `;
+          setTimeout(() => { if (banner) banner.style.display = "none"; }, 4000);
+        }
+      }
+    }
+
+    function iniciarNuevaTeleinterconsulta() {
+      if (confirm("¿Desea limpiar el formulario para iniciar una nueva atención de teleinterconsulta?")) {
+        currentEditingCaseId = null;
+        document.getElementById("teleForm").reset();
+        attachmentsList = [];
+        renderizarGaleriaAnexos();
+        inicializarTiempos();
+        calcularPssAutomatico();
+        manejarCambioDestino();
+        document.querySelectorAll(".input-error-required").forEach(el => el.classList.remove("input-error-required"));
+        document.querySelectorAll(".section-validation-banner").forEach(b => b.style.display = "none");
+
+        // Limpiar controles de la barra superior de búsqueda
+        const headerInput = document.getElementById("search_dni_header_input");
+        if (headerInput) headerInput.value = "";
+        const headerTipoDoc = document.getElementById("buscarTipoDoc");
+        if (headerTipoDoc) headerTipoDoc.value = "DNI";
+        const histBox = document.getElementById("historialPrevioBox");
+        if (histBox) histBox.style.display = "none";
+
+        activarTabPorId("tab-solicitud");
+      }
+    }
+
+    // =========================================================================
+    // GESTIÓN DE IMÁGENES Y ANEXOS REMITIDOS
+    // =========================================================================
+
+    function procesarImagenesAdjuntas(event) {
+      const files = event.target.files;
+      if (!files || !files.length) return;
+
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          const nuevoAnexo = {
+            id: "IMG_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+            filename: file.name,
+            dataUrl: e.target.result,
+            tipo: deducirTipoAnexo(file.name),
+            descripcion: ""
+          };
+          attachmentsList.push(nuevoAnexo);
+          renderizarGaleriaAnexos();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function deducirTipoAnexo(name) {
+      const n = name.toLowerCase();
+      if (n.includes("ecg") || n.includes("electro")) return "Trazado Electrocardiográfico";
+      if (n.includes("frasco") || n.includes("etiqueta") || n.includes("envase") || n.includes("veneno")) return "Envase / Etiqueta de Plaguicida";
+      if (n.includes("araña") || n.includes("serpiente") || n.includes("planta") || n.includes("bicho")) return "Espécimen Biológico";
+      if (n.includes("herida") || n.includes("mordedura") || n.includes("lesion") || n.includes("piel")) return "Lesión Dérmica / Mordedura";
+      if (n.includes("lab") || n.includes("orina") || n.includes("tira")) return "Examen de Laboratorio Local";
+      return "Fotografía Remitida";
+    }
+
+    function renderizarGaleriaAnexos() {
+      const container = document.getElementById("attachmentsGallery");
+      if (!attachmentsList.length) {
+        container.innerHTML = "";
+        return;
+      }
+
+      container.innerHTML = attachmentsList.map((att, idx) => `
+        <div class="attachment-card" id="card_${att.id}">
+          <img src="${att.dataUrl}" alt="${att.tipo}" class="attachment-thumb" onclick="abrirModalImagen('${att.dataUrl}', '${att.tipo}: ${escapeHtml(att.descripcion || att.filename)}')">
+          <div class="attachment-meta">
+            <b style="color: var(--teal-darker);">${escapeHtml(att.tipo)}</b>
+            <input type="text" class="attachment-desc-input" placeholder="Interpretación CIAT..." value="${escapeHtml(att.descripcion)}" onchange="actualizarDescripcionAnexo(${idx}, this.value)">
+            <button type="button" class="btn-remove-attach" onclick="eliminarAnexo(${idx})">✕ Eliminar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function actualizarDescripcionAnexo(idx, val) {
+      if (attachmentsList[idx]) attachmentsList[idx].descripcion = val;
+    }
+
+    function eliminarAnexo(idx) {
+      attachmentsList.splice(idx, 1);
+      renderizarGaleriaAnexos();
+    }
+
+    function abrirModalImagen(src, caption) {
+      document.getElementById("imageModalImg").src = src;
+      document.getElementById("imageModalCaption").textContent = caption;
+      document.getElementById("imageModalOverlay").style.display = "flex";
+    }
+
+    function cerrarModalImagen() {
+      document.getElementById("imageModalOverlay").style.display = "none";
+    }
+
+    // =========================================================================
+    // SIGNOS VITALES Y PSS ORIENTADO A TRANSFERENCIA
+    // =========================================================================
+
+    function evaluarSignosVitales() {
+      const pas = Number(document.getElementById("pas").value) || 0;
+      const fc = Number(document.getElementById("fc").value) || 0;
+      const spo2 = Number(document.getElementById("spo2").value) || 0;
+      const gcs = Number(document.getElementById("gcs").value) || 15;
+      const pupilas = document.getElementById("pupilas").value;
+
+      const alertBox = document.getElementById("vitalsAlertBox");
+      const alertas = [];
+
+      if (pas > 0 && pas < 90) alertas.push("⚠️ HIPOTENSIÓN SEVERA (PAS < 90 mmHg) — Riesgo inminente de shock");
+      if (fc > 0 && fc < 50) alertas.push("⚠️ BRADICARDIA CRÍTICA (FC < 50 lpm) — Vigilar síndrome colinérgico / bloqueo AV");
+      if (fc > 140) alertas.push("⚠️ TAQUICARDIA MARCADA (FC > 140 lpm)");
+      if (spo2 > 0 && spo2 < 90) alertas.push("🚨 INSUFICIENCIA RESPIRATORIA AGUDA (SatO2 < 90%) — Indicación de Oxigenoterapia / IOT");
+      if (gcs <= 8) alertas.push("🚨 COMA PROFUNDO (GCS ≤ 8) — Vía aérea en riesgo, indicación de transferencia urgente");
+      if (pupilas.includes("Miosis puntiforme")) alertas.push("👁️ Miosis puntiforme bilateral — Posible toxíndrome colinérgico u opioide");
+
+      if (alertas.length > 0) {
+        alertBox.style.display = "block";
+        alertBox.innerHTML = `<b>Alertas Clínicas en Tiempo Real:</b><ul style="margin: 4px 0 0 16px; font-size: 12px;">${alertas.map(a => `<li>${a}</li>`).join("")}</ul>`;
+      } else {
+        alertBox.style.display = "none";
+      }
+    }
+
+    function calcularPssAutomatico() {
+      const gcs = Number(document.getElementById("gcs")?.value) || 15;
+      const pas = Number(document.getElementById("pas")?.value) || 120;
+      const spo2 = Number(document.getElementById("spo2")?.value) || 98;
+
+      const pGastro = Number(document.getElementById("pss_gastro")?.value) || 0;
+      const pResp = Number(document.getElementById("pss_respiratorio")?.value) || 0;
+      const pNerv = Number(document.getElementById("pss_nervioso")?.value) || 0;
+      const pCardio = Number(document.getElementById("pss_cardio")?.value) || 0;
+      const pMetab = Number(document.getElementById("pss_metabolico")?.value) || 0;
+      const pLocal = Number(document.getElementById("pss_local")?.value) || 0;
+
+      let pssCalc = Math.max(pGastro, pResp, pNerv, pCardio, pMetab, pLocal);
+      if (gcs <= 8 || spo2 < 90 || (pas > 0 && pas < 85)) {
+        pssCalc = Math.max(pssCalc, 3);
+      }
+
+      const critViaAerea = document.getElementById("chk_crit_via_aerea")?.checked;
+      const critShock = document.getElementById("chk_crit_shock")?.checked;
+      const critComa = document.getElementById("chk_crit_coma")?.checked;
+      const critAntidoto = document.getElementById("chk_crit_antidoto")?.checked;
+      const critToxicoLetal = document.getElementById("chk_crit_toxico_letal")?.checked;
+      const critUci = document.getElementById("chk_crit_uci")?.checked;
+
+      const tieneCriterioCritico = critViaAerea || critShock || critComa || critAntidoto || critToxicoLetal || critUci;
+
+      const recPanel = document.getElementById("recommendationPanel");
+      const badgeTitle = document.getElementById("recBadgeTitle");
+      const badgeDesc = document.getElementById("recBadgeDesc");
+      const scoreVal = document.getElementById("pssScoreVal");
+      const scoreTxt = document.getElementById("pssScoreText");
+      const selectDestino = document.getElementById("conclusion_destino");
+
+      if (scoreVal) scoreVal.textContent = pssCalc;
+
+      if (pssCalc >= 3 || tieneCriterioCritico) {
+        if (recPanel) recPanel.className = "recommendation-panel transfer";
+        if (scoreTxt) scoreTxt.textContent = pssCalc >= 3 ? "PSS 3: GRAVE" : "TRANSFERENCIA CRÍTICA";
+        if (badgeTitle) badgeTitle.innerHTML = "🔴 TRANSFERENCIA URGENTE A HOSPITAL DE MAYOR COMPLEJIDAD / HNCH";
+        if (badgeDesc) badgeDesc.innerHTML = `
+          <b>Prioridad 1 / Emergencia Telemédica:</b> Paciente con compromiso vital o antídoto no disponible. Coordinar referencia inmediata en ambulancia asistida Tipo II o III.
+        `;
+        if (selectDestino) selectDestino.value = "TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH";
+      } else if (pssCalc === 2) {
+        if (recPanel) recPanel.className = "recommendation-panel obs";
+        if (scoreTxt) scoreTxt.textContent = "PSS 2: MODERADO";
+        if (badgeTitle) badgeTitle.innerHTML = "🟡 OBSERVACIÓN HOSPITALARIA LOCAL POR 24-48 HORAS CON MONITOREO";
+        if (badgeDesc) badgeDesc.innerHTML = `
+          <b>Síntomas moderados pronunciados:</b> Requiere vigilancia horaria estricta en observación local. Si el centro no cuenta con médico permanente, coordinar traslado.
+        `;
+        if (selectDestino) selectDestino.value = "Observación hospitalaria local por 24-48 horas";
+      } else {
+        if (recPanel) recPanel.className = "recommendation-panel local";
+        if (scoreTxt) scoreTxt.textContent = pssCalc === 0 ? "PSS 0: NINGUNO" : "PSS 1: LEVE";
+        if (badgeTitle) badgeTitle.innerHTML = "🟢 MANEJO AMBULATORIO / LOCAL EN LA IPRESS DE ORIGEN (OBSERVACIÓN 6 a 12 HORAS)";
+        if (badgeDesc) badgeDesc.innerHTML = `
+          <b>Intoxicación leve o asintomática:</b> Signos vitales estables y bajo riesgo tóxico. Manejo en la IPRESS de origen con pauta de observación y signos de alarma.
+        `;
+        if (selectDestino) selectDestino.value = "Manejo ambulatorio / local en la IPRESS de origen";
+      }
+
+      manejarCambioDestino();
+    }
+
+    function manejarCambioDestino() {
+      const dest = document.getElementById("conclusion_destino")?.value || "";
+      const box = document.getElementById("boxTransferenciaUrgente");
+      if (!box) return;
+
+      if (dest.includes("TRANSFERENCIA URGENTE")) {
+        box.style.display = "block";
+        const soporte = document.getElementById("soporte_traslado");
+        if (soporte && !soporte.value) {
+          soporte.value = "Vía aérea permeable con soporte de oxígeno, vía EV permeable con NaCl 0.9%, monitor multiparámetro continuo y profesional asistencial acompañante.";
+        }
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    // =========================================================================
+    // CATÁLOGO CIE-10 COMPARTIDO
+    // =========================================================================
+
+    function filtrarCie10(num, query) {
+      const dropdown = document.getElementById(`cieDropdown${num}`);
+      if (!query || query.length < 2) {
+        dropdown.style.display = "none";
+        return;
+      }
+
+      let matches = [];
+      if (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function") {
+        matches = CatalogoCIE10.buscar(query, 8);
+      }
+
+      if (!matches || !matches.length) {
+        dropdown.style.display = "none";
+        return;
+      }
+
+      dropdown.innerHTML = matches.map(m => `
+        <div class="cie-item" onclick="seleccionarCie10(${num}, '${m.code}', '${escapeHtml(m.title || m.name)}')">
+          <span>${escapeHtml(m.title || m.name)}</span>
+          <b>${m.code}</b>
+        </div>
+      `).join("");
+      dropdown.style.display = "block";
+    }
+
+    function seleccionarCie10(num, code, name) {
+      document.getElementById(`diagnostico_${num}`).value = name;
+      document.getElementById(`cie10_${num}`).value = code;
+      document.getElementById(`cieDropdown${num}`).style.display = "none";
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".cie-autocomplete-wrap")) {
+        document.querySelectorAll(".cie-dropdown").forEach(d => d.style.display = "none");
+      }
+    });
+
+    // =========================================================================
+    // PLANES Y PROTOCOLOS SUGERIDOS
+    // =========================================================================
+
+    function actualizarRecomendacionesSegunAgente() {
+      const agente = (document.getElementById("agente_principal")?.value || "").toLowerCase();
+      const diagInput = document.getElementById("diagnostico_1");
+      const cieInput = document.getElementById("cie10_1");
+
+      if (agente.includes("clorpirifos") || agente.includes("organofosforado") || agente.includes("metamidofos")) {
+        diagInput.value = "Efecto tóxico de insecticidas organofosforados y carbamatos";
+        cieInput.value = "T60.0";
+      } else if (agente.includes("bothrops") || agente.includes("jergon") || agente.includes("serpiente")) {
+        diagInput.value = "Efecto tóxico del veneno de serpiente";
+        cieInput.value = "T63.0";
+      } else if (agente.includes("paraquat") || agente.includes("gramoxone")) {
+        diagInput.value = "Efecto tóxico de herbicidas y fungicidas";
+        cieInput.value = "T60.3";
+      } else if (agente.includes("paracetamol") || agente.includes("acetaminofen")) {
+        diagInput.value = "Envenenamiento por derivados del 4-aminofenol";
+        cieInput.value = "T39.1";
+      } else if (agente.includes("araña") || agente.includes("loxosceles")) {
+        diagInput.value = "Efecto tóxico del veneno de arañas";
+        cieInput.value = "T63.3";
+      }
+    }
+
+    function generarPlanTelemédicoSugerido() {
+      const agente = document.getElementById("agente_principal").value.trim() || "Tóxico no especificado";
+      const grupo = document.getElementById("grupo_toxico").value;
+      const peso = Number(document.getElementById("peso_kg").value) || 60;
+      const edad = Number(document.getElementById("edad_anios").value) || 30;
+      const destino = document.getElementById("conclusion_destino").value;
+      const ipress = document.getElementById("ipress_nombre").value.trim() || "la IPRESS solicitante";
+      const esTransfer = destino.includes("TRANSFERENCIA URGENTE");
+
+      let plan = `PLAN Y RECOMENDACIONES DE TELEINTERCONSULTA TOXICOLÓGICA (CIAT - HNCH)\n`;
+      plan += `========================================================================\n`;
+      plan += `DESTINO Y CONDUCTA OFICIAL: [ ${destino} ]\n\n`;
+
+      if (esTransfer) {
+        const prioridadAmb = document.getElementById("prioridad_ambulancia")?.value || "Prioridad I (Roja)";
+        const soporteTraslado = document.getElementById("soporte_traslado")?.value || "Vía aérea permeable con O2 y Cloruro de Sodio 0.9% EV";
+        plan += `* CONDICIONES DE TRASLADO URGENTE:\n`;
+        plan += `  - ${prioridadAmb}\n`;
+        plan += `  - Soporte durante el traslado: ${soporteTraslado}\n\n`;
+      }
+
+      plan += `1. MEDIDAS GENERALES Y DE SOPORTE VITAL INMEDIATO:\n`;
+      plan += `   - Mantener vía aérea permeable y oxigenoterapia si SatO2 < 95%.\n`;
+      plan += `   - Acceso venoso periférico permeable con Cloruro de Sodio 0.9% a goteo de mantenimiento.\n`;
+      plan += `   - Monitorización continua de signos vitales (PA, FC, FR, SatO2, Glasgow) cada 15 a 30 minutos.\n`;
+      plan += `   - Reposo absoluto y cabecera a 30° para prevención de broncoaspiración.\n\n`;
+
+      plan += `2. MEDIDAS DE DESCONTAMINACIÓN:\n`;
+      if (grupo.includes("Plaguicidas")) {
+        plan += `   - Desvestir completamente al paciente y desechar ropa contaminada en bolsa plástica cerrada.\n`;
+        plan += `   - Baño corporal exhaustivo con abundante agua y jabón corriente (incluyendo cuero cabelludo).\n`;
+        plan += `   - Lavado gástrico SOLO si tiempo < 1 hora de ingesta y vía aérea asegurada. Carbón activado: 1 g/kg VO/SNG.\n`;
+      } else if (agente.toLowerCase().includes("bothrops") || grupo.includes("Animales")) {
+        plan += `   - Mantener miembro afectado inmovilizado a nivel cardiaco. NO aplicar torniquetes ni hielo.\n`;
+        plan += `   - NO realizar incisiones, succión ni apósitos apretados (empeoran la necrosis tisular).\n`;
+      } else {
+        plan += `   - Descontaminación gastrointestinal según tiempo de evolución y tolerancia clínica.\n`;
+        plan += `   - ADVERTENCIA: Contraindicado inducir el vómito en caso de cáusticos o hidrocarburos.\n`;
+      }
+      plan += `\n`;
+
+      plan += `3. TRATAMIENTO ESPECÍFICO / ANTÍDOTO CALCULADO:\n`;
+      if (grupo.includes("Plaguicidas") || agente.toLowerCase().includes("organofosforado")) {
+        const dosisAtropina = edad < 12 ? (peso * 0.05).toFixed(2) + " mg (0.05 mg/kg)" : "2 mg (2 ampollas)";
+        plan += `   - ATROPINIZACIÓN: Iniciar Atropina ${dosisAtropina} EV en bolo cada 5 a 10 minutos hasta alcanzar signos de atropinización (desaparición de estertores/broncorrea, FC > 80 lpm, piel seca).\n`;
+      } else if (agente.toLowerCase().includes("bothrops") || agente.toLowerCase().includes("serpiente")) {
+        plan += `   - SUERO ANTIOFÍDICO POLIVALENTE: Si envenenamiento moderado a severo, administrar 2 a 4 viales de Suero Antiofídico Polivalente diluidos en 250 ml de NaCl 0.9% en infusión para 60 minutos.\n`;
+        plan += `   - Premedicación: Clorfenamina 10 mg EV y Dexametasona 4 mg EV.\n`;
+      } else if (agente.toLowerCase().includes("paracetamol")) {
+        const dosisNac = (peso * 150).toFixed(0);
+        plan += `   - N-ACETILCISTEÍNA (NAC): Dosis de carga de ${dosisNac} mg (150 mg/kg) en 200 ml Dextrosa 5% para 60 minutos.\n`;
+      } else {
+        plan += `   - Tratamiento sintomático de soporte metabólico e hidroelectrolítico individualizado.\n`;
+      }
+      plan += `\n`;
+
+      plan += `4. PAUTA DE MONITOREO Y CRITERIOS DE ALARMA PARA ${ipress.toUpperCase()}:\n`;
+      plan += `   - Signos de alarma: Deterioro del sensorio (Glasgow < 13), insuficiencia respiratoria, convulsiones.\n`;
+      plan += `   - Si se ejecuta transferencia: Remitir con personal asistencial, monitor portátil y copia de este informe oficial.\n\n`;
+
+      plan += `5. SEGUIMIENTO CIAT - HNCH:\n`;
+      plan += `   - Mantener enlace abierto al teléfono de emergencia CIAT (01) 482-0402 para reevaluación telemédica.\n`;
+
+      document.getElementById("plan_recomendaciones_texto").value = plan;
+    }
+
+    function insertarProtocoloAtropinizacion() {
+      const peso = Number(document.getElementById("peso_kg").value) || 60;
+      const dosis = peso < 30 ? (peso * 0.05).toFixed(2) + " mg (0.05 mg/kg)" : "2 a 4 mg (2 a 4 ampollas)";
+      document.getElementById("plan_recomendaciones_texto").value += `\n[PROTOCOLO CIAT: ATROPINIZACIÓN EN ORGANOFOSFORADOS]\n` +
+        `1. Dosis de inicio: Atropina ${dosis} EV en bolo cada 5-10 min hasta signos de atropinización (auscultación limpia, piel seca, FC > 80).\n` +
+        `2. Mantenimiento: 10% a 20% de la dosis de carga acumulada por hora en infusión continua.\n`;
+    }
+
+    function insertarProtocoloAntiofidico() {
+      document.getElementById("plan_recomendaciones_texto").value += `\n[PROTOCOLO CIAT: SUERO ANTIOFÍDICO POLIVALENTE BOTHROPS]\n` +
+        `1. Premedicación: Clorfenamina 10 mg EV + Hidrocortisona 100 mg EV.\n` +
+        `2. Dosis: 2 a 4 viales de Suero Antiofídico Polivalente en 250 ml de NaCl 0.9% para 60 minutos.\n` +
+        `3. Evaluación a las 2h y 6h: Prueba de tiempo de coagulación.\n`;
+    }
+
+    function insertarProtocoloNac() {
+      const peso = Number(document.getElementById("peso_kg").value) || 60;
+      const carga = (peso * 150).toFixed(0);
+      document.getElementById("plan_recomendaciones_texto").value += `\n[PROTOCOLO CIAT: N-ACETILCISTEÍNA (NAC) EN PARACETAMOL]\n` +
+        `1. Carga: ${carga} mg en 200 ml Dextrosa 5% para 60 minutos.\n` +
+        `2. Segunda infusión: ${(peso * 50).toFixed(0)} mg en 500 ml Dextrosa 5% para 4 horas.\n` +
+        `3. Tercera infusión: ${(peso * 100).toFixed(0)} mg en 1000 ml Dextrosa 5% para 16 horas.\n`;
+    }
+
+    function actualizarProvinciaDistritoSugerido() {
+      const dep = document.getElementById("ipress_departamento")?.value;
+      const prov = document.getElementById("ipress_provincia");
+      const dist = document.getElementById("ipress_distrito");
+      if (!dep || !prov || !dist) return;
+
+      if (!prov.value) {
+        if (dep === "Junín") { prov.value = "Satipo"; dist.value = "Mazamari"; }
+        else if (dep === "Loreto") { prov.value = "Maynas"; dist.value = "Iquitos"; }
+        else if (dep === "Cusco") { prov.value = "La Convención"; dist.value = "Santa Ana"; }
+        else if (dep === "Ayacucho") { prov.value = "La Mar"; dist.value = "San Francisco"; }
+        else if (dep === "Lima Provincias") { prov.value = "Huaura"; dist.value = "Huacho"; }
+        else if (dep === "Lima Metropolitana") { prov.value = "Lima"; dist.value = "San Martín de Porres"; }
+      }
+    }
+
+    // =========================================================================
+    // PERSISTENCIA EN BASE CENTRAL UNIFICADA
+    // =========================================================================
+
+    function obtenerCasosUnificados() {
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerCasos === "function") {
+        return MotorAlmacenamiento.obtenerCasos();
+      }
+      try {
+        const raw = localStorage.getItem(UNIFIED_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : (parsed.records || []);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function obtenerCasosTeleinterconsulta() {
+      const todos = obtenerCasosUnificados();
+      return todos.filter(c => {
+        const mod = String(c.modalidad || "").toUpperCase();
+        return mod === MODALIDAD_EXACTA || mod.includes("TELE");
+      });
+    }
+
+    function guardarTeleinterconsulta(mostrarAlerta = true) {
+      // Validar paso actual antes de guardar
+      if (!validarSeccion(currentStepIndex)) {
+        return false;
+      }
+
+      const data = recopilarDatosFormulario();
+      data.modalidad = MODALIDAD_EXACTA;
+      data.fecha_ultima_modificacion = new Date().toISOString();
+
+      let guardadoOk = false;
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.guardarCaso === "function") {
+        guardadoOk = MotorAlmacenamiento.guardarCaso(data);
+      } else {
+        const casos = obtenerCasosUnificados();
+        const idx = casos.findIndex(c => c.case_id === data.case_id);
+        if (idx >= 0) casos[idx] = { ...casos[idx], ...data };
+        else casos.unshift(data);
+        localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(casos));
+        guardadoOk = true;
+      }
+
+      currentEditingCaseId = data.case_id;
+      actualizarContadorCasos();
+
+      if (mostrarAlerta && guardadoOk) {
+        alert(`✅ TELEINTERCONSULTA GUARDADA CON ÉXITO\n\nID Caso: ${data.case_id}\nPaciente: ${data.nombre_paciente}\nIPRESS: ${data.ipress_nombre}\nDestino: ${data.conclusion_destino}\n\nLos datos quedaron registrados en la base unificada central (HNCH_TOX_OPERATIONAL_DB).`);
+      }
+
+      return guardadoOk;
+    }
+
+    function actualizarContadorCasos() {
+      const casosTele = obtenerCasosTeleinterconsulta();
+      const count = casosTele.length;
+
+      const badgeTab = document.getElementById("countTabCasos");
+      if (badgeTab) badgeTab.textContent = count;
+
+      // KPI 1: Teleconsultas Atendidas
+      const kpiTotal = document.getElementById("kpi_total_casos");
+      if (kpiTotal) kpiTotal.textContent = count;
+
+      // KPI 2: Regiones Conectadas
+      const kpiRegiones = document.getElementById("kpi_regiones_conectadas");
+      if (kpiRegiones) {
+        const regionesMap = {};
+        casosTele.forEach(c => {
+          const r = (c.ipress_departamento || c.region || "").trim().toUpperCase();
+          if (r) regionesMap[r] = true;
+        });
+        kpiRegiones.textContent = Object.keys(regionesMap).length;
+      }
+
+      // KPI 3: Transferencias Urgentes
+      const kpiTransf = document.getElementById("kpi_transferencias");
+      if (kpiTransf) {
+        const transfers = casosTele.filter(c => (c.conclusion_destino || "").includes("TRANSFERENCIA URGENTE")).length;
+        kpiTransf.textContent = transfers;
+      }
+
+      const labelBandeja = document.getElementById("labelConteoBandeja");
+      if (labelBandeja) labelBandeja.textContent = `${count} Caso(s) de Teleinterconsulta`;
+    }
+
+    function recopilarDatosFormulario() {
+      const now = new Date();
+      const caseId = currentEditingCaseId || ("HNCH-TEL-" + now.getFullYear() + "-" + Math.random().toString(36).substr(2, 6).toUpperCase());
+
+      return {
+        case_id: caseId,
+        id: caseId,
+        created_at: now.toISOString(),
+        fecha_hora_registro: now.toISOString(),
+        modalidad: MODALIDAD_EXACTA,
+        // 1. IPRESS y Conectividad
+        ipress_nombre: document.getElementById("ipress_nombre")?.value.trim() || "",
+        ipress_categoria: document.getElementById("ipress_categoria")?.value || "",
+        ipress_departamento: document.getElementById("ipress_departamento")?.value || "",
+        region: document.getElementById("ipress_departamento")?.value || "",
+        ipress_provincia: document.getElementById("ipress_provincia")?.value.trim() || "",
+        provincia_procedencia: document.getElementById("ipress_provincia")?.value.trim() || "",
+        ipress_distrito: document.getElementById("ipress_distrito")?.value.trim() || "",
+        distrito_procedencia: document.getElementById("ipress_distrito")?.value.trim() || "",
+        procedencia_paciente: `${document.getElementById("ipress_departamento")?.value || ""} / ${document.getElementById("ipress_provincia")?.value.trim() || ""}`,
+        medico_solicitante: document.getElementById("medico_solicitante")?.value.trim() || "",
+        medico_cmp: document.getElementById("medico_cmp")?.value.trim() || "",
+        medico_cargo: document.getElementById("medico_cargo")?.value || "Médico SERUMS",
+        contacto_telefono: document.getElementById("contacto_telefono")?.value.trim() || "",
+        contacto_whatsapp: document.getElementById("contacto_whatsapp")?.value.trim() || "",
+        contacto_email: document.getElementById("contacto_email")?.value.trim() || "",
+        canal_comunicacion: document.getElementById("canal_comunicacion")?.value || "Telefónica / WhatsApp institucional",
+        condicion_conectividad: document.getElementById("condicion_conectividad")?.value || "Estable / Audio y Video",
+        fecha_hora_solicitud: document.getElementById("fecha_hora_solicitud")?.value || "",
+        fecha_hora_respuesta: document.getElementById("fecha_hora_respuesta")?.value || "",
+        tiempo_respuesta_min: document.getElementById("tiempoRespuestaDisplay")?.textContent || "0 min",
+        // 2. Paciente
+        tipo_documento: document.getElementById("tipo_documento")?.value || "DNI",
+        numero_documento: document.getElementById("numero_documento")?.value.trim() || "",
+        dni: document.getElementById("numero_documento")?.value.trim() || "",
+        dni_paciente: document.getElementById("numero_documento")?.value.trim() || "",
+        nombre_paciente: document.getElementById("nombre_paciente")?.value.trim() || "",
+        edad_anios: document.getElementById("edad_anios")?.value || "",
+        edad_meses: document.getElementById("edad_meses")?.value || "",
+        sexo: document.getElementById("sexo")?.value || "",
+        peso_kg: document.getElementById("peso_kg")?.value || "",
+        tipo_seguro: document.getElementById("tipo_seguro")?.value || "SIS",
+        familiar_acompanante: document.getElementById("familiar_acompanante")?.value.trim() || "",
+        telefono_familiar: document.getElementById("telefono_familiar")?.value.trim() || "",
+        // 3. Exposición
+        agente_principal: document.getElementById("agente_principal")?.value.trim() || "",
+        grupo_toxico: document.getElementById("grupo_toxico")?.value || "",
+        via_exposicion: document.getElementById("via_exposicion")?.value || "",
+        intencionalidad: document.getElementById("intencionalidad")?.value || "",
+        tiempo_exposicion_horas: document.getElementById("tiempo_exposicion_horas")?.value || "",
+        primeros_auxilios: document.getElementById("primeros_auxilios")?.value.trim() || "",
+        relato_diferido: document.getElementById("relato_diferido")?.value.trim() || "",
+        relato_clinico: document.getElementById("relato_diferido")?.value.trim() || "",
+        // 4. Anexos
+        anexos: attachmentsList,
+        // 5. Vitales
+        pas: document.getElementById("pas")?.value || "",
+        pad: document.getElementById("pad")?.value || "",
+        fc: document.getElementById("fc")?.value || "",
+        fr: document.getElementById("fr")?.value || "",
+        temperatura: document.getElementById("temperatura")?.value || "",
+        spo2: document.getElementById("spo2")?.value || "",
+        gcs: document.getElementById("gcs")?.value || "",
+        pupilas: document.getElementById("pupilas")?.value || "Isocóricas y fotorreactivas",
+        glucemia_mgdl: document.getElementById("glucemia_mgdl")?.value || "",
+        hallazgos_examen_remoto: document.getElementById("hallazgos_examen_remoto")?.value.trim() || "",
+        // 6. PSS
+        pss_puntaje: document.getElementById("pssScoreVal")?.textContent || "0",
+        pss_nivel: document.getElementById("pssScoreText")?.textContent || "PSS 0: NINGUNO",
+        // 7. CIE-10
+        diagnostico_1: document.getElementById("diagnostico_1")?.value.trim() || "",
+        cie10_1: document.getElementById("cie10_1")?.value.trim() || "",
+        certeza_dx_1: document.getElementById("certeza_dx_1")?.value || "Confirmado",
+        diagnostico_2: document.getElementById("diagnostico_2")?.value.trim() || "",
+        cie10_2: document.getElementById("cie10_2")?.value.trim() || "",
+        // 8. Plan y Destino
+        plan_recomendaciones_texto: document.getElementById("plan_recomendaciones_texto")?.value.trim() || "",
+        medico_consultor_ciat: document.getElementById("medico_consultor_ciat")?.value.trim() || "Dr. Moisés Torres Maure",
+        cmp_consultor_ciat: document.getElementById("cmp_consultor_ciat")?.value.trim() || "CMP: 34120 — RNE: 18940",
+        conclusion_destino: document.getElementById("conclusion_destino")?.value || "Manejo ambulatorio / local en la IPRESS de origen",
+        prioridad_ambulancia: document.getElementById("prioridad_ambulancia")?.value || "",
+        soporte_traslado: document.getElementById("soporte_traslado")?.value || ""
+      };
+    }
+
+    // =========================================================================
+    // GENERACIÓN DE PDF Y VISTA PREVIA (MODO 100% NAVEGADOR VIA window.print())
+    // =========================================================================
+
+    function abrirModalVistaPrevia() {
+      const data = recopilarDatosFormulario();
+      const htmlDoc = construirHtmlDocumentoImprimible(data);
+      const modalBody = document.getElementById("previewModalBody");
+      if (modalBody) {
+        modalBody.innerHTML = `<div style="background: #fff; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto;">${htmlDoc}</div>`;
+      }
+      document.getElementById("previewModalOverlay").style.display = "flex";
+    }
+
+    function cerrarModalVistaPrevia() {
+      document.getElementById("previewModalOverlay").style.display = "none";
+    }
+
+    function imprimirDesdeVistaPrevia() {
+      cerrarModalVistaPrevia();
+      const data = recopilarDatosFormulario();
+      const htmlDoc = construirHtmlDocumentoImprimible(data);
+      ejecutarImpresionDirecta(htmlDoc);
+    }
+
+    function guardarYGenerarPdfOficial() {
+      // 1. Guardar primero en la base de datos unificada
+      const ok = guardarTeleinterconsulta(false);
+      if (!ok) return;
+
+      // 2. Generar documento HTML oficial
+      const data = recopilarDatosFormulario();
+      const htmlDoc = construirHtmlDocumentoImprimible(data);
+
+      // 3. Imprimir directamente mediante window.print()
+      ejecutarImpresionDirecta(htmlDoc);
+    }
+
+    function ejecutarImpresionDirecta(htmlDoc) {
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(htmlDoc);
+        printWindow.document.close();
+        setTimeout(() => {
+          printWindow.focus();
+          printWindow.print();
+        }, 400);
+      } else {
+        // Fallback en iframe oculto si el bloqueador de popups impide window.open
+        let ifr = document.getElementById("printFallbackIframe");
+        if (!ifr) {
+          ifr = document.createElement("iframe");
+          ifr.id = "printFallbackIframe";
+          ifr.style.position = "fixed";
+          ifr.style.right = "0";
+          ifr.style.bottom = "0";
+          ifr.style.width = "0";
+          ifr.style.height = "0";
+          ifr.style.border = "0";
+          document.body.appendChild(ifr);
+        }
+        ifr.contentDocument.open();
+        ifr.contentDocument.write(htmlDoc);
+        ifr.contentDocument.close();
+        setTimeout(() => {
+          ifr.contentWindow.focus();
+          ifr.contentWindow.print();
+        }, 400);
+      }
+    }
+
+    function construirHtmlDocumentoImprimible(data) {
+      const logoCiatSrc = "../Logo_CIAT_HNCH.png";
+      const printDate = new Date().toLocaleString("es-PE");
+      const esTransfer = (data.conclusion_destino || "").includes("TRANSFERENCIA URGENTE");
+
+      let anexosHtml = "";
+      if (data.anexos && data.anexos.length > 0) {
+        anexosHtml = `
+          <div style="margin-top: 8px;">
+            <div style="font-size: 8.5pt; font-weight: bold; color: #17365d; margin-bottom: 4px;">ANEXOS E IMÁGENES TRANSMITIDAS POR LA IPRESS:</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              ${data.anexos.map(a => `
+                <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; width: 140px; text-align: center; background: #fafafa;">
+                  <img src="${a.dataUrl}" style="width: 100%; height: 85px; object-fit: cover; border-radius: 2px;">
+                  <div style="font-size: 7pt; font-weight: bold; margin-top: 2px; color: #1e293b;">${escapeHtml(a.tipo)}</div>
+                  <div style="font-size: 6.5pt; color: #64748b;">${escapeHtml(a.descripcion || a.filename)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      let transferSectionHtml = "";
+      if (esTransfer) {
+        transferSectionHtml = `
+          <div style="background: #fef2f2; border: 1.5px solid #f87171; border-left: 5px solid #dc2626; border-radius: 4px; padding: 6px 10px; margin: 6px 0 8px;">
+            <div style="font-size: 8.5pt; font-weight: bold; color: #991b1b; margin-bottom: 3px;">🚑 CONDICIONES CRÍTICAS DE TRANSFERENCIA HOSPITALARIA URGENTE:</div>
+            <div style="font-size: 8pt; color: #7f1d1d;"><b>Prioridad de ambulancia:</b> ${escapeHtml(data.prioridad_ambulancia || "Prioridad I (Roja - Emergencia Vital)")}</div>
+            <div style="font-size: 8pt; color: #7f1d1d; margin-top: 2px;"><b>Soporte durante el traslado:</b> ${escapeHtml(data.soporte_traslado || "Vía aérea permeable, oxígeno, infusión de fluidos y monitor")}</div>
+          </div>
+        `;
+      }
+
+      return `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>INFORME DE TELEINTERCONSULTA TOXICOLÓGICA A DISTANCIA - HNCH — ${escapeHtml(data.case_id)}</title>
+  <style>
+    @page { size: A4; margin: 10mm 12mm 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 8.5pt; margin: 0; line-height: 1.35; background: #fff; }
+    .header-table { width: 100%; border-bottom: 2px solid #17365d; padding-bottom: 6px; margin-bottom: 8px; }
+    .header-table td { vertical-align: middle; }
+    .inst-title h1 { font-size: 11pt; font-weight: bold; color: #17365d; margin: 0; }
+    .inst-title h2 { font-size: 8.5pt; font-weight: bold; color: #17365d; margin: 2px 0 0; }
+    .inst-title p.report-badge { font-weight: 800; font-size: 9pt; color: #17365d; margin: 3px 0 0; text-transform: uppercase; }
+    .badge-case { text-align: right; font-size: 7.5pt; color: #1e293b; }
+    .badge-case b { color: #17365d; font-size: 9.5pt; }
+    .sec-title { font-size: 8pt; font-weight: bold; color: #17365d; border-bottom: 1.5px solid #17365d; padding-bottom: 2px; margin: 6px 0 4px; text-transform: uppercase; }
+    table.data-grid { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin-bottom: 6px; }
+    table.data-grid th, table.data-grid td { border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top; }
+    table.data-grid th { background: #f0f4f8; color: #17365d; font-weight: bold; width: 18%; text-align: left; }
+    table.data-grid td { width: 32%; }
+    .narrative-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 5px 8px; font-size: 7.5pt; white-space: pre-wrap; line-height: 1.3; margin-bottom: 6px; }
+    .status-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 7.5pt; }
+    .status-badge.transfer { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .status-badge.local { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+    .signature-grid { width: 100%; margin-top: 20px; page-break-inside: avoid; }
+    .signature-grid td { width: 50%; text-align: center; vertical-align: top; padding: 0 16px; }
+    .sig-line { border-top: 1px solid #334155; margin: 0 auto 3px; width: 75%; }
+  </style>
+</head>
+<body>
+  <table class="header-table">
+    <tr>
+      <td style="width: 75px;">
+        <img src="${logoCiatSrc}" alt="Logo CIAT HNCH" style="height: 50px; max-width: 70px; object-fit: contain;">
+      </td>
+      <td class="inst-title">
+        <h1>HOSPITAL NACIONAL CAYETANO HEREDIA</h1>
+        <h2>CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</h2>
+        <p class="report-badge">INFORME DE TELEINTERCONSULTA TOXICOLÓGICA A DISTANCIA - HNCH</p>
+      </td>
+      <td class="badge-case">
+        <b>${escapeHtml(data.case_id)}</b><br>
+        Modalidad: ${escapeHtml(data.modalidad)}<br>
+        Emisión: ${printDate}
+      </td>
+    </tr>
+  </table>
+
+  <div class="sec-title">I. IPRESS REMITENTE Y CONECTIVIDAD REGIONAL</div>
+  <table class="data-grid">
+    <tr>
+      <th>IPRESS REMITENTE</th>
+      <td><b>${escapeHtml(data.ipress_nombre)}</b> (${escapeHtml(data.ipress_categoria)})</td>
+      <th>UBICACIÓN GEOGRÁFICA</th>
+      <td>${escapeHtml(data.ipress_departamento)} · Prov. ${escapeHtml(data.ipress_provincia)} · Dist. ${escapeHtml(data.ipress_distrito)}</td>
+    </tr>
+    <tr>
+      <th>MÉDICO CONSULTANTE</th>
+      <td>${escapeHtml(data.medico_solicitante)} (CMP: ${escapeHtml(data.medico_cmp)})</td>
+      <th>CONTACTO DIRECTO</th>
+      <td>Tel/WhatsApp: <b>${escapeHtml(data.contacto_telefono)}</b> ${data.contacto_whatsapp ? `/ ${escapeHtml(data.contacto_whatsapp)}` : ""}</td>
+    </tr>
+    <tr>
+      <th>CANAL TELEINTERCONSULTA</th>
+      <td><b>${escapeHtml(data.canal_comunicacion)}</b></td>
+      <th>CONECTIVIDAD</th>
+      <td>${escapeHtml(data.condicion_conectividad || "Estable")}</td>
+    </tr>
+    <tr>
+      <th>TIEMPO DE RESPUESTA</th>
+      <td><b>${escapeHtml(data.tiempo_respuesta_min)}</b> (Solicitud: ${escapeHtml(data.fecha_hora_solicitud || "—")})</td>
+      <th>RESPUESTA CIAT</th>
+      <td>${escapeHtml(data.fecha_hora_respuesta || "—")}</td>
+    </tr>
+  </table>
+
+  <div class="sec-title">II. DATOS DEL PACIENTE Y FILIACIÓN</div>
+  <table class="data-grid">
+    <tr>
+      <th>PACIENTE</th>
+      <td><b>${escapeHtml(data.nombre_paciente)}</b></td>
+      <th>DOCUMENTO IDENTIDAD</th>
+      <td>${escapeHtml(data.tipo_documento)}: ${escapeHtml(data.numero_documento)}</td>
+    </tr>
+    <tr>
+      <th>EDAD / SEXO</th>
+      <td>${escapeHtml(data.edad_anios)} años ${data.edad_meses ? `(${data.edad_meses} m)` : ""} · ${escapeHtml(data.sexo)}</td>
+      <th>PESO / SEGURO</th>
+      <td><b>${escapeHtml(data.peso_kg)} kg</b> · Seguro: ${escapeHtml(data.tipo_seguro)}</td>
+    </tr>
+    <tr>
+      <th>ACOMPAÑANTE IPRESS</th>
+      <td>${escapeHtml(data.familiar_acompanante || "No consignado")}</td>
+      <th>TELÉFONO CONTACTO</th>
+      <td>${escapeHtml(data.telefono_familiar || "—")}</td>
+    </tr>
+  </table>
+
+  <div class="sec-title">III. HISTORIA DE EXPOSICIÓN Y RELATO DIFERIDO DE LA IPRESS</div>
+  <table class="data-grid">
+    <tr>
+      <th>AGENTE SOSPECHOSO</th>
+      <td><b>${escapeHtml(data.agente_principal)}</b></td>
+      <th>GRUPO TOXICOLÓGICO</th>
+      <td>${escapeHtml(data.grupo_toxico)}</td>
+    </tr>
+    <tr>
+      <th>VÍA / INTENCIONALIDAD</th>
+      <td>Vía ${escapeHtml(data.via_exposicion)} · ${escapeHtml(data.intencionalidad)}</td>
+      <th>TIEMPO EVOLUCIÓN</th>
+      <td>${escapeHtml(data.tiempo_exposicion_horas)} horas desde la exposición</td>
+    </tr>
+    <tr>
+      <th>PRIMEROS AUXILIOS</th>
+      <td colspan="3">${escapeHtml(data.primeros_auxilios || "No consignados / Ninguno previo")}</td>
+    </tr>
+  </table>
+  <div class="narrative-box"><b>Relato Clínico Transmitido por la IPRESS:</b><br>${escapeHtml(data.relato_diferido)}</div>
+
+  ${anexosHtml}
+
+  <div class="sec-title">IV. EVALUACIÓN CLÍNICA A DISTANCIA Y ESCALAS MÉDICAS</div>
+  <table class="data-grid">
+    <tr>
+      <th>SIGNOS VITALES</th>
+      <td>PA: <b>${escapeHtml(data.pas)}/${escapeHtml(data.pad)}</b> mmHg · FC: <b>${escapeHtml(data.fc)}</b> lpm · FR: <b>${escapeHtml(data.fr)}</b> rpm</td>
+      <th>SATURACIÓN / T°</th>
+      <td>SatO2: <b>${escapeHtml(data.spo2)}%</b> · T°: <b>${escapeHtml(data.temperatura)}°C</b></td>
+    </tr>
+    <tr>
+      <th>GLASGOW / PUPILAS</th>
+      <td>Glasgow: <b>${escapeHtml(data.gcs)}/15</b> · Pupilas: ${escapeHtml(data.pupilas)}</td>
+      <th>ESCALA PSS (SEVERIDAD)</th>
+      <td><b>${escapeHtml(data.pss_nivel)}</b> (Puntaje PSS: ${escapeHtml(data.pss_puntaje)})</td>
+    </tr>
+    <tr>
+      <th>EXAMEN SEGMENTARIO</th>
+      <td colspan="3">${escapeHtml(data.hallazgos_examen_remoto || "Sin hallazgos focales descritos")}</td>
+    </tr>
+  </table>
+
+  <div class="sec-title">V. IMPRESIÓN DIAGNÓSTICA (CIE-10 TOXICOLOGÍA CIAT)</div>
+  <table class="data-grid">
+    <tr>
+      <th style="width: 60%;">DIAGNÓSTICO</th>
+      <th style="width: 20%;">CÓDIGO CIE-10</th>
+      <th style="width: 20%;">CERTEZA</th>
+    </tr>
+    <tr>
+      <td><b>1. ${escapeHtml(data.diagnostico_1)}</b></td>
+      <td><b>${escapeHtml(data.cie10_1)}</b></td>
+      <td>${escapeHtml(data.certeza_dx_1)}</td>
+    </tr>
+    ${data.diagnostico_2 ? `
+    <tr>
+      <td>2. ${escapeHtml(data.diagnostico_2)}</td>
+      <td>${escapeHtml(data.cie10_2 || "—")}</td>
+      <td>Secundario</td>
+    </tr>` : ""}
+  </table>
+
+  <div class="sec-title">VI. PLAN DE TELEORIENTACIÓN Y RECOMENDACIÓN DE DESTINO</div>
+  <div style="margin-bottom: 6px;">
+    <b>RECOMENDACIÓN DE DESTINO DETERMINANTE:</b>
+    <span class="status-badge ${esTransfer ? 'transfer' : 'local'}">
+      ${escapeHtml(data.conclusion_destino)}
+    </span>
+  </div>
+
+  ${transferSectionHtml}
+
+  <div class="narrative-box">${escapeHtml(data.plan_recomendaciones_texto)}</div>
+
+  <table class="signature-grid">
+    <tr>
+      <td>
+        <div style="height: 40px;"></div>
+        <div class="sig-line"></div>
+        <b>${escapeHtml(data.medico_solicitante)}</b><br>
+        <span style="font-size: 7pt; color: #475569;">
+          Médico Consultante a Distancia<br>
+          CMP: ${escapeHtml(data.medico_cmp)} · ${escapeHtml(data.ipress_nombre)}
+        </span>
+      </td>
+      <td>
+        <div style="height: 40px;"></div>
+        <div class="sig-line"></div>
+        <b>${escapeHtml(data.medico_consultor_ciat)}</b><br>
+        <span style="font-size: 7pt; color: #475569;">
+          Médico Toxicólogo Interconsultor<br>
+          ${escapeHtml(data.cmp_consultor_ciat)}<br>
+          Centro de Información y Asistencia Toxicológica (CIAT) — HNCH
+        </span>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+    }
+
+    // =========================================================================
+    // BANDEJA DE CASOS Y MÉTRICAS
+    // =========================================================================
+
+    function renderizarTablaCasos() {
+      const casosTele = obtenerCasosTeleinterconsulta();
+      const tbody = document.getElementById("tablaCasosTeleBody");
+      const filtroTxt = (document.getElementById("searchRecordsInput")?.value || "").toLowerCase();
+      const filtroDest = document.getElementById("filterRecordsDestino")?.value || "";
+
+      if (!casosTele.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748b; padding: 24px;">No hay casos de teleinterconsulta registrados en la base unificada aún.</td></tr>`;
+        return;
+      }
+
+      const filtrados = casosTele.filter(c => {
+        const matchTxt = !filtroTxt ||
+          (c.numero_documento && c.numero_documento.toLowerCase().includes(filtroTxt)) ||
+          (c.nombre_paciente && c.nombre_paciente.toLowerCase().includes(filtroTxt)) ||
+          (c.ipress_nombre && c.ipress_nombre.toLowerCase().includes(filtroTxt)) ||
+          (c.ipress_departamento && c.ipress_departamento.toLowerCase().includes(filtroTxt)) ||
+          (c.agente_principal && c.agente_principal.toLowerCase().includes(filtroTxt));
+
+        const matchDest = !filtroDest || (c.conclusion_destino && c.conclusion_destino.includes(filtroDest));
+        return matchTxt && matchDest;
+      });
+
+      if (!filtrados.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748b; padding: 18px;">No se encontraron registros con los filtros aplicados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(c => {
+        const isTransfer = (c.conclusion_destino || "").includes("TRANSFERENCIA URGENTE");
+        const chipClass = isTransfer ? "red" : (c.conclusion_destino || "").includes("Observación") ? "amber" : "green";
+        const dateStr = c.fecha_hora_registro || c.created_at ? new Date(c.fecha_hora_registro || c.created_at).toLocaleDateString("es-PE", { hour: "2-digit", minute: "2-digit" }) : "—";
+
+        return `
+          <tr>
+            <td>${dateStr}</td>
+            <td><b>${escapeHtml(c.ipress_nombre || "—")}</b><br><small style="color:#64748b;">${escapeHtml(c.medico_solicitante || "")}</small></td>
+            <td>${escapeHtml(c.ipress_departamento || c.region || "—")}</td>
+            <td><b>${escapeHtml(c.nombre_paciente || "—")}</b><br><small>${escapeHtml(c.numero_documento || c.dni || "")}</small></td>
+            <td>${escapeHtml(c.agente_principal || "—")}</td>
+            <td><span class="badge-chip teal">${escapeHtml(c.pss_nivel || "PSS " + (c.pss_puntaje || "0"))}</span></td>
+            <td><span class="badge-chip ${chipClass}">${escapeHtml(c.conclusion_destino || "—")}</span></td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px;" onclick="cargarCasoEnFormulario('${c.case_id}')" title="Editar / Ver caso">✏️</button>
+                <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px;" onclick="reimprimirCasoPorId('${c.case_id}')" title="Imprimir PDF">📄</button>
+                <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px; color: #dc2626;" onclick="eliminarCasoPorId('${c.case_id}')" title="Eliminar">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filtrarCasosTabla() {
+      renderizarTablaCasos();
+    }
+
+    function cargarCasoEnFormulario(caseId) {
+      const casos = obtenerCasosTeleinterconsulta();
+      const caso = casos.find(c => c.case_id === caseId || c.id === caseId);
+      if (!caso) return;
+
+      currentEditingCaseId = caso.case_id;
+
+      // 1. IPRESS
+      document.getElementById("ipress_nombre").value = caso.ipress_nombre || "";
+      document.getElementById("ipress_categoria").value = caso.ipress_categoria || "";
+      document.getElementById("ipress_departamento").value = caso.ipress_departamento || caso.region || "";
+      document.getElementById("ipress_provincia").value = caso.ipress_provincia || caso.provincia_procedencia || "";
+      document.getElementById("ipress_distrito").value = caso.ipress_distrito || caso.distrito_procedencia || "";
+      document.getElementById("medico_solicitante").value = caso.medico_solicitante || "";
+      document.getElementById("medico_cmp").value = caso.medico_cmp || "";
+      document.getElementById("medico_cargo").value = caso.medico_cargo || "Médico SERUMS";
+      document.getElementById("contacto_telefono").value = caso.contacto_telefono || "";
+      document.getElementById("contacto_whatsapp").value = caso.contacto_whatsapp || "";
+      document.getElementById("contacto_email").value = caso.contacto_email || "";
+      document.getElementById("canal_comunicacion").value = caso.canal_comunicacion || "Telefónica / WhatsApp institucional";
+      document.getElementById("condicion_conectividad").value = caso.condicion_conectividad || "Estable / Audio y Video";
+      document.getElementById("fecha_hora_solicitud").value = caso.fecha_hora_solicitud || "";
+      document.getElementById("fecha_hora_respuesta").value = caso.fecha_hora_respuesta || "";
+      calcularTiempoRespuesta();
+
+      // 2. Paciente
+      document.getElementById("tipo_documento").value = caso.tipo_documento || "DNI";
+      document.getElementById("numero_documento").value = caso.numero_documento || caso.dni || "";
+      document.getElementById("nombre_paciente").value = caso.nombre_paciente || "";
+      document.getElementById("edad_anios").value = caso.edad_anios || "";
+      document.getElementById("edad_meses").value = caso.edad_meses || "";
+      document.getElementById("sexo").value = caso.sexo || "";
+      document.getElementById("peso_kg").value = caso.peso_kg || "";
+      document.getElementById("tipo_seguro").value = caso.tipo_seguro || "SIS";
+      document.getElementById("familiar_acompanante").value = caso.familiar_acompanante || "";
+      document.getElementById("telefono_familiar").value = caso.telefono_familiar || "";
+
+      // 3. Exposición
+      document.getElementById("agente_principal").value = caso.agente_principal || "";
+      document.getElementById("grupo_toxico").value = caso.grupo_toxico || "";
+      document.getElementById("via_exposicion").value = caso.via_exposicion || "Oral / Digestiva";
+      document.getElementById("intencionalidad").value = caso.intencionalidad || "Accidental / No intencional";
+      document.getElementById("tiempo_exposicion_horas").value = caso.tiempo_exposicion_horas || "";
+      document.getElementById("primeros_auxilios").value = caso.primeros_auxilios || "";
+      document.getElementById("relato_diferido").value = caso.relato_diferido || caso.relato_clinico || "";
+
+      // 4. Anexos
+      attachmentsList = Array.isArray(caso.anexos) ? [...caso.anexos] : [];
+      renderizarGaleriaAnexos();
+
+      // 5. Vitales
+      document.getElementById("pas").value = caso.pas || "";
+      document.getElementById("pad").value = caso.pad || "";
+      document.getElementById("fc").value = caso.fc || "";
+      document.getElementById("fr").value = caso.fr || "";
+      document.getElementById("temperatura").value = caso.temperatura || "";
+      document.getElementById("spo2").value = caso.spo2 || "";
+      document.getElementById("gcs").value = caso.gcs || "";
+      document.getElementById("pupilas").value = caso.pupilas || "Isocóricas y fotorreactivas";
+      document.getElementById("glucemia_mgdl").value = caso.glucemia_mgdl || "";
+      document.getElementById("hallazgos_examen_remoto").value = caso.hallazgos_examen_remoto || "";
+
+      // 6. Diagnóstico
+      document.getElementById("diagnostico_1").value = caso.diagnostico_1 || "";
+      document.getElementById("cie10_1").value = caso.cie10_1 || "";
+      document.getElementById("certeza_dx_1").value = caso.certeza_dx_1 || "Confirmado";
+      document.getElementById("diagnostico_2").value = caso.diagnostico_2 || "";
+      document.getElementById("cie10_2").value = caso.cie10_2 || "";
+
+      // 7. Plan y Destino
+      document.getElementById("plan_recomendaciones_texto").value = caso.plan_recomendaciones_texto || "";
+      document.getElementById("medico_consultor_ciat").value = caso.medico_consultor_ciat || "Dr. Moisés Torres Maure";
+      document.getElementById("cmp_consultor_ciat").value = caso.cmp_consultor_ciat || "CMP: 34120 — RNE: 18940";
+      document.getElementById("conclusion_destino").value = caso.conclusion_destino || "Manejo ambulatorio / local en la IPRESS de origen";
+      if (document.getElementById("prioridad_ambulancia")) document.getElementById("prioridad_ambulancia").value = caso.prioridad_ambulancia || "Prioridad I (Roja - Emergencia Vital / Ambulancia Tipo III - SAMU)";
+      if (document.getElementById("soporte_traslado")) document.getElementById("soporte_traslado").value = caso.soporte_traslado || "";
+
+      evaluarSignosVitales();
+      manejarCambioDestino();
+      activarTabPorId("tab-solicitud");
+    }
+
+    function reimprimirCasoPorId(caseId) {
+      const casos = obtenerCasosTeleinterconsulta();
+      const caso = casos.find(c => c.case_id === caseId || c.id === caseId);
+      if (!caso) return;
+      const htmlDoc = construirHtmlDocumentoImprimible(caso);
+      ejecutarImpresionDirecta(htmlDoc);
+    }
+
+    function eliminarCasoPorId(caseId) {
+      if (!confirm(`¿Está seguro de eliminar el caso ${caseId} de la base unificada?`)) return;
+
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.eliminarCaso === "function") {
+        MotorAlmacenamiento.eliminarCaso(caseId);
+      } else {
+        let casos = obtenerCasosUnificados();
+        casos = casos.filter(c => c.case_id !== caseId && c.id !== caseId);
+        localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(casos));
+      }
+
+      actualizarContadorCasos();
+      renderizarTablaCasos();
+    }
+
+    function renderizarMetricas() {
+      const casos = obtenerCasosTeleinterconsulta();
+      const total = casos.length;
+
+      document.getElementById("metric_total").textContent = total;
+
+      const transfers = casos.filter(c => (c.conclusion_destino || "").includes("TRANSFERENCIA URGENTE")).length;
+      document.getElementById("metric_transferencias").textContent = transfers;
+
+      // Tiempo promedio
+      let sumMin = 0;
+      let countMin = 0;
+      casos.forEach(c => {
+        if (c.fecha_hora_solicitud && c.fecha_hora_respuesta) {
+          const m = Math.round((new Date(c.fecha_hora_respuesta) - new Date(c.fecha_hora_solicitud)) / 60000);
+          if (m >= 0 && m < 1440) {
+            sumMin += m;
+            countMin++;
+          }
+        }
+      });
+      const promMin = countMin ? Math.round(sumMin / countMin) : 0;
+      document.getElementById("metric_tiempo_prom").textContent = `${promMin} min`;
+
+      // Regiones únicas
+      const regiones = {};
+      casos.forEach(c => {
+        const r = c.ipress_departamento || c.region || "No precisada";
+        regiones[r] = (regiones[r] || 0) + 1;
+      });
+      document.getElementById("metric_regiones").textContent = Object.keys(regiones).length;
+
+      // Render Top Regiones
+      const regSorted = Object.entries(regiones).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const topRegEl = document.getElementById("metricTopRegionesList");
+      if (topRegEl) {
+        if (regSorted.length) {
+          topRegEl.innerHTML = regSorted.map(([reg, cnt]) => `
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #e2e8f0;">
+              <span><b>${escapeHtml(reg)}</b></span>
+              <span class="badge-chip teal">${cnt} caso(s)</span>
+            </div>
+          `).join("");
+        } else {
+          topRegEl.innerHTML = "No hay registros disponibles.";
+        }
+      }
+
+      // Render Top Grupos
+      const grupos = {};
+      casos.forEach(c => {
+        const g = c.grupo_toxico || "Otros";
+        grupos[g] = (grupos[g] || 0) + 1;
+      });
+      const grpSorted = Object.entries(grupos).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const topGrpEl = document.getElementById("metricTopGruposList");
+      if (topGrpEl) {
+        if (grpSorted.length) {
+          topGrpEl.innerHTML = grpSorted.map(([grp, cnt]) => `
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #e2e8f0;">
+              <span><b>${escapeHtml(grp)}</b></span>
+              <span class="badge-chip green">${cnt} caso(s)</span>
+            </div>
+          `).join("");
+        } else {
+          topGrpEl.innerHTML = "No hay registros disponibles.";
+        }
+      }
+    }
+
+    // Utilidad para escape HTML
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return "";
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>

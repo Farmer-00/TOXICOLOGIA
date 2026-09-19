@@ -1,0 +1,992 @@
+/**
+ * SISTEMA V2.0 DE TOXICOVIGILANCIA — HOSPITAL NACIONAL CAYETANO HEREDIA (HNCH)
+ * CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)
+ * 
+ * ARCHIVO COMPARTIDO: css/estilos_base.css
+ * Núcleo de diseño médico institucional y componentes reutilizables.
+ * Codificación: UTF-8
+ */
+
+:root {
+  /* Paleta Institucional HNCH */
+  --hnch-navy: #17365d;
+  --hnch-blue: #2f75b5;
+  --hnch-blue-light: #eef4fb;
+  --hnch-blue-hover: #1e4e79;
+  --hnch-dark: #1f2937;
+  --hnch-gray: #6b7280;
+  --hnch-gray-light: #f8fafc;
+  --hnch-border: #d7dfeb;
+  --hnch-border-focus: #2f75b5;
+  --hnch-white: #ffffff;
+  --hnch-bg: #f4f6fa;
+  --hnch-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --hnch-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --hnch-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* Paleta Específica por Modalidad Asistencial */
+  /* 1. Interconsulta Hospitalaria (Presencial / Crítica) */
+  --mod-interconsulta: #17365d;
+  --mod-interconsulta-accent: #2f75b5;
+  --mod-interconsulta-bg: #eef6ff;
+  --mod-interconsulta-border: #8fb7df;
+
+  /* 2. Teleinterconsulta (Remota / IPRESS Nacional) */
+  --mod-teleinterconsulta: #17365d;
+  --mod-teleinterconsulta-accent: #2f75b5;
+  --mod-teleinterconsulta-bg: #eef6ff;
+  --mod-teleinterconsulta-border: #8fb7df;
+
+  /* 3. Consultorio Externo Toxicológico (Ambulatorio / Ocupacional / Ambiental) */
+  --mod-consultorio: #17365d;
+  --mod-consultorio-accent: #2f75b5;
+  --mod-consultorio-bg: #eef6ff;
+  --mod-consultorio-border: #8fb7df;
+
+  /* Semáforo de Severidad y Alertas Clínicas */
+  --sem-verde-bg: #c6e0b4;
+  --sem-verde-fg: #274e13;
+  --sem-amarillo-bg: #fff2cc;
+  --sem-amarillo-fg: #7f6000;
+  --sem-naranja-bg: #fce5cd;
+  --sem-naranja-fg: #a64d79;
+  --sem-rojo-bg: #f4cccc;
+  --sem-rojo-fg: #9c0006;
+  --sem-gris-bg: #e5e7eb;
+  --sem-gris-fg: #4b5563;
+
+  /* Tipografía */
+  --font-base: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+}
+
+/* ==========================================================================
+   Reset y Fundamentos
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-base);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hnch-dark);
+  background-color: var(--hnch-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Franja y Encabezado Institucional
+   ========================================================================== */
+.institutional-header {
+  background: var(--hnch-navy);
+  color: var(--hnch-white);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.institutional-header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.institutional-header small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.88;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Header Institucional Oficial HNCH - CIAT con Retorno al Portal
+   ========================================================================== */
+.header-institutional {
+  background: var(--hnch-navy);
+  color: #ffffff;
+  padding: 10px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 8px rgba(14, 34, 56, 0.25);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  height: 44px;
+  width: auto;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  object-fit: contain;
+}
+
+.brand-titles h1 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1.2;
+  margin: 0;
+  color: #ffffff;
+}
+
+.brand-titles .subtitle {
+  font-size: 12px;
+  opacity: 0.95;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  margin-top: 2px;
+  color: #ffffff;
+  flex-wrap: wrap;
+}
+
+.brand-badge {
+  background: #ffffff;
+  color: var(--hnch-navy);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  display: inline-block;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-portal-back {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-portal-back:hover {
+  background: #ffffff;
+  color: var(--hnch-navy) !important;
+  border-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-topbar {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-topbar:hover {
+  background: #ffffff;
+  color: var(--hnch-navy) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn-topbar.active {
+  background: #ffffff;
+  color: var(--hnch-navy) !important;
+  border-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.institutional-strip {
+  background: var(--hnch-white);
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 2fr minmax(90px, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--hnch-border);
+}
+
+.institutional-strip-center {
+  text-align: center;
+}
+
+.institutional-strip-center b {
+  font-size: 17px;
+  color: var(--hnch-navy);
+  display: block;
+}
+
+.institutional-strip-center span {
+  font-size: 13px;
+  color: var(--hnch-gray);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Estructura y Layout
+   ========================================================================== */
+.layout-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.main-content {
+  padding: 20px;
+}
+
+.panel {
+  background: var(--hnch-white);
+  border: 1px solid var(--hnch-border);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--hnch-shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hnch-border);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--hnch-navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Tarjetas KPI y Métricas Resumen
+   ========================================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  background: var(--hnch-white);
+  border: 1px solid var(--hnch-border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: var(--hnch-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--hnch-shadow-md);
+}
+
+.kpi-card-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--hnch-navy);
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.kpi-card-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hnch-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.kpi-card.interconsulta { border-left: 5px solid var(--mod-interconsulta); }
+.kpi-card.teleinterconsulta { border-left: 5px solid var(--mod-teleinterconsulta); }
+.kpi-card.consultorio { border-left: 5px solid var(--mod-consultorio); }
+.kpi-card.alerta { border-left: 5px solid var(--sem-rojo-fg); }
+
+/* ==========================================================================
+   Badges, Semáforos e Identificadores de Modalidad
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.badge-interconsulta {
+  background-color: var(--mod-interconsulta-bg);
+  color: var(--mod-interconsulta);
+  border: 1px solid var(--mod-interconsulta-border);
+}
+
+.badge-teleinterconsulta {
+  background-color: var(--mod-teleinterconsulta-bg);
+  color: var(--mod-teleinterconsulta);
+  border: 1px solid var(--mod-teleinterconsulta-border);
+}
+
+.badge-consultorio {
+  background-color: var(--mod-consultorio-bg);
+  color: var(--mod-consultorio);
+  border: 1px solid var(--mod-consultorio-border);
+}
+
+/* Semáforos */
+.sem-verde { background-color: var(--sem-verde-bg); color: var(--sem-verde-fg); }
+.sem-amarillo { background-color: var(--sem-amarillo-bg); color: var(--sem-amarillo-fg); }
+.sem-naranja { background-color: var(--sem-naranja-bg); color: var(--sem-naranja-fg); }
+.sem-rojo { background-color: var(--sem-rojo-bg); color: var(--sem-rojo-fg); }
+.sem-gris { background-color: var(--sem-gris-bg); color: var(--sem-gris-fg); }
+
+/* ==========================================================================
+   Formularios y Controles Clínicos
+   ========================================================================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hnch-dark);
+}
+
+.form-field.required label::after {
+  content: " *";
+  color: var(--sem-rojo-fg);
+}
+
+.form-control, input[type="text"], input[type="number"], input[type="date"],
+input[type="datetime-local"], input[type="tel"], select, textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--hnch-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--hnch-dark);
+  background-color: var(--hnch-white);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus, input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--hnch-border-focus);
+  box-shadow: 0 0 0 3px rgba(47, 117, 181, 0.18);
+}
+
+input[readonly], textarea[readonly], select[disabled] {
+  background-color: #f1f5f9;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.form-help {
+  font-size: 11px;
+  color: var(--hnch-gray);
+  margin-top: 2px;
+}
+
+/* Estados de Error y Validación */
+.field-input-error, input.field-input-error, select.field-input-error, textarea.field-input-error {
+  border: 2px solid var(--sem-rojo-fg) !important;
+  background-color: #fff1f1 !important;
+  box-shadow: 0 0 0 3px rgba(192, 0, 0, 0.15) !important;
+}
+
+.field-has-error > label {
+  color: var(--sem-rojo-fg) !important;
+  font-weight: 800 !important;
+}
+
+.section-validation-alert {
+  background: #fff4f4;
+  border: 2px solid var(--sem-rojo-fg);
+  border-left-width: 7px;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 12px 0 16px;
+  color: var(--sem-rojo-fg);
+}
+
+/* ==========================================================================
+   Botones y Acciones
+   ========================================================================== */
+.btn-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.btn-primary {
+  background-color: var(--hnch-blue);
+  color: var(--hnch-white);
+  border-color: var(--hnch-blue);
+}
+.btn-primary:hover {
+  background-color: var(--hnch-blue-hover);
+  border-color: var(--hnch-blue-hover);
+}
+
+.btn-secondary {
+  background-color: var(--hnch-white);
+  color: var(--hnch-blue);
+  border-color: var(--hnch-blue);
+}
+.btn-secondary:hover {
+  background-color: var(--hnch-blue-light);
+}
+
+.btn-success {
+  background-color: var(--mod-consultorio-accent);
+  color: var(--hnch-white);
+}
+.btn-success:hover {
+  background-color: var(--mod-consultorio);
+}
+
+.btn-danger {
+  background-color: var(--hnch-white);
+  color: var(--sem-rojo-fg);
+  border-color: var(--sem-rojo-fg);
+}
+.btn-danger:hover {
+  background-color: #fdf2f2;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+/* ==========================================================================
+   Tablas Médicas y Bandejas
+   ========================================================================== */
+.table-responsive {
+  overflow-x: auto;
+  border: 1px solid var(--hnch-border);
+  border-radius: 8px;
+  background: var(--hnch-white);
+}
+
+.table-clinical {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.table-clinical th {
+  background-color: var(--hnch-blue-light);
+  color: var(--hnch-navy);
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 2px solid var(--hnch-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.table-clinical td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #edf2f7;
+  vertical-align: middle;
+}
+
+.table-clinical tbody tr:hover {
+  background-color: #f7fafc;
+}
+
+.table-clinical tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+   Buscador Predictivo CIE-10 (Widget Dropdown)
+   ========================================================================== */
+.cie-autocomplete-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cie-autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  background: var(--hnch-white);
+  border: 1px solid var(--hnch-border-focus);
+  border-radius: 6px;
+  box-shadow: var(--hnch-shadow-lg);
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 3px;
+  padding: 4px 0;
+}
+
+.cie-autocomplete-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background-color 0.1s ease;
+}
+
+.cie-autocomplete-item:hover,
+.cie-autocomplete-item.active {
+  background-color: var(--hnch-blue-light);
+}
+
+.cie-autocomplete-code {
+  font-weight: 700;
+  color: var(--hnch-blue);
+  font-family: var(--font-mono);
+  background: #eef4fb;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+
+.cie-autocomplete-desc {
+  color: var(--hnch-dark);
+  font-weight: 500;
+  flex: 1;
+}
+
+/* ==========================================================================
+   Calculadoras Clínicas (PSS, POP, SAD PERSONS, IMC)
+   ========================================================================== */
+.calc-card {
+  border: 1px solid var(--hnch-border);
+  border-radius: 10px;
+  background: var(--hnch-white);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--hnch-shadow-sm);
+}
+
+.calc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #eef2f7;
+  padding-bottom: 8px;
+}
+
+.calc-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hnch-navy);
+}
+
+.calc-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--hnch-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.calc-score-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--hnch-blue-light);
+  border-radius: 8px;
+  border-left: 5px solid var(--hnch-blue);
+  margin-top: 12px;
+}
+
+.calc-score-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--hnch-navy);
+  line-height: 1;
+}
+
+.calc-guidance-box {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid var(--hnch-border);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #334155;
+}
+
+/* ==========================================================================
+   Línea de Tiempo del Paciente (Timeline DNI)
+   ========================================================================== */
+.timeline-container {
+  position: relative;
+  padding-left: 28px;
+  margin: 16px 0;
+}
+
+.timeline-container::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--hnch-border);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--hnch-blue);
+  border: 2px solid var(--hnch-white);
+  box-shadow: 0 0 0 2px var(--hnch-blue);
+}
+
+.timeline-item.interconsulta::before { background: var(--mod-interconsulta); box-shadow: 0 0 0 2px var(--mod-interconsulta); }
+.timeline-item.teleinterconsulta::before { background: var(--mod-teleinterconsulta); box-shadow: 0 0 0 2px var(--mod-teleinterconsulta); }
+.timeline-item.consultorio::before { background: var(--mod-consultorio); box-shadow: 0 0 0 2px var(--mod-consultorio); }
+
+.timeline-box {
+  background: var(--hnch-white);
+  border: 1px solid var(--hnch-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: var(--hnch-shadow-sm);
+}
+
+.timeline-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   Modal y Ventanas Emergentes
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.modal-backdrop.show {
+  display: flex;
+}
+
+.modal-dialog {
+  background: var(--hnch-white);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--hnch-shadow-lg);
+  overflow: hidden;
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+  padding: 14px 20px;
+  background: var(--hnch-blue-light);
+  border-bottom: 1px solid var(--hnch-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--hnch-navy);
+}
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--hnch-border);
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--hnch-gray);
+  cursor: pointer;
+  padding: 4px;
+}
+.btn-close:hover { color: var(--hnch-dark); }
+
+/* ==========================================================================
+   Notificaciones Toast
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 420px;
+  background: var(--hnch-navy);
+  color: var(--hnch-white);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: var(--hnch-shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: toastSlideIn 0.25s ease-out;
+}
+
+.toast.success { background: #1e7e34; }
+.toast.warning { background: #d39e00; color: #111; }
+.toast.error { background: #b02a37; }
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ==========================================================================
+   Pestañas de Filtrado Rápido por Modalidad y Botones de Acción
+   ========================================================================== */
+.modality-quick-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.modality-quick-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 2px solid var(--hnch-border);
+  background: var(--hnch-white);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--hnch-navy);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: var(--hnch-shadow-sm);
+  user-select: none;
+}
+
+.modality-quick-tab:hover {
+  border-color: var(--hnch-blue);
+  background: var(--hnch-blue-light);
+  transform: translateY(-1px);
+}
+
+.modality-quick-tab.active {
+  color: var(--hnch-white);
+  box-shadow: var(--hnch-shadow-md);
+}
+
+.modality-quick-tab[data-mod=""] { border-left-width: 6px; border-left-color: var(--hnch-navy); }
+.modality-quick-tab[data-mod=""].active { background: var(--hnch-navy); border-color: var(--hnch-navy); }
+
+.modality-quick-tab[data-mod="interconsulta"] { border-left-width: 6px; border-left-color: var(--mod-interconsulta-accent); }
+.modality-quick-tab[data-mod="interconsulta"].active { background: var(--mod-interconsulta); border-color: var(--mod-interconsulta); }
+
+.modality-quick-tab[data-mod="teleinterconsulta"] { border-left-width: 6px; border-left-color: var(--mod-teleinterconsulta-accent); }
+.modality-quick-tab[data-mod="teleinterconsulta"].active { background: var(--mod-teleinterconsulta); border-color: var(--mod-teleinterconsulta); }
+
+.modality-quick-tab[data-mod="consultorio"] { border-left-width: 6px; border-left-color: var(--mod-consultorio-accent); }
+.modality-quick-tab[data-mod="consultorio"].active { background: var(--mod-consultorio); border-color: var(--mod-consultorio); }
+
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: #e2e8f0;
+  color: #334155;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modality-quick-tab.active .tab-badge {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.btn-action-ficha {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-action-pdf {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Estilos de Impresión
+   ========================================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt;
+  }
+  .institutional-header, .btn, .btn-group, .modal-backdrop, .toast-container, .no-print {
+    display: none !important;
+  }
+  .panel {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .table-clinical th {
+    background: #f1f5f9 !important;
+    color: #000 !important;
+  }
+}

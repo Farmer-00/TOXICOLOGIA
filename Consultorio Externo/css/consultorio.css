@@ -1,0 +1,1141 @@
+/* ==========================================================================
+   CIAT - HOSPITAL NACIONAL CAYETANO HEREDIA
+   MÓDULO DE CONSULTORIO EXTERNO TOXICOLÓGICO (ATENCIÓN AMBULATORIA)
+   Tema Visual: Azul Marino Institucional Sólido (HNCH)
+   ========================================================================== */
+
+:root {
+  --primary: #17365d;        /* Azul Marino Sólido Institucional */
+  --primary-hover: #0e2238;  /* Azul Marino Oscuro */
+  --primary-dark: #0e2238;   /* Azul Marino Oscuro */
+  --primary-light: #2f75b5;  /* Azul Institucional Coordinado */
+  --primary-subtle: #f0f4f9; /* Fondo Azul Suave */
+  --primary-border: #d7dfeb; /* Borde Azul Coordinado */
+  --primary-focus: rgba(23, 54, 93, 0.25);
+
+  --secondary: #475569;
+  --secondary-light: #f1f5f9;
+
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --success-border: #86efac;
+
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --warning-border: #fcd34d;
+
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --danger-border: #fca5a5;
+
+  --info: #0369a1;
+  --info-bg: #e0f2fe;
+  --info-border: #7dd3fc;
+
+  --text-dark: #1e293b;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+  --border-card: #e2e8f0;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-dark);
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   HEADER & NAVBAR INSTITUCIONAL (AZUL MARINO SÓLIDO SIN DEGRADÉ)
+   ========================================================================== */
+.header-institutional {
+  background: #17365d;
+  color: #ffffff;
+  padding: 12px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 8px rgba(14, 34, 56, 0.25);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  height: 48px;
+  width: auto;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.brand-titles h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.brand-titles .subtitle {
+  font-size: 12.5px;
+  opacity: 0.92;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.brand-badge {
+  background: #ffffff;
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-portal-back {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.btn-portal-back:hover {
+  background: #ffffff;
+  color: var(--primary-dark);
+  border-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   LAYOUT PRINCIPAL
+   ========================================================================== */
+.main-container {
+  max-width: 1400px;
+  margin: 18px auto;
+  padding: 0 18px;
+}
+
+/* Banner superior del Consultorio */
+.ce-banner {
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
+  border-left: 6px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ce-banner-info h2 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ce-banner-info p {
+  font-size: 12px;
+  color: #4b5563;
+  margin-top: 2px;
+}
+
+.ce-banner-kpis {
+  display: flex;
+  gap: 16px;
+}
+
+.kpi-pill {
+  background: #ffffff;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  text-align: center;
+}
+
+.kpi-pill .kpi-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.kpi-pill .kpi-lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   BARRA DE BUSCADOR DNI E INTEGRACIÓN COMPARTIDA
+   ========================================================================== */
+.dni-search-card {
+  background: #ffffff;
+  border: 2px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(23, 54, 93, 0.06);
+}
+
+.dni-search-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dni-search-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dni-search-box {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dni-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dni-input-group input {
+  padding: 10px 14px 10px 38px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border: 2px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  outline: none;
+  width: 220px;
+  transition: all 0.2s ease;
+}
+
+.dni-input-group input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-focus);
+}
+
+.dni-input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.dni-select-doc {
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 2px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text-dark);
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  font-family: inherit;
+}
+
+.dni-select-doc:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-focus);
+}
+
+.btn-dni-search {
+  background: #17365d;
+  color: #ffffff;
+  border: 1px solid #0e2238;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease;
+}
+
+.btn-dni-search:hover {
+  background: #0e2238;
+}
+
+.btn-clear-form {
+  background: #ffffff;
+  color: var(--secondary);
+  border: 1px solid #cbd5e1;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  margin-left: auto;
+}
+
+.btn-clear-form:hover {
+  background: #f8fafc;
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+/* Panel de Resultados / Historial Clínico Previo */
+.dni-history-panel {
+  display: none;
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dni-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.dni-history-header h4 {
+  font-size: 13px;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.dni-records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dni-record-item {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid var(--primary);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dni-record-details {
+  font-size: 12px;
+}
+
+.dni-record-details b {
+  color: var(--text-dark);
+  font-size: 13px;
+}
+
+.badge-flow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+.badge-flow.hospital { background: #dbeafe; color: #1e40af; }
+.badge-flow.remote { background: #ede9fe; color: #5b21b6; }
+.badge-flow.outpatient { background: var(--primary-subtle); color: var(--primary); }
+
+.btn-import-record {
+  background: var(--primary-subtle);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-border);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-import-record:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   PESTAÑAS DE NAVEGACIÓN CLÍNICA
+   ========================================================================== */
+.clinical-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  position: sticky;
+  top: 72px;
+  background: var(--bg-page);
+  z-index: 100;
+  scrollbar-width: thin;
+}
+
+.clinical-tab {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.clinical-tab:hover {
+  background: var(--primary-subtle);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+.clinical-tab.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 6px rgba(23, 54, 93, 0.3);
+}
+
+.clinical-tab-badge {
+  background: rgba(0, 0, 0, 0.15);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+}
+
+/* ==========================================================================
+   FORMULARIO Y PANELES
+   ========================================================================== */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+
+.form-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-title small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.form-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group.span-2 {
+  grid-column: span 2;
+}
+
+.form-group.span-3 {
+  grid-column: span 3;
+}
+
+.form-group.span-full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.form-group.required label::after {
+  content: " *";
+  color: var(--danger);
+  font-weight: 800;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8.5px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--text-dark);
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-focus);
+}
+
+.form-group input[readonly],
+.form-group textarea[readonly] {
+  background-color: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.form-group textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.form-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Alerta Roja para Alergias */
+.alert-allergy {
+  background: #fef2f2;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: #991b1b;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   WIDGETS ESPECIALIZADOS: IMC Y SAD PERSONS
+   ========================================================================== */
+
+/* IMC Widget */
+.imc-calculator-card {
+  background: var(--primary-subtle);
+  border: 2px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 10px;
+}
+
+.imc-display-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 16px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.imc-number-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--primary-subtle);
+  border: 3px solid var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.imc-number-val {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.imc-number-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.imc-status-info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.imc-badge-cat {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.imc-cat-bajo { background: #fee2e2; color: #b91c1c; }
+.imc-cat-normal { background: #dcfce7; color: #15803d; }
+.imc-cat-sobrepeso { background: #fef3c7; color: #b45309; }
+.imc-cat-ob1 { background: #fed7aa; color: #c2410c; }
+.imc-cat-ob2 { background: #fecaca; color: #dc2626; }
+.imc-cat-ob3 { background: #991b1b; color: #ffffff; }
+
+.imc-clinical-advice {
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.4;
+  background: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 3px solid #cbd5e1;
+}
+
+/* SAD PERSONS Grid */
+.sad-persons-card {
+  background: #ffffff;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 10px;
+}
+
+.sad-factor-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.15s ease;
+}
+
+.sad-factor-item:hover {
+  background: var(--primary-subtle);
+}
+
+.sad-factor-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.sad-factor-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Switch styling */
+.sad-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.sad-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sad-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #cbd5e1;
+  transition: .25s;
+  border-radius: 24px;
+}
+
+.sad-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .25s;
+  border-radius: 50%;
+}
+
+.sad-switch input:checked + .sad-slider {
+  background-color: var(--primary);
+}
+
+.sad-switch input:checked + .sad-slider:before {
+  transform: translateX(22px);
+}
+
+.sad-score-summary {
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sad-score-total {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+
+.sad-risk-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.sad-risk-bajo { background: #dcfce7; color: #15803d; }
+.sad-risk-moderado { background: #fef3c7; color: #b45309; }
+.sad-risk-alto { background: #fee2e2; color: #b91c1c; }
+.sad-risk-critico { background: #7f1d1d; color: #ffffff; }
+
+/* ==========================================================================
+   AUTOCOMPLETADO CIE-10
+   ========================================================================== */
+.autocomplete-wrapper {
+  position: relative;
+}
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: var(--shadow-lg);
+  display: none;
+}
+
+.autocomplete-item {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.selected {
+  background: var(--primary-subtle);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   BOTONES DE ACCIÓN Y GENERACIÓN DE DOCUMENTOS (AZUL MARINO SÓLIDO)
+   ========================================================================== */
+.btn-primary-ce {
+  background: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary-hover);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(23, 54, 93, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-primary-ce:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary-ce {
+  background: #ffffff;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary-ce:hover {
+  background: var(--primary-subtle);
+}
+
+.btn-pdf-action {
+  background: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary-hover);
+  padding: 9.5px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(23, 54, 93, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-pdf-action:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   TABLA DE CASOS REGISTRADOS EN CONSULTORIO
+   ========================================================================== */
+.table-responsive {
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-sm);
+}
+
+.ce-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.ce-table th {
+  background: var(--primary-subtle);
+  color: var(--primary-dark);
+  font-weight: 700;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--primary-border);
+}
+
+.ce-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.ce-table tr:hover {
+  background: var(--primary-subtle);
+}
+
+/* ==========================================================================
+   MODAL DE PREVISUALIZACIÓN E IMPRESIÓN
+   ========================================================================== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.6);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 900px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.modal-header {
+  background: var(--primary);
+  color: #ffffff;
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+  background: #f8fafc;
+}
+
+.modal-footer {
+  padding: 12px 20px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   FORMATO DE IMPRESIÓN OFICIAL (A4)
+   ========================================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+  }
+  .header-institutional,
+  .clinical-tabs,
+  .btn-portal-back,
+  .btn-dni-search,
+  .btn-clear-form,
+  .ce-banner,
+  .modal-header,
+  .modal-footer,
+  .tab-stepper-bar {
+    display: none !important;
+  }
+  .modal-overlay {
+    position: static !important;
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  .modal-content {
+    max-width: 100% !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .modal-body {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVIDAD
+   ========================================================================== */
+@media (max-width: 900px) {
+  .form-grid-3, .form-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .form-group.span-2, .form-group.span-3 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   ESTILOS DE NAVEGACIÓN GUIADA (STEPPER) Y VALIDACIÓN ESTRICTA
+   ========================================================================== */
+.input-validation-error {
+  border: 2px solid #dc2626 !important;
+  background-color: #fff5f5 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+.tab-stepper-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 2px dashed #e2e8f0;
+}
+
+.btn-stepper-prev,
+.btn-stepper-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btn-stepper-prev {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-stepper-prev:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #17365d;
+  border-color: #2f75b5;
+}
+
+.btn-stepper-prev:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-stepper-next {
+  background: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary-hover);
+  box-shadow: 0 2px 6px rgba(23, 54, 93, 0.25);
+}
+
+.btn-stepper-next:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(14, 34, 56, 0.35);
+  transform: translateY(-1px);
+}
+
+
+

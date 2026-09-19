@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CASOS REGISTRADOS — CIAT HNCH</title>
+  <link rel="icon" type="image/x-icon" href="../../Centro_Toxicologico_HNCH.ico">
+  <link rel="stylesheet" href="../css/estilos_base.css">
+  <style>
+    /* Barra de Búsqueda y Herramientas Reactivas */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px 18px;
+      background: var(--hnch-white);
+      border: 1px solid var(--hnch-border);
+      border-radius: 8px;
+      box-shadow: var(--hnch-shadow-sm);
+    }
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+    .filter-item label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hnch-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .filter-search {
+      flex: 1 1 300px;
+    }
+    .row-clickable {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .row-clickable:hover td {
+      background-color: #f1f7fe !important;
+    }
+    .dest-folder-tag {
+      font-size: 10px;
+      color: #64748b;
+      font-family: var(--font-mono);
+      display: block;
+      margin-top: 2px;
+    }
+    .btn-action-ficha {
+      font-weight: 700 !important;
+      background: #ffffff !important;
+      color: var(--hnch-navy) !important;
+      border: 1px solid #94a3b8 !important;
+    }
+    .btn-action-ficha:hover {
+      background: #f1f5f9 !important;
+      border-color: var(--hnch-navy) !important;
+    }
+    .btn-action-pdf {
+      font-weight: 700 !important;
+      background: var(--hnch-blue) !important;
+      color: #ffffff !important;
+      border: 1px solid var(--hnch-blue) !important;
+    }
+    .btn-action-pdf:hover {
+      background: #1e4e79 !important;
+    }
+    .ficha-seccion-titulo {
+      margin: 14px 0 6px;
+      color: var(--hnch-navy);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ficha-escalas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 8px 0;
+    }
+    .ficha-escala-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .ficha-escala-box.destacada {
+      border-left: 4px solid var(--hnch-blue);
+    }
+    .ficha-escala-titulo {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .ficha-escala-valor {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hnch-navy);
+    }
+    .ficha-escala-detalle {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado Institucional -->
+  <header class="header-institutional">
+    <div class="header-inner">
+      <div class="brand-section">
+        <img src="../../Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" class="brand-logo" onerror="this.src='../../Centro_Toxicologico_HNCH.ico'">
+        <div class="brand-titles">
+          <h1>HOSPITAL NACIONAL CAYETANO HEREDIA — CIAT</h1>
+          <div class="subtitle">
+            <span>Centro de Información y Asistencia Toxicológica</span>
+            <span class="brand-badge">Casos Registrados</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../../index.html" class="btn-portal-back" id="btn-portal-principal">
+          • Volver al Portal Principal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout-container">
+
+    <!-- Tarjetas de Métricas Resumen (KPIs) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-card-label">Total Atenciones</span>
+        <span class="kpi-card-value" id="kpiTotalCasos">0</span>
+        <small style="color:#64748b;font-size:11px;">Base hospitalaria consolidada</small>
+      </div>
+      <div class="kpi-card interconsulta">
+        <span class="kpi-card-label">Interconsultas</span>
+        <span class="kpi-card-value" id="kpiInterconsultas" style="color:var(--mod-interconsulta);">0</span>
+        <small style="color:#64748b;font-size:11px;">Hospitalización, Emergencia, UCI</small>
+      </div>
+      <div class="kpi-card teleinterconsulta">
+        <span class="kpi-card-label">Teleinterconsultas</span>
+        <span class="kpi-card-value" id="kpiTeleinterconsultas" style="color:var(--mod-teleinterconsulta);">0</span>
+        <small style="color:#64748b;font-size:11px;">Teleasistencia a IPRESS nacional</small>
+      </div>
+      <div class="kpi-card consultorio">
+        <span class="kpi-card-label">Consultorio Externo</span>
+        <span class="kpi-card-value" id="kpiConsultorio" style="color:var(--mod-consultorio);">0</span>
+        <small style="color:#64748b;font-size:11px;">Ambulatorio / Ocupacional / Ambiental</small>
+      </div>
+      <div class="kpi-card alerta">
+        <span class="kpi-card-label">Casos Críticos</span>
+        <span class="kpi-card-value" id="kpiCriticos" style="color:var(--sem-rojo-fg);">0</span>
+        <small style="color:#64748b;font-size:11px;">PSS 3-4 / POP Grave</small>
+      </div>
+    </div>
+
+    <!-- PESTAÑAS DE FILTRADO RÁPIDO POR MODALIDAD -->
+    <div class="modality-quick-tabs" role="tablist" aria-label="Pestañas de Filtrado Rápido">
+      <button type="button" class="modality-quick-tab active" data-mod="" id="tabTodos" role="tab">
+        <span>Todos los Casos</span>
+        <span class="tab-badge" id="tabCountTodos">0</span>
+      </button>
+      <button type="button" class="modality-quick-tab" data-mod="interconsulta" id="tabInter" role="tab">
+        <span>🏥 Interconsulta</span>
+        <span class="tab-badge" id="tabCountInter">0</span>
+      </button>
+      <button type="button" class="modality-quick-tab" data-mod="teleinterconsulta" id="tabTele" role="tab">
+        <span>📞 Teleinterconsulta</span>
+        <span class="tab-badge" id="tabCountTele">0</span>
+      </button>
+      <button type="button" class="modality-quick-tab" data-mod="consultorio" id="tabConsult" role="tab">
+        <span>🩺 Consultorio Externo</span>
+        <span class="tab-badge" id="tabCountConsult">0</span>
+      </button>
+    </div>
+
+    <!-- BUSCADOR INTEGRADO EN VIVO Y HERRAMIENTAS -->
+    <div class="filter-bar">
+      <div class="filter-item filter-search">
+        <label for="filtroTexto">Búsqueda Inmediata por DNI / Documento, Nombres/Apellidos o N° Historia Clínica (HC)</label>
+        <div style="position:relative;display:flex;align-items:center;">
+          <input type="text" id="filtroTexto" class="form-control" placeholder="Buscar por DNI (8 dígitos), Nombres/Apellidos del paciente o N° Historia Clínica..." autocomplete="off">
+          <button type="button" id="btnLimpiarBusqueda" style="position:absolute;right:8px;background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;display:none;line-height:1;" title="Limpiar búsqueda">&times;</button>
+        </div>
+      </div>
+      <div class="filter-item" style="max-width:180px;">
+        <label for="filtroSeveridad">Severidad Clínica</label>
+        <select id="filtroSeveridad" class="form-control">
+          <option value="">Todas las severidades</option>
+          <option value="critico">Grave / Crítica (PSS 3-4 / POP Grave)</option>
+          <option value="moderado">Moderada (PSS 2 / POP Mod)</option>
+          <option value="leve">Leve (PSS 0-1 / POP Leve)</option>
+        </select>
+      </div>
+      <div class="filter-item" style="min-width:auto;margin-top:auto;">
+        <div class="btn-group">
+          <button type="button" id="btnExportarCsv" class="btn btn-secondary btn-sm" title="Descargar matriz consolidada en CSV compatible con Microsoft Excel">
+            📊 Exportar a Excel (CSV)
+          </button>
+          <button type="button" id="btnExportarJson" class="btn btn-secondary btn-sm" title="Descargar base estructurada completa en JSON">
+            📦 Descargar Respaldo JSON
+          </button>
+          <button type="button" id="btnActualizarTabla" class="btn btn-secondary btn-sm" title="Refrescar lista desde la base de datos">
+            🔄
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla Unificada de Casos -->
+    <div class="table-responsive">
+      <table class="table-clinical" id="tablaCasos">
+        <thead>
+          <tr>
+            <th style="width:125px;">Fecha / ID</th>
+            <th style="width:170px;">Modalidad y Destino PDF</th>
+            <th>Paciente (Filiación / DNI)</th>
+            <th>Agente Tóxico / Diagnóstico CIE-10</th>
+            <th style="width:145px;">Severidad Escala</th>
+            <th>Médico Evaluador</th>
+            <th style="width:230px;text-align:center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyCasos">
+          <tr>
+            <td colspan="7" style="text-align:center;padding:26px;color:#64748b;">
+              Cargando registros hospitalarios...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#64748b;flex-wrap:wrap;gap:8px;">
+      <span id="labelConteoFiltrados">Mostrando 0 casos</span>
+      <span>Base Operativa Unificada: <code>localStorage[HNCH_TOX_OPERATIONAL_DB]</code> + Microservicio Local (:8765)</span>
+    </div>
+
+  </div>
+
+  <!-- MODAL: FICHA CLÍNICA COMPLETA Y ESCALAS CALCULADAS ("👁️ Ver Ficha") -->
+  <div class="modal-backdrop" id="modalFicha">
+    <div class="modal-dialog" style="max-width:880px;">
+      <div class="modal-header">
+        <h3 id="modalFichaTitulo">Ficha Clínica Toxicológica Integral</h3>
+        <button type="button" class="btn-close" id="btnCerrarModalFicha">&times;</button>
+      </div>
+      <div class="modal-body" id="modalFichaCuerpo">
+        <!-- Contenido dinámico generado al abrir la ficha -->
+      </div>
+      <div class="modal-footer">
+        <span id="modalFichaPdfRuta" style="margin-right:auto;font-size:11.5px;color:#475569;"></span>
+        <button type="button" class="btn btn-primary" id="btnFichaEmitirPdf">
+          📄 Ver / Reimprimir PDF
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnFichaVerTimeline">
+          📈 Ver Historial DNI
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnCerrarModalFicha2">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Línea de Tiempo Longitudinal del Paciente -->
+  <div class="modal-backdrop" id="modalTimeline">
+    <div class="modal-dialog" style="max-width:850px;">
+      <div class="modal-header">
+        <h3 id="modalTimelineTitulo">Línea de Tiempo del Paciente</h3>
+        <button type="button" class="btn-close" id="btnCerrarModalTimeline">&times;</button>
+      </div>
+      <div class="modal-body" id="modalTimelineCuerpo">
+        <!-- Contenido generado por BuscadorDNI -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnCerrarModalTimeline2">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts del Núcleo Compartido -->
+  <script src="../js/catalogo_cie10.js"></script>
+  <script src="../js/calculadoras_clinicas.js"></script>
+  <script src="../js/motor_almacenamiento.js"></script>
+  <script src="../js/buscador_dni.js"></script>
+
+  <script>
+    "use strict";
+
+    let todosLosCasos = [];
+    let casosFiltrados = [];
+    let modalidadActiva = ""; // "" = Todos, "interconsulta", "teleinterconsulta", "consultorio"
+    let casoSeleccionado = null;
+
+    document.addEventListener("DOMContentLoaded", function () {
+      cargarDatos();
+      verificarServicioLocal();
+      configurarEventos();
+
+      // Suscripción reactiva ante cambios en almacenamiento
+      MotorAlmacenamiento.suscribirCambios(function (nuevosCasos) {
+        todosLosCasos = nuevosCasos;
+        aplicarFiltros();
+      });
+
+      // Auto-filtro por parámetro en la URL (?buscar=... o ?dni=... o ?mod=...)
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const qParam = urlParams.get("buscar") || urlParams.get("dni") || urlParams.get("q");
+        const modParam = urlParams.get("mod");
+        if (modParam) {
+          modalidadActiva = modParam;
+          document.querySelectorAll(".modality-quick-tab").forEach(t => {
+            t.classList.toggle("active", t.dataset.mod === modParam);
+          });
+        }
+        if (qParam) {
+          const inp = document.getElementById("filtroTexto");
+          if (inp) {
+            inp.value = qParam;
+            const btnLimpiar = document.getElementById("btnLimpiarBusqueda");
+            if (btnLimpiar) btnLimpiar.style.display = "block";
+          }
+        }
+        if (qParam || modParam) {
+          aplicarFiltros();
+        }
+      } catch (e) {
+        console.warn("Auto-filtro URL:", e);
+      }
+    });
+
+    function cargarDatos() {
+      todosLosCasos = MotorAlmacenamiento.obtenerCasos();
+      aplicarFiltros();
+    }
+
+    function verificarServicioLocal() {
+      const badge = document.getElementById("servicioEstadoBadge");
+      if (badge) {
+        badge.className = "badge sem-verde";
+        badge.style.background = "#dcfce7";
+        badge.style.color = "#166534";
+        badge.style.borderColor = "#bbf7d0";
+        badge.style.fontWeight = "700";
+        badge.textContent = "🟢 Sistema Web Autónomo (Sin instalación)";
+      }
+    }
+
+    /**
+     * Clasifica de forma consistente la modalidad del registro
+     */
+    function clasificarModalidadRegistro(m) {
+      const str = String(m || "").toLowerCase();
+      if (str.includes("tele")) return "teleinterconsulta";
+      if (str.includes("consultorio") || str.includes("ambulatorio")) return "consultorio";
+      return "interconsulta";
+    }
+
+    /**
+     * Normaliza un texto removiendo acentos y espacios adicionales para búsqueda predictiva
+     */
+    function normalizarBusqueda(txt) {
+      return String(txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function configurarEventos() {
+      // 1. Pestañas de filtrado rápido por modalidad
+      document.querySelectorAll(".modality-quick-tab").forEach(tab => {
+        tab.addEventListener("click", function () {
+          document.querySelectorAll(".modality-quick-tab").forEach(t => t.classList.remove("active"));
+          this.classList.add("active");
+          modalidadActiva = this.dataset.mod || "";
+          aplicarFiltros();
+        });
+      });
+
+      // 2. Buscador integrado en vivo (reactivo ante cualquier pulsación)
+      const inputBuscador = document.getElementById("filtroTexto");
+      const btnLimpiar = document.getElementById("btnLimpiarBusqueda");
+
+      inputBuscador.addEventListener("input", function () {
+        btnLimpiar.style.display = this.value ? "block" : "none";
+        aplicarFiltros();
+      });
+
+      inputBuscador.addEventListener("keyup", function (e) {
+        if (e.key === "Escape") {
+          this.value = "";
+          btnLimpiar.style.display = "none";
+          aplicarFiltros();
+        }
+      });
+
+      btnLimpiar.addEventListener("click", function () {
+        inputBuscador.value = "";
+        btnLimpiar.style.display = "none";
+        inputBuscador.focus();
+        aplicarFiltros();
+      });
+
+      // Filtro de severidad y actualización manual
+      document.getElementById("filtroSeveridad").addEventListener("change", aplicarFiltros);
+      document.getElementById("btnActualizarTabla").addEventListener("click", cargarDatos);
+
+      // Exportación avanzada
+      document.getElementById("btnExportarCsv").addEventListener("click", () => MotorAlmacenamiento.descargarMatrizCsv());
+      document.getElementById("btnExportarJson").addEventListener("click", () => MotorAlmacenamiento.descargarRespaldoJson());
+
+      // Botón imprimir/ver PDF dentro de la Ficha Clínica
+      document.getElementById("btnFichaEmitirPdf").addEventListener("click", async function () {
+        if (!casoSeleccionado) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "Generando PDF...";
+        const res = await MotorAlmacenamiento.imprimirOExportarPdfCaso(casoSeleccionado);
+        btn.disabled = false;
+        btn.textContent = "📄 Ver / Reimprimir PDF";
+
+        if (res && res.ok) {
+          if (res.metodo === "microservicio") {
+            mostrarToast(`PDF generado en: ${res.subcarpeta}/${res.nombre}`, "success");
+          }
+        } else {
+          alert(`No se pudo procesar el PDF:\n${res.error || "Error desconocido"}`);
+        }
+      });
+
+      // Ver línea de tiempo desde la Ficha
+      document.getElementById("btnFichaVerTimeline").addEventListener("click", function () {
+        if (!casoSeleccionado) return;
+        const doc = casoSeleccionado.dni_paciente || casoSeleccionado.dni || casoSeleccionado.historia_clinica;
+        cerrarModalFicha();
+        verTimelinePaciente(doc);
+      });
+
+      // Cierres de modales
+      document.getElementById("btnCerrarModalFicha").addEventListener("click", cerrarModalFicha);
+      document.getElementById("btnCerrarModalFicha2").addEventListener("click", cerrarModalFicha);
+      document.getElementById("btnCerrarModalTimeline").addEventListener("click", cerrarModalTimeline);
+      document.getElementById("btnCerrarModalTimeline2").addEventListener("click", cerrarModalTimeline);
+    }
+
+    /**
+     * Aplica los filtros reactivos en vivo: pestaña de modalidad + texto + severidad
+     */
+    function aplicarFiltros() {
+      const q = normalizarBusqueda(document.getElementById("filtroTexto").value);
+      const sev = document.getElementById("filtroSeveridad").value;
+
+      casosFiltrados = todosLosCasos.filter(c => {
+        const modClasif = clasificarModalidadRegistro(c.modalidad);
+
+        // 1. Filtro por pestaña de modalidad
+        if (modalidadActiva && modClasif !== modalidadActiva) {
+          return false;
+        }
+
+        // 2. Buscador inmediato por: 1) DNI / Documento, 2) Nombres y Apellidos, 3) N° Historia Clínica (HC), Diagnóstico y Agente
+        if (q) {
+          const dni = normalizarBusqueda(c.dni_paciente || c.dni || c.numero_documento || c.documento_identidad || c.numero_doc);
+          const nom = normalizarBusqueda(c.nombre_paciente || c.nombres_apellidos || c.paciente || c.apellidos_nombres);
+          const hc = normalizarBusqueda(c.historia_clinica || c.numero_historia_clinica || c.hc || c.historiaClinica);
+          const dx1 = normalizarBusqueda(c.diagnostico_1);
+          const dx2 = normalizarBusqueda(c.diagnostico_2);
+          const dx3 = normalizarBusqueda(c.diagnostico_3);
+          const cie1 = normalizarBusqueda(c.cie10_1);
+          const cie2 = normalizarBusqueda(c.cie10_2);
+          const tox = normalizarBusqueda(c.agente_principal);
+          const id = normalizarBusqueda(c.case_id);
+
+          const coincide = dni.includes(q) ||
+                           nom.includes(q) ||
+                           hc.includes(q) ||
+                           dx1.includes(q) ||
+                           dx2.includes(q) ||
+                           dx3.includes(q) ||
+                           cie1.includes(q) ||
+                           cie2.includes(q) ||
+                           tox.includes(q) ||
+                           id.includes(q);
+
+          if (!coincide) return false;
+        }
+
+        // 3. Filtro de severidad clínica
+        if (sev) {
+          const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+          const pop = parseInt(String(c.pop_score || ""), 10);
+          if (sev === "critico" && pss < 3 && pop < 8) return false;
+          if (sev === "moderado" && pss !== 2 && (pop < 4 || pop > 7)) return false;
+          if (sev === "leve" && pss > 1) return false;
+        }
+
+        return true;
+      });
+
+      actualizarConteos();
+      renderizarTabla();
+    }
+
+    /**
+     * Actualiza los contadores de cada pestaña y de los KPIs en tiempo real
+     */
+    function actualizarConteos() {
+      let cInter = 0, cTele = 0, cConsult = 0, cCrit = 0;
+
+      todosLosCasos.forEach(c => {
+        const m = clasificarModalidadRegistro(c.modalidad);
+        if (m === "teleinterconsulta") cTele++;
+        else if (m === "consultorio") cConsult++;
+        else cInter++;
+
+        const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+        const pop = parseInt(String(c.pop_score || ""), 10);
+        if (pss >= 3 || pop >= 8) cCrit++;
+      });
+
+      // Tarjetas KPIs
+      document.getElementById("kpiTotalCasos").textContent = todosLosCasos.length;
+      document.getElementById("kpiInterconsultas").textContent = cInter;
+      document.getElementById("kpiTeleinterconsultas").textContent = cTele;
+      document.getElementById("kpiConsultorio").textContent = cConsult;
+      document.getElementById("kpiCriticos").textContent = cCrit;
+
+      // Badges en las 4 Pestañas Rápidas
+      document.getElementById("tabCountTodos").textContent = todosLosCasos.length;
+      document.getElementById("tabCountInter").textContent = cInter;
+      document.getElementById("tabCountTele").textContent = cTele;
+      document.getElementById("tabCountConsult").textContent = cConsult;
+    }
+
+    /**
+     * Renderiza la tabla de casos con botones de acción por fila:
+     * - "👁️ Ver Ficha"
+     * - "📄 Ver PDF"
+     */
+    function renderizarTabla() {
+      const tbody = document.getElementById("tbodyCasos");
+      tbody.innerHTML = "";
+
+      if (casosFiltrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:#64748b;">No se encontraron registros de atención con los filtros actuales.</td></tr>`;
+        document.getElementById("labelConteoFiltrados").textContent = "Mostrando 0 casos";
+        return;
+      }
+
+      casosFiltrados.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.className = "row-clickable";
+
+        const modClasif = clasificarModalidadRegistro(c.modalidad);
+        let badgeMod = "badge-interconsulta";
+        let modEtiqueta = c.modalidad || "Interconsulta Hospitalaria";
+        let carpetaDestino = "Interconsulta/Generación PDF Interconsulta/";
+
+        if (modClasif === "teleinterconsulta") {
+          badgeMod = "badge-teleinterconsulta";
+          carpetaDestino = "Teleinterconsulta/Generación PDF Teleinterconsulta/";
+        } else if (modClasif === "consultorio") {
+          badgeMod = "badge-consultorio";
+          carpetaDestino = "Consultorio Externo/Generación PDF Consultorio Externo/";
+        }
+
+        // Severidad
+        const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+        let sevClass = "sem-verde";
+        let sevTexto = "Leve / PSS 0-1";
+        if (pss === 2) { sevClass = "sem-amarillo"; sevTexto = "Moderado / PSS 2"; }
+        else if (pss >= 3) { sevClass = "sem-rojo"; sevTexto = `Grave / PSS ${pss}`; }
+
+        const fechaCorta = c.fecha_hora_registro ? new Date(c.fecha_hora_registro).toLocaleDateString("es-PE") : "—";
+        const idCorto = String(c.case_id || "ID").split("-").slice(-2).join("-");
+        const docPrincipal = c.dni_paciente || c.dni || c.historia_clinica || "—";
+
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:700;color:var(--hnch-navy);">${fechaCorta}</div>
+            <div style="font-size:10px;color:#64748b;font-family:var(--font-mono);">${idCorto}</div>
+          </td>
+          <td>
+            <span class="badge ${badgeMod}">${modEtiqueta}</span>
+            <span class="dest-folder-tag" title="Carpeta física asignada">${carpetaDestino}</span>
+          </td>
+          <td>
+            <div style="font-weight:700;color:#1e293b;">${c.nombre_paciente || "Sin nombre registrado"}</div>
+            <div style="font-size:11.5px;color:#475569;">
+              DNI/HC: <b>${docPrincipal}</b> · ${c.edad_anios ? c.edad_anios + "a" : ""} ${c.sexo ? "/ " + c.sexo : ""}
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:700;color:#17365d;">${c.agente_principal || "Agente no registrado"}</div>
+            <div style="font-size:11.5px;color:#475569;">${c.diagnostico_1 || "—"} ${c.cie10_1 ? `<b>[${c.cie10_1}]</b>` : ""}</div>
+          </td>
+          <td><span class="badge ${sevClass}">${sevTexto}</span></td>
+          <td style="font-size:11.5px;color:#334155;">${c.medico_unidad_evaluador || c.medico_solicitante || "CIAT HNCH"}</td>
+          <td style="text-align:center;">
+            <div class="btn-group" style="justify-content:center;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm btn-action-ficha" onclick="event.stopPropagation(); verFichaCaso('${c.case_id}')" title="Desplegar resumen clínico completo y escalas calculadas">
+                👁️ Ver Ficha
+              </button>
+              <button type="button" class="btn btn-primary btn-sm btn-action-pdf" onclick="event.stopPropagation(); verPdfCaso('${c.case_id}')" title="Abrir o solicitar reimpresión del PDF en su carpeta de origen">
+                📄 Ver PDF
+              </button>
+            </div>
+          </td>
+        `;
+
+        // Al hacer clic en la fila se abre la Ficha Clínica
+        tr.addEventListener("click", () => verFichaCaso(c.case_id));
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("labelConteoFiltrados").textContent = `Mostrando ${casosFiltrados.length} de ${todosLosCasos.length} caso(s)`;
+    }
+
+    /* ==========================================================================
+       ACCIONES POR CASO: VER FICHA CLÍNICA Y VER PDF
+       ========================================================================== */
+
+    /**
+     * Despliega el resumen clínico completo y las escalas calculadas
+     */
+    window.verFichaCaso = function (caseId) {
+      const caso = MotorAlmacenamiento.obtenerCasoPorId(caseId);
+      if (!caso) {
+        alert("No se encontró el registro seleccionado.");
+        return;
+      }
+
+      casoSeleccionado = caso;
+      const subcarpeta = MotorAlmacenamiento.obtenerSubcarpetaPdf(caso.modalidad);
+
+      document.getElementById("modalFichaTitulo").textContent = `Ficha Clínica: ${caso.nombre_paciente || "Sin nombre"} — [${caso.modalidad || "Interconsulta"}]`;
+      document.getElementById("modalFichaPdfRuta").innerHTML = `📁 Carpeta de origen PDF: <code>${subcarpeta}/</code>`;
+
+      // Formateo de Signos Vitales
+      const pa = (caso.pas || caso.pad) ? `${caso.pas || "—"}/${caso.pad || "—"} mmHg` : "—";
+      const fc = caso.fc ? `${caso.fc} lpm` : "—";
+      const fr = caso.fr ? `${caso.fr} rpm` : "—";
+      const spo2 = caso.spo2 ? `${caso.spo2}%` : "—";
+      const temp = caso.temperatura ? `${caso.temperatura} °C` : "—";
+      const gcs = caso.gcs ? `${caso.gcs}/15` : "—";
+
+      // Escala PSS
+      const pssScore = caso.pss_puntaje_calculado !== undefined ? caso.pss_puntaje_calculado : (caso.pss || "—");
+      const pssDesc = caso.pss_descripcion_calculada || (pssScore >= 3 ? "Severidad Grave / Amenaza Vital" : pssScore == 2 ? "Severidad Moderada" : "Severidad Leve o Nula");
+
+      // Escala POP
+      const popScore = caso.pop_score !== undefined ? caso.pop_score : "—";
+      const popSev = caso.pop_severidad || (popScore !== "—" ? (popScore >= 8 ? "Grave" : popScore >= 4 ? "Moderada" : "Leve") : "No evaluada");
+
+      // Escala SAD PERSONS
+      const sadScore = caso.sad_persons_score !== undefined ? caso.sad_persons_score : "—";
+      const sadNivel = caso.sad_persons_nivel || "No evaluada";
+      const sadFactores = caso.sad_persons_factores_presentes || "Ninguno reportado";
+
+      // Escala IMC
+      const imcVal = caso.imc_ce || (caso.peso_kg_ce && caso.talla_m_ce ? (caso.peso_kg_ce / Math.pow(caso.talla_m_ce, 2)).toFixed(1) : null);
+
+      const html = `
+        <div style="font-size:13px;line-height:1.5;">
+          
+          <!-- Banner Superior de Filiación -->
+          <div style="background:#f1f5f9;padding:12px 14px;border-radius:8px;margin-bottom:12px;border-left:5px solid var(--hnch-navy);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <div>
+                <b style="font-size:15px;color:var(--hnch-navy);">${caso.nombre_paciente || "Sin nombre registrado"}</b>
+                <div style="color:#475569;margin-top:2px;">
+                  DNI: <b>${caso.dni_paciente || caso.dni || "—"}</b> · HC: <b>${caso.historia_clinica || "—"}</b> · 
+                  Edad: <b>${caso.edad_anios ? caso.edad_anios + " años" : "—"}</b> · Sexo: <b>${caso.sexo || "—"}</b>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge" style="background:#17365d;color:#fff;font-size:11px;">${caso.modalidad || "Interconsulta"}</span>
+                <div style="font-size:11px;color:#64748b;margin-top:4px;">ID: <code>${caso.case_id || "—"}</code></div>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:#475569;margin-top:6px;border-top:1px solid #e2e8f0;padding-top:4px;">
+              <b>Procedencia:</b> ${caso.procedencia_paciente || "—"} · 
+              <b>Familiar a cargo:</b> ${caso.familiar_a_cargo || "—"} (${caso.parentesco_familiar_cargo || "Familiar"}) - Cel: ${caso.celular_familiar_cargo || "—"} · 
+              <b>Médico solicitante:</b> ${caso.medico_solicitante || "—"}
+            </div>
+          </div>
+
+          <!-- 1. Exposición Toxicológica y Signos Vitales -->
+          <div class="ficha-seccion-titulo">🧪 1. Exposición Toxicológica y Funciones Vitales</div>
+          <table class="table-clinical" style="margin-bottom:8px;font-size:12px;">
+            <tr>
+              <th style="width:25%;background:#f8fafc;">Agente Principal:</th>
+              <td><b>${caso.agente_principal || "—"}</b> (Grupo: ${caso.grupo_toxico || "—"})</td>
+              <th style="width:25%;background:#f8fafc;">Vía / Intención:</th>
+              <td>${caso.via || "—"} / ${caso.intencionalidad || "—"}</td>
+            </tr>
+            <tr>
+              <th style="background:#f8fafc;">Tiempo Exposición:</th>
+              <td>${caso.tiempo_exposicion_h ? caso.tiempo_exposicion_h + " horas" : "—"}</td>
+              <th style="background:#f8fafc;">Fecha y Hora:</th>
+              <td>${caso.fecha_hora_registro || "—"}</td>
+            </tr>
+            <tr>
+              <th style="background:#f8fafc;">Funciones Vitales:</th>
+              <td colspan="3">
+                PA: <b>${pa}</b> · FC: <b>${fc}</b> · FR: <b>${fr}</b> · SatO₂: <b>${spo2}</b> · T°: <b>${temp}</b> · Glasgow: <b>${gcs}</b>
+              </td>
+            </tr>
+          </table>
+
+          <!-- 2. Escalas Clínicas Calculadas -->
+          <div class="ficha-seccion-titulo">📐 2. Escalas Clínicas Automatizadas</div>
+          <div class="ficha-escalas-grid">
+            
+            <div class="ficha-escala-box destacada">
+              <div class="ficha-escala-titulo">Escala PSS (Severidad)</div>
+              <div class="ficha-escala-valor">Grado ${pssScore}</div>
+              <div class="ficha-escala-detalle">${pssDesc}</div>
+            </div>
+
+            <div class="ficha-escala-box destacada">
+              <div class="ficha-escala-titulo">Escala POP (Organofosforados)</div>
+              <div class="ficha-escala-valor">${popScore !== "—" ? popScore + " pts — " + popSev : "No aplica"}</div>
+              <div class="ficha-escala-detalle">Estratificación Peradeniya</div>
+            </div>
+
+            <div class="ficha-escala-box destacada">
+              <div class="ficha-escala-titulo">Escala SAD PERSONS</div>
+              <div class="ficha-escala-valor">${sadScore !== "—" ? sadScore + " pts — " + sadNivel : sadNivel}</div>
+              <div class="ficha-escala-detalle">Factores: ${sadFactores}</div>
+            </div>
+
+            ${imcVal ? `
+            <div class="ficha-escala-box destacada">
+              <div class="ficha-escala-titulo">Índice Masa Corporal (IMC)</div>
+              <div class="ficha-escala-valor">${imcVal} kg/m²</div>
+              <div class="ficha-escala-detalle">Talla: ${caso.talla_m_ce || "—"} m · Peso: ${caso.peso_kg_ce || "—"} kg</div>
+            </div>` : ""}
+
+          </div>
+
+          <!-- 3. Diagnósticos CIE-10 y Conducta -->
+          <div class="ficha-seccion-titulo">📋 3. Diagnóstico CIE-10 y Conducta Médica</div>
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;margin-bottom:8px;">
+            <div style="margin-bottom:4px;">
+              <b>Dx 1 (Principal):</b> ${caso.diagnostico_1 || "—"} 
+              ${caso.cie10_1 ? `<span class="badge sem-verde" style="font-size:11px;">${caso.cie10_1}</span>` : ""} 
+              (${caso.certeza_dx_1 || "Presuntivo"})
+            </div>
+            ${caso.diagnostico_2 ? `
+            <div style="margin-bottom:4px;">
+              <b>Dx 2:</b> ${caso.diagnostico_2} 
+              ${caso.cie10_2 ? `<span class="badge sem-verde" style="font-size:11px;">${caso.cie10_2}</span>` : ""} 
+              (${caso.certeza_dx_2 || "Presuntivo"})
+            </div>` : ""}
+            <div style="margin-top:6px;padding-top:4px;border-top:1px dashed #e2e8f0;">
+              <b>Recomendación Principal:</b> ${caso.recomendacion_principal || "Monitoreo y soporte vital."}<br>
+              ${caso.recomendacion_secundaria ? `<b>Recomendación Secundaria:</b> ${caso.recomendacion_secundaria}<br>` : ""}
+              <b>Destino Final:</b> ${caso.destino_final || caso.recomendacion_principal || "Observación en servicio de origen"}<br>
+              <b>Médico Evaluador:</b> ${caso.medico_unidad_evaluador || "CIAT HNCH"}
+            </div>
+          </div>
+
+          <!-- 4. Archivo Físico y PDF -->
+          <div style="background:#eef4fb;border:1px solid #94b8db;padding:8px 12px;border-radius:6px;font-size:12px;">
+            📄 <b>Destino del Documento PDF:</b> Este caso está enlazado a la carpeta física institucional:
+            <code>${subcarpeta}/</code>.
+          </div>
+
+        </div>
+      `;
+
+      document.getElementById("modalFichaCuerpo").innerHTML = html;
+      document.getElementById("modalFicha").classList.add("show");
+    };
+
+    /**
+     * Abre o solicita la reimpresión del PDF correspondiente según su modalidad y carpeta de origen
+     */
+    window.verPdfCaso = async function (caseId) {
+      const caso = MotorAlmacenamiento.obtenerCasoPorId(caseId);
+      if (!caso) {
+        alert("No se encontró el registro solicitado.");
+        return;
+      }
+
+      const subcarpeta = MotorAlmacenamiento.obtenerSubcarpetaPdf(caso.modalidad);
+      mostrarToast(`Solicitando PDF en: ${subcarpeta}/...`, "info");
+
+      const res = await MotorAlmacenamiento.imprimirOExportarPdfCaso(caso);
+      if (res && res.ok) {
+        if (res.metodo === "microservicio") {
+          mostrarToast(`PDF generado y archivado en:\n${res.subcarpeta}/${res.nombre}`, "success");
+        } else {
+          mostrarToast("Ventana de impresión del navegador iniciada.", "success");
+        }
+      } else {
+        alert(`No se pudo generar el documento PDF:\n${res?.error || "Error al procesar el archivo"}`);
+      }
+    };
+
+    /**
+     * Despliega la línea de tiempo longitudinal por DNI / HC
+     */
+    window.verTimelinePaciente = function (doc) {
+      if (!doc || doc === "—") {
+        alert("El paciente seleccionado no tiene documento DNI o Historia Clínica registrada.");
+        return;
+      }
+      const perfil = BuscadorDNI.buscar(doc);
+      if (!perfil) {
+        alert("No se encontraron atenciones adicionales registradas para este documento.");
+        return;
+      }
+
+      document.getElementById("modalTimelineTitulo").textContent = `Línea de Tiempo Toxicológica: ${perfil.nombreCompleto} (DNI/HC: ${doc})`;
+      document.getElementById("modalTimelineCuerpo").innerHTML = BuscadorDNI.renderizarLineaTiempoHtml(perfil);
+      document.getElementById("modalTimeline").classList.add("show");
+    };
+
+    function cerrarModalFicha() {
+      document.getElementById("modalFicha").classList.remove("show");
+      casoSeleccionado = null;
+    }
+
+    function cerrarModalTimeline() {
+      document.getElementById("modalTimeline").classList.remove("show");
+    }
+
+    function mostrarToast(mensaje, tipo = "success") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${tipo}`;
+      toast.style.position = "fixed";
+      toast.style.bottom = "20px";
+      toast.style.right = "20px";
+      toast.style.zIndex = "99999";
+      toast.innerHTML = `<span>${mensaje}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3800);
+    }
+
+  </script>
+</body>
+</html>

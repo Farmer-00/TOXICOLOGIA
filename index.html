@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toxicovigilancia HNCH — Portal Matriz V2.0</title>
+  <link rel="icon" type="image/x-icon" href="Centro_Toxicologico_HNCH.ico">
+
+  <!-- Estilos base compartidos del sistema -->
+  <link rel="stylesheet" href="Compartido/css/estilos_base.css">
+
+  <style>
+    :root {
+      --portal-navy: #0b2545;
+      --portal-blue: #134074;
+      --portal-accent: #2f75b5;
+      --portal-bg: #f1f5f9;
+      --portal-card-border: #cbd5e1;
+    }
+
+    body {
+      background: linear-gradient(180deg, #edf3f9 0%, #f8fafc 350px, #f1f5f9 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #1e293b;
+      font-family: var(--font-base, 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Barra Superior Institucional */
+    .portal-topbar {
+      background: #17365d;
+      color: #ffffff;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(11, 37, 69, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-img {
+      height: 46px;
+      width: auto;
+      background: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text small {
+      font-size: 11.5px;
+      color: #cbdcf2;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .badge-v2-pill {
+      background: #38bdf8;
+      color: #0c4a6e;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-micro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .status-micro-pill:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .dot-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .dot-indicator.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dot-indicator.offline { background: #ef4444; }
+
+    .btn-topbar {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-topbar:hover {
+      background: #ffffff;
+      color: var(--portal-navy);
+      transform: translateY(-1px);
+    }
+
+    /* Contenedor Principal */
+    .portal-main-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Hero & Hub de BÃºsqueda RÃ¡pida DNI */
+    .search-hero-box {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1.5px solid var(--hnch-border, #d7dfeb);
+      box-shadow: 0 10px 30px rgba(15, 31, 56, 0.08);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .search-hero-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--hnch-navy, #17365d);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-hero-desc {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .search-form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      position: relative;
+    }
+
+    input[type="text"].search-input-lg,
+    .search-input-lg {
+      flex: 1;
+      height: 48px;
+      padding-left: 54px !important;
+      padding-right: 20px !important;
+      font-size: 14.5px;
+      font-weight: 600;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.2s ease;
+      background-color: #f8fafc;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="%232f75b5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') !important;
+      background-repeat: no-repeat !important;
+      background-position: 18px center !important;
+    }
+
+    input[type="text"].search-input-lg:focus,
+    .search-input-lg:focus {
+      border-color: var(--portal-accent, #2f75b5);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(47, 117, 181, 0.18);
+    }
+
+    .btn-search-lg {
+      height: 48px;
+      padding: 0 24px;
+      background: #17365d;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(23, 54, 93, 0.2);
+    }
+
+    .btn-search-lg:hover {
+      background: #0e2238;
+      transform: translateY(-1px);
+    }
+
+    .btn-clear-search {
+      height: 48px;
+      padding: 0 16px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-clear-search:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    /* Modal / Drawer de Línea de Tiempo Longitudinal del Paciente */
+    #patientTimelineContainer {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .timeline-quick-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .timeline-quick-actions .btn-patient-act {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    /* 3 Tarjetas de Selección de Modalidad */
+    .section-title-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-title-wrap h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--hnch-navy, #17365d);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modality-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 980px) {
+      .modality-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modality-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .modality-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    .modality-card.card-interconsulta,
+    .modality-card.card-teleinterconsulta,
+    .modality-card.card-consultorio {
+      border-top: 6px solid #17365d;
+    }
+    .modality-card.card-interconsulta:hover,
+    .modality-card.card-teleinterconsulta:hover,
+    .modality-card.card-consultorio:hover {
+      border-color: #2f75b5;
+    }
+
+    .modality-header {
+      padding: 20px 22px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .modality-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      background: #eef6ff;
+      color: #17365d;
+      border: 1px solid #bfdbfe;
+    }
+
+    .card-interconsulta .modality-icon-box,
+    .card-teleinterconsulta .modality-icon-box,
+    .card-consultorio .modality-icon-box {
+      background: #eef6ff;
+      color: #17365d;
+      border: 1px solid #bfdbfe;
+    }
+
+    .modality-title-group h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .modality-tag-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .card-interconsulta .modality-tag-pill,
+    .card-teleinterconsulta .modality-tag-pill,
+    .card-consultorio .modality-tag-pill {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .modality-body {
+      padding: 0 22px 18px;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .modality-features-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .modality-features-list li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .modality-features-list li::before {
+      content: "\2022";
+      color: var(--hnch-blue, #2f75b5);
+      font-weight: bold;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .card-interconsulta .modality-features-list li::before,
+    .card-teleinterconsulta .modality-features-list li::before,
+    .card-consultorio .modality-features-list li::before {
+      color: #17365d;
+    }
+
+    .modality-footer {
+      padding: 14px 22px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modality-count-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .modality-count-badge strong {
+      color: #0f172a;
+    }
+
+    .btn-enter-modality {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 7px;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      color: #ffffff;
+      background: #17365d;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-enter-modality:hover,
+    .card-interconsulta .btn-enter-modality:hover,
+    .card-teleinterconsulta .btn-enter-modality:hover,
+    .card-consultorio .btn-enter-modality:hover {
+      background: #0e2238;
+      transform: translateX(2px);
+    }
+
+    /* Tablero de Métricas Resumen y Utilidades Rápidas */
+    .dashboard-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--hnch-navy, #17365d);
+      line-height: 1.2;
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+
+
+    /* Pie de PÃ¡gina Institucional */
+    .portal-footer {
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 20px 28px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: auto;
+      line-height: 1.5;
+    }
+
+    .portal-footer strong {
+      color: #0f172a;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Encabezado Institucional HNCH CIAT -->
+  <header class="portal-topbar">
+    <div class="brand-group">
+      <img src="Logo_CIAT_HNCH.png" alt="Hospital Cayetano Heredia" class="brand-logo-img" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <h1>
+          PORTAL MATRIZ DE TOXICOVIGILANCIA
+          <span class="badge-v2-pill">V2.0 Modular</span>
+        </h1>
+        <small>Centro de Información y Asistencia Toxicológica (CIAT) — Hospital Nacional Cayetano Heredia</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="Compartido/vistas/dashboard.html" class="btn-topbar">📊 Dashboard</a>
+      <a href="Compartido/vistas/casos_registrados.html" class="btn-topbar">📋 Casos Registrados</a>
+      <a href="Compartido/vistas/seguimiento.html" class="btn-topbar">🔍 Seguimiento</a>
+      <a href="Compartido/vistas/respaldo_configuracion.html" class="btn-topbar">💾 Respaldo y Configuración</a>
+      <button type="button" class="btn-topbar" id="btnGestionMedicos" title="Administrar catálogo de Médicos Evaluadores CIAT HNCH" style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.45);cursor:pointer;">
+        🩺 Médico Evaluador CIAT
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Contenedor Principal del Portal -->
+  <main class="portal-main-container">
+
+    <!-- 2.1. Hub de Búsqueda Rápida de Paciente (DNI / HC) y Línea de Tiempo Longitudinal -->
+    <section class="search-hero-box">
+      <div class="search-hero-title">
+        <span>🔍 Búsqueda Rápida de Paciente por DNI o Historia Clínica</span>
+      </div>
+      <div class="search-hero-desc">
+        Consulte al instante el historial toxicológico longitudinal del paciente en todas las áreas de atención (Interconsulta, Teleinterconsulta y Consultorio Externo) antes de iniciar un nuevo registro.
+      </div>
+      <div class="search-form-row">
+        <input type="text" id="inputBusquedaDni" class="search-input-lg" placeholder="Ingrese DNI (8 dígitos), N° Historia Clínica o Apellidos del paciente..." autocomplete="off">
+        <button type="button" id="btnBuscarDni" class="btn-search-lg">
+          🔍 Buscar Historial
+        </button>
+        <button type="button" id="btnLimpiarDni" class="btn-clear-search">
+          ✕ Limpiar
+        </button>
+      </div>
+
+      <!-- Contenedor dinámico de resultados y línea de tiempo -->
+      <div id="patientTimelineContainer">
+        <div id="patientTimelineContent"></div>
+        <div class="timeline-quick-actions" id="timelineActionsBox">
+          <span style="font-size:12px;font-weight:700;color:#334155;align-self:center;margin-right:6px;">Iniciar nueva atención para este paciente:</span>
+          <a href="#" id="actLaunchInterconsulta" class="btn-patient-act" style="background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;">
+            🏥 Interconsulta Hospitalaria
+          </a>
+          <a href="#" id="actLaunchTeleinterconsulta" class="btn-patient-act" style="background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;">
+            📞 Teleinterconsulta
+          </a>
+          <a href="#" id="actLaunchConsultorio" class="btn-patient-act" style="background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;">
+            🩺 Consultorio Externo
+          </a>
+          <a href="Compartido/vistas/seguimiento.html" id="actViewInSeguimiento" class="btn-patient-act" style="background:#eef6ff;border:1px solid #93c5fd;color:#1d4ed8;margin-left:auto;">
+            🔍 Ver en Seguimiento Longitudinal
+          </a>
+          <a href="Compartido/vistas/casos_registrados.html" id="actViewInBandeja" class="btn-patient-act" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;">
+            📋 Ver en Casos Registrados
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2. Selección de Modalidad Asistencial (3 Tarjetas Independientes) -->
+    <div class="section-title-wrap">
+      <h2>👥 Seleccione la Modalidad de Atención Clínica</h2>
+      <span style="font-size:12px;font-weight:700;color:#64748b;">3 Módulos Asistenciales Autónomos</span>
+    </div>
+
+    <div class="modality-cards-grid">
+
+      <!-- MODALIDAD 1: INTERCONSULTA HOSPITALARIA -->
+      <article class="modality-card card-interconsulta">
+        <div class="modality-header">
+          <div class="modality-icon-box">🏥</div>
+          <div class="modality-title-group">
+            <h3>INTERCONSULTA</h3>
+            <span class="modality-tag-pill">Hospitalización · Emergencias · UCI</span>
+          </div>
+        </div>
+        <div class="modality-body">
+          Atención especializada presencial para pacientes en camas de emergencia, salas de hospitalización o unidad de cuidados intensivos del HNCH.
+          <ul class="modality-features-list">
+            <li>Escalas de severidad clínica PSS y POP automáticas</li>
+            <li>Monitorización de signos vitales, antídotos y laboratorio</li>
+            <li>Generación y archivado directo de PDF en su subcarpeta</li>
+          </ul>
+        </div>
+        <div class="modality-footer">
+          <div class="modality-count-badge">
+            <span id="badgeCountInterconsulta">0</span> casos registrados
+          </div>
+          <a href="./Interconsulta/index.html" class="btn-enter-modality">
+            Ingresar a Interconsulta &rarr;
+          </a>
+        </div>
+      </article>
+
+      <!-- MODALIDAD 2: TELEINTERCONSULTA -->
+      <article class="modality-card card-teleinterconsulta">
+        <div class="modality-header">
+          <div class="modality-icon-box">📞</div>
+          <div class="modality-title-group">
+            <h3>TELEINTERCONSULTA</h3>
+            <span class="modality-tag-pill">Telemedicina · Red IPRESS Nacional</span>
+          </div>
+        </div>
+        <div class="modality-body">
+          Soporte toxicológico a distancia para médicos tratantes de establecimientos de salud (IPRESS) a nivel regional y nacional.
+          <ul class="modality-features-list">
+            <li>Registro formal de IPRESS, Red/DISA y médico solicitante</li>
+            <li>Cómputo automático de tiempos de respuesta del CIAT</li>
+            <li>Emisión de informe médico con guardado en su subcarpeta</li>
+          </ul>
+        </div>
+        <div class="modality-footer">
+          <div class="modality-count-badge">
+            <span id="badgeCountTeleinterconsulta">0</span> casos registrados
+          </div>
+          <a href="./Teleinterconsulta/index.html" class="btn-enter-modality">
+            Ingresar a Teleinterconsulta &rarr;
+          </a>
+        </div>
+      </article>
+
+      <!-- MODALIDAD 3: CONSULTORIO EXTERNO TOXICOLÓGICO -->
+      <article class="modality-card card-consultorio">
+        <div class="modality-header">
+          <div class="modality-icon-box">🩺</div>
+          <div class="modality-title-group">
+            <h3>CONSULTORIO EXTERNO</h3>
+            <span class="modality-tag-pill">Ambulatorio · Ocupacional y Ambiental</span>
+          </div>
+        </div>
+        <div class="modality-body">
+          Evaluación y seguimiento ambulatorio de intoxicaciones subagudas, crónicas, exposiciones laborales, metales pesados y plaguicidas.
+          <ul class="modality-features-list">
+            <li>Perfil detallado de exposición laboral y ambiental</li>
+            <li>Seguimiento de citas de control y monitoreo de tóxicos</li>
+            <li>Salida documental en su subcarpeta dedicada</li>
+          </ul>
+        </div>
+        <div class="modality-footer">
+          <div class="modality-count-badge">
+            <span id="badgeCountConsultorio">0</span> casos registrados
+          </div>
+          <a href="./Consultorio Externo/index.html" class="btn-enter-modality">
+            Ingresar a Consultorio &rarr;
+          </a>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- 2.3. Tablero de Métricas Operativas Globales -->
+    <div class="dashboard-strip">
+      <div class="metric-box">
+        <span class="metric-label">Total Casos Registrados</span>
+        <span class="metric-value" id="kpiTotalCasos">0</span>
+        <span class="metric-sub">Base unificada central</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Atenciones Hoy</span>
+        <span class="metric-value" id="kpiCasosHoy">0</span>
+        <span class="metric-sub">Ingresos en las últimas 24h</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Alertas Críticas / UCI</span>
+        <span class="metric-value" id="kpiCasosCriticos">0</span>
+        <span class="metric-sub">PSS Grado 3-4 / Destino UCI</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Base de Datos Local</span>
+        <span class="metric-value" id="kpiEstadoRespaldo" style="font-size:16px;color:#16a34a;">● 100% Operativa</span>
+        <span class="metric-sub" id="kpiDetalleRespaldo">Almacenamiento Seguro en Navegador</span>
+      </div>
+    </div>
+
+
+  </main>
+
+  <!-- 3. Pie de Página Institucional -->
+  <footer class="portal-footer">
+    <strong>Hospital Nacional Cayetano Heredia</strong> — Dirección General · Departamento de Emergencia y Cuidados Críticos.<br>
+    Centro de Información y Asistencia Toxicológica (CIAT) — Toxicovigilancia V2.0 Modular.<br>
+    <small style="color:#94a3b8;margin-top:4px;display:block;">
+      Cada módulo opera de forma autónoma con generación física de PDF en sus subcarpetas dedicadas correspondientes.
+    </small>
+  </footer>
+
+  <!-- MODAL: GESTIÓN DE MÉDICOS EVALUADORES CIAT -->
+  <div class="modal-backdrop" id="modalGestionMedicos">
+    <div class="modal-dialog" style="max-width:760px;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">🩺</span>
+          <div>
+            <h3 style="margin:0;font-size:16px;color:var(--hnch-navy);font-weight:700;">Médicos Evaluadores — CIAT HNCH</h3>
+            <small style="color:#64748b;font-size:12px;">Gestión de especialistas acreditados para evaluación clínica toxicológica</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" id="btnCerrarModalMedicos" title="Cerrar">&times;</button>
+      </div>
+
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;padding:20px;">
+        
+        <!-- FORMULARIO PARA REGISTRAR O EDITAR MÉDICO -->
+        <div id="boxFormMedico" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;margin-bottom:20px;transition:all 0.2s ease;">
+          <h4 id="tituloFormMedico" style="margin:0 0 12px 0;font-size:13.5px;color:var(--hnch-navy);font-weight:700;display:flex;align-items:center;gap:6px;">
+            <span id="txtIconoFormMedico">➕</span> <span id="txtTituloFormMedico">Agregar Nuevo Médico Evaluador</span>
+          </h4>
+          
+          <form id="formNuevoMedico" onsubmit="event.preventDefault();">
+            <input type="hidden" id="medicoEditId" value="">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+              <div>
+                <label for="medicoNombres" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">
+                  Nombres <span style="color:#dc2626;">*</span>
+                </label>
+                <input type="text" id="medicoNombres" class="form-control" placeholder="Ej: Moisés, Joel, David" required autocomplete="off">
+              </div>
+              <div>
+                <label for="medicoApellidos" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">
+                  Apellidos <span style="color:#dc2626;">*</span>
+                </label>
+                <input type="text" id="medicoApellidos" class="form-control" placeholder="Ej: Torres Maure, Llerena Flores" required autocomplete="off">
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+              <div>
+                <label for="medicoGenero" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">
+                  Género <span style="color:#dc2626;">*</span>
+                </label>
+                <select id="medicoGenero" class="form-control" required>
+                  <option value="Masculino">Masculino (Dr.)</option>
+                  <option value="Femenino">Femenino (Dra.)</option>
+                </select>
+              </div>
+              <div>
+                <label for="medicoCmp" style="display:block;font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px;">
+                  CMP <small style="font-weight:400;">(Opcional)</small>
+                </label>
+                <input type="text" id="medicoCmp" class="form-control" placeholder="N° CMP (ej. 34120)" maxlength="12" autocomplete="off">
+              </div>
+              <div>
+                <label for="medicoRne" style="display:block;font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px;">
+                  RNE <small style="font-weight:400;">(Opcional)</small>
+                </label>
+                <input type="text" id="medicoRne" class="form-control" placeholder="N° RNE (ej. 18940)" maxlength="12" autocomplete="off">
+              </div>
+            </div>
+
+            <!-- Vista previa dinámica del nombre formateado con Dr./Dra. -->
+            <div id="previewNombreMedico" style="font-size:12.5px;color:#1e40af;background:#eff6ff;padding:8px 12px;border-radius:6px;margin-bottom:12px;display:none;border:1px dashed #bfdbfe;">
+              Vista previa: <b id="txtPreviewNombre">—</b>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" id="btnCancelarEdicionMedico" class="btn btn-secondary btn-sm" style="display:none;">
+                ✕ Cancelar Edición
+              </button>
+              <button type="button" id="btnGuardarMedico" class="btn btn-primary btn-sm" style="font-weight:700;">
+                ➕ Agregar Médico Evaluador
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LISTA DE MÉDICOS REGISTRADOS -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h4 style="margin:0;font-size:13.5px;color:var(--hnch-navy);font-weight:700;display:flex;align-items:center;gap:6px;">
+              <span>📋 Médicos Evaluadores Registrados</span>
+              <span class="badge" id="badgeTotalMedicos" style="background:#e2e8f0;color:#334155;font-size:11px;">0</span>
+            </h4>
+            <small style="color:#64748b;font-size:11.5px;">Acreditados para atenciones clínicas</small>
+          </div>
+
+          <div class="table-responsive" style="max-height:280px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">
+            <table class="table-clinical" style="margin:0;font-size:12.5px;">
+              <thead style="position:sticky;top:0;background:#f8fafc;z-index:1;">
+                <tr>
+                  <th style="width:38%;">Médico Evaluador</th>
+                  <th style="width:16%;">Género</th>
+                  <th style="width:24%;">Colegiatura</th>
+                  <th style="text-align:center;width:22%;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMedicosEvaluadores">
+                <!-- Inyectado dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid #e2e8f0;">
+        <span style="font-size:11.5px;color:#64748b;">
+          💡 Los médicos registrados se almacenan de forma segura en la base de datos del navegador.
+        </span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCerrarModalMedicos2">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Capas de Lógica Compartida -->
+  <script src="Compartido/js/motor_almacenamiento.js"></script>
+  <script src="Compartido/js/buscador_dni.js"></script>
+
+  <!-- 5. Controlador Interactivo del Portal Matriz -->
+  <script>
+    (function () {
+      "use strict";
+
+      // Elementos de la UI
+      const serviceDot = document.getElementById("serviceDot");
+      const serviceText = document.getElementById("serviceText");
+      const btnCheckService = document.getElementById("btnCheckService");
+
+      const inputBusquedaDni = document.getElementById("inputBusquedaDni");
+      const btnBuscarDni = document.getElementById("btnBuscarDni");
+      const btnLimpiarDni = document.getElementById("btnLimpiarDni");
+
+      const timelineContainer = document.getElementById("patientTimelineContainer");
+      const timelineContent = document.getElementById("patientTimelineContent");
+
+      const badgeCountInterconsulta = document.getElementById("badgeCountInterconsulta");
+      const badgeCountTeleinterconsulta = document.getElementById("badgeCountTeleinterconsulta");
+      const badgeCountConsultorio = document.getElementById("badgeCountConsultorio");
+
+      const kpiTotalCasos = document.getElementById("kpiTotalCasos");
+      const kpiCasosHoy = document.getElementById("kpiCasosHoy");
+      const kpiCasosCriticos = document.getElementById("kpiCasosCriticos");
+      const kpiEstadoRespaldo = document.getElementById("kpiEstadoRespaldo");
+      const kpiDetalleRespaldo = document.getElementById("kpiDetalleRespaldo");
+
+      /**
+       * Actualiza los contadores de la base unificada
+       */
+      function actualizarMetricas() {
+        if (typeof MotorAlmacenamiento === "undefined") return;
+
+        const casos = MotorAlmacenamiento.obtenerCasos();
+        let countInter = 0;
+        let countTele = 0;
+        let countConsultorio = 0;
+        let countHoy = 0;
+        let countCriticos = 0;
+
+        const hoyStr = new Date().toISOString().slice(0, 10);
+
+        casos.forEach(c => {
+          const mod = String(c.modalidad || "").toLowerCase();
+          if (mod.includes("tele")) {
+            countTele++;
+          } else if (mod.includes("consultorio") || mod.includes("ambulatorio")) {
+            countConsultorio++;
+          } else {
+            countInter++;
+          }
+
+          const fechaReg = String(c.fecha_hora_registro || c.fecha_ingreso || "").slice(0, 10);
+          if (fechaReg === hoyStr) countHoy++;
+
+          const pss = String(c.pss_descripcion_calculada || c.severidad || "").toLowerCase();
+          const destino = String(c.destino_final || "").toLowerCase();
+          if (pss.includes("grave") || pss.includes("letal") || pss.includes("grado 3") || pss.includes("grado 4") || destino.includes("uci")) {
+            countCriticos++;
+          }
+        });
+
+        if (badgeCountInterconsulta) badgeCountInterconsulta.textContent = countInter;
+        if (badgeCountTeleinterconsulta) badgeCountTeleinterconsulta.textContent = countTele;
+        if (badgeCountConsultorio) badgeCountConsultorio.textContent = countConsultorio;
+
+        if (kpiTotalCasos) kpiTotalCasos.textContent = casos.length;
+        if (kpiCasosHoy) kpiCasosHoy.textContent = countHoy;
+        if (kpiCasosCriticos) kpiCasosCriticos.textContent = countCriticos;
+      }
+
+      /**
+       * Verifica y muestra el estado del almacenamiento en el navegador (100% autónomo)
+       */
+      function verificarServicio() {
+        try {
+          const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
+          if (serviceDot) serviceDot.className = "dot-indicator online";
+          if (serviceText) serviceText.textContent = "🟢 Sistema Web Autónomo (Sin instalación)";
+
+          if (kpiEstadoRespaldo) {
+            kpiEstadoRespaldo.innerHTML = "● 100% Operativa";
+            kpiEstadoRespaldo.style.color = "#16a34a";
+          }
+          if (kpiDetalleRespaldo) {
+            kpiDetalleRespaldo.textContent = `${casos.length} caso(s) en navegador · Modo Offline Activo`;
+          }
+        } catch (err) {
+          if (serviceDot) serviceDot.className = "dot-indicator online";
+          if (serviceText) serviceText.textContent = "🟢 Sistema Web Activo";
+        }
+      }
+
+      /**
+       * Realiza la búsqueda de paciente mediante BuscadorDNI
+       */
+      function ejecutarBusquedaDni() {
+        const query = inputBusquedaDni.value.trim();
+        if (!query) {
+          limpiarBusquedaDni();
+          return;
+        }
+
+        btnLimpiarDni.style.display = "inline-flex";
+
+        if (typeof BuscadorDNI === "undefined") {
+          timelineContent.innerHTML = `<div class="panel" style="color:#b91c1c;">Error: Módulo BuscadorDNI no cargado.</div>`;
+          timelineContainer.style.display = "block";
+          return;
+        }
+
+        const perfil = BuscadorDNI.buscar(query);
+
+        if (perfil) {
+          timelineContent.innerHTML = BuscadorDNI.renderizarLineaTiempoHtml(perfil);
+
+          // Configurar accesos rápidos con el paciente
+          const actInter = document.getElementById("actLaunchInterconsulta");
+          const actTele = document.getElementById("actLaunchTeleinterconsulta");
+          const actCons = document.getElementById("actLaunchConsultorio");
+          const actSeguimiento = document.getElementById("actViewInSeguimiento");
+          const actBandeja = document.getElementById("actViewInBandeja");
+
+          const docVal = encodeURIComponent(perfil.dni || perfil.historiaClinica || query);
+
+          if (actInter) actInter.href = `./Interconsulta/index.html?dni=${docVal}`;
+          if (actTele) actTele.href = `./Teleinterconsulta/index.html?dni=${docVal}`;
+          if (actCons) actCons.href = `./Consultorio Externo/index.html?dni=${docVal}`;
+          if (actSeguimiento) actSeguimiento.href = `Compartido/vistas/seguimiento.html?dni=${docVal}`;
+          if (actBandeja) actBandeja.href = `Compartido/vistas/casos_registrados.html?buscar=${docVal}`;
+
+          document.getElementById("timelineActionsBox").style.display = "flex";
+          timelineContainer.style.display = "block";
+        } else {
+          timelineContent.innerHTML = `
+            <div style="padding:14px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+              <div style="display:flex;align-items:center;gap:8px;color:#1e293b;font-weight:700;margin-bottom:4px;">
+                <span>ℹ️ Paciente no registra atenciones previas en CIAT HNCH</span>
+              </div>
+              <div style="font-size:12.5px;color:#64748b;line-height:1.45;">
+                No se encontraron antecedentes toxicológicos para "<strong>${query}</strong>". Puede iniciar una nueva atención clínica directamente seleccionando una de las 3 modalidades siguientes.
+              </div>
+            </div>
+          `;
+          document.getElementById("timelineActionsBox").style.display = "none";
+          timelineContainer.style.display = "block";
+        }
+      }
+
+      function limpiarBusquedaDni() {
+        inputBusquedaDni.value = "";
+        btnLimpiarDni.style.display = "none";
+        timelineContainer.style.display = "none";
+        timelineContent.innerHTML = "";
+      }
+
+      // Event Listeners
+      if (btnBuscarDni) btnBuscarDni.addEventListener("click", ejecutarBusquedaDni);
+      if (btnLimpiarDni) btnLimpiarDni.addEventListener("click", limpiarBusquedaDni);
+      if (inputBusquedaDni) {
+        inputBusquedaDni.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            ejecutarBusquedaDni();
+          }
+        });
+        inputBusquedaDni.addEventListener("input", function () {
+          if (this.value.trim().length === 0) {
+            limpiarBusquedaDni();
+          }
+        });
+      }
+
+      if (btnCheckService) {
+        btnCheckService.addEventListener("click", function (e) {
+          e.preventDefault();
+          verificarServicio();
+        });
+      }
+
+      /* ==========================================================================
+         CONTROLADOR DEL MODAL: MÉDICO EVALUADOR CIAT
+         ========================================================================== */
+      const btnGestionMedicos = document.getElementById("btnGestionMedicos");
+      const modalGestionMedicos = document.getElementById("modalGestionMedicos");
+      const btnCerrarModalMedicos = document.getElementById("btnCerrarModalMedicos");
+      const btnCerrarModalMedicos2 = document.getElementById("btnCerrarModalMedicos2");
+
+      const boxFormMedico = document.getElementById("boxFormMedico");
+      const txtIconoFormMedico = document.getElementById("txtIconoFormMedico");
+      const txtTituloFormMedico = document.getElementById("txtTituloFormMedico");
+      const formNuevoMedico = document.getElementById("formNuevoMedico");
+      const medicoEditId = document.getElementById("medicoEditId");
+      const medicoNombres = document.getElementById("medicoNombres");
+      const medicoApellidos = document.getElementById("medicoApellidos");
+      const medicoGenero = document.getElementById("medicoGenero");
+      const medicoCmp = document.getElementById("medicoCmp");
+      const medicoRne = document.getElementById("medicoRne");
+      const btnGuardarMedico = document.getElementById("btnGuardarMedico");
+      const btnCancelarEdicionMedico = document.getElementById("btnCancelarEdicionMedico");
+
+      const previewNombreMedico = document.getElementById("previewNombreMedico");
+      const txtPreviewNombre = document.getElementById("txtPreviewNombre");
+
+      const tbodyMedicosEvaluadores = document.getElementById("tbodyMedicosEvaluadores");
+      const badgeTotalMedicos = document.getElementById("badgeTotalMedicos");
+
+      function abrirModalMedicos() {
+        if (!modalGestionMedicos) return;
+        modalGestionMedicos.classList.add("show");
+        cancelarModoEdicion();
+        renderizarTablaMedicos();
+        actualizarPreviewNombre();
+        if (medicoNombres) {
+          setTimeout(() => medicoNombres.focus(), 80);
+        }
+      }
+
+      function cerrarModalMedicos() {
+        if (!modalGestionMedicos) return;
+        modalGestionMedicos.classList.remove("show");
+        cancelarModoEdicion();
+      }
+
+      function cancelarModoEdicion() {
+        if (medicoEditId) medicoEditId.value = "";
+        if (medicoNombres) medicoNombres.value = "";
+        if (medicoApellidos) medicoApellidos.value = "";
+        if (medicoCmp) medicoCmp.value = "";
+        if (medicoRne) medicoRne.value = "";
+        if (medicoGenero) medicoGenero.value = "Masculino";
+
+        if (boxFormMedico) {
+          boxFormMedico.style.background = "#f8fafc";
+          boxFormMedico.style.borderColor = "#e2e8f0";
+        }
+        if (txtIconoFormMedico) txtIconoFormMedico.textContent = "➕";
+        if (txtTituloFormMedico) txtTituloFormMedico.textContent = "Agregar Nuevo Médico Evaluador";
+        if (btnGuardarMedico) {
+          btnGuardarMedico.innerHTML = "➕ Agregar Médico Evaluador";
+          btnGuardarMedico.className = "btn btn-primary btn-sm";
+        }
+        if (btnCancelarEdicionMedico) {
+          btnCancelarEdicionMedico.style.display = "none";
+        }
+
+        actualizarPreviewNombre();
+      }
+
+      function cargarMedicoParaEditar(id) {
+        if (!id || typeof MotorAlmacenamiento === "undefined") return;
+        const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+        const medico = medicos.find(m => m.id === id);
+        if (!medico) {
+          alert("No se encontró el registro del médico a editar.");
+          return;
+        }
+
+        if (medicoEditId) medicoEditId.value = medico.id;
+        if (medicoNombres) medicoNombres.value = medico.nombres || "";
+        if (medicoApellidos) medicoApellidos.value = medico.apellidos || "";
+        if (medicoGenero) {
+          const esFem = String(medico.genero || "").toLowerCase().startsWith("f");
+          medicoGenero.value = esFem ? "Femenino" : "Masculino";
+        }
+        if (medicoCmp) medicoCmp.value = medico.cmp || "";
+        if (medicoRne) medicoRne.value = medico.rne || "";
+
+        if (boxFormMedico) {
+          boxFormMedico.style.background = "#eff6ff";
+          boxFormMedico.style.borderColor = "#93c5fd";
+        }
+        if (txtIconoFormMedico) txtIconoFormMedico.textContent = "✏️";
+        if (txtTituloFormMedico) txtTituloFormMedico.textContent = `Editar Médico Evaluador: ${medico.nombreCompleto || medico.nombres}`;
+        if (btnGuardarMedico) {
+          btnGuardarMedico.innerHTML = "💾 Guardar Cambios";
+          btnGuardarMedico.className = "btn btn-success btn-sm";
+        }
+        if (btnCancelarEdicionMedico) {
+          btnCancelarEdicionMedico.style.display = "inline-flex";
+        }
+
+        actualizarPreviewNombre();
+        if (medicoNombres) {
+          medicoNombres.focus();
+          medicoNombres.select();
+        }
+
+        // Desplazar el formulario a la vista dentro del modal
+        if (boxFormMedico) {
+          boxFormMedico.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function actualizarPreviewNombre() {
+        if (!txtPreviewNombre || !previewNombreMedico) return;
+        const nom = (medicoNombres ? medicoNombres.value : "").trim();
+        const ape = (medicoApellidos ? medicoApellidos.value : "").trim();
+        const gen = medicoGenero ? medicoGenero.value : "Masculino";
+        const prefijo = String(gen).toLowerCase().startsWith("f") ? "Dra." : "Dr.";
+
+        if (nom || ape) {
+          txtPreviewNombre.textContent = `${prefijo} ${nom} ${ape}`.trim();
+          previewNombreMedico.style.display = "block";
+        } else {
+          previewNombreMedico.style.display = "none";
+          txtPreviewNombre.textContent = "—";
+        }
+      }
+
+      function renderizarTablaMedicos() {
+        if (!tbodyMedicosEvaluadores || typeof MotorAlmacenamiento === "undefined") return;
+
+        const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+        if (badgeTotalMedicos) badgeTotalMedicos.textContent = medicos.length;
+
+        if (!medicos || medicos.length === 0) {
+          tbodyMedicosEvaluadores.innerHTML = `
+            <tr>
+              <td colspan="4" style="text-align:center;padding:24px;color:#94a3b8;">
+                No hay médicos evaluadores registrados en este momento.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const idEnEdicion = medicoEditId ? medicoEditId.value : "";
+
+        tbodyMedicosEvaluadores.innerHTML = medicos.map(m => {
+          const esFem = String(m.genero || "").toLowerCase().startsWith("f");
+          const tagGen = esFem
+            ? `<span style="display:inline-flex;align-items:center;gap:3px;background:#fce7f3;color:#9d174d;padding:2px 8px;border-radius:12px;font-weight:700;font-size:11px;">👩 Femenino (Dra.)</span>`
+            : `<span style="display:inline-flex;align-items:center;gap:3px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:12px;font-weight:700;font-size:11px;">👨 Masculino (Dr.)</span>`;
+
+          const colegiatura = [];
+          if (m.cmp) colegiatura.push(`<b>CMP:</b> ${m.cmp}`);
+          if (m.rne) colegiatura.push(`<b>RNE:</b> ${m.rne}`);
+          const txtColegiatura = colegiatura.length > 0
+            ? colegiatura.join(" &nbsp;·&nbsp; ")
+            : `<span style="color:#94a3b8;font-style:italic;">Sin colegiatura reg.</span>`;
+
+          const nombreMostrado = m.nombreCompleto || `${m.prefijo || ''} ${m.nombres || ''} ${m.apellidos || ''}`.trim();
+          const esElEditado = (idEnEdicion && idEnEdicion === m.id);
+          const estiloFila = esElEditado ? "background:#eff6ff;border-bottom:1px solid #bfdbfe;" : "border-bottom:1px solid #f1f5f9;";
+
+          return `
+            <tr style="${estiloFila}">
+              <td style="padding:10px 12px;vertical-align:middle;">
+                <div style="font-weight:700;color:#1e293b;font-size:13px;">
+                  ${nombreMostrado} ${esElEditado ? '<span style="font-size:10.5px;color:#2563eb;font-weight:700;background:#dbeafe;padding:1px 6px;border-radius:4px;margin-left:4px;">✏️ En edición</span>' : ''}
+                </div>
+                <small style="color:#64748b;font-size:11.5px;">${m.cargo || "Médico Evaluador CIAT"}</small>
+              </td>
+              <td style="padding:10px 12px;vertical-align:middle;">
+                ${tagGen}
+              </td>
+              <td style="padding:10px 12px;vertical-align:middle;font-size:12px;color:#334155;">
+                ${txtColegiatura}
+              </td>
+              <td style="padding:10px 12px;vertical-align:middle;text-align:center;">
+                <div style="display:inline-flex;gap:6px;align-items:center;justify-content:center;">
+                  <button type="button" class="btn btn-secondary btn-sm btn-editar-med" data-id="${m.id}" data-nombre="${nombreMostrado}" style="padding:4px 8px;font-size:11.5px;border-radius:6px;color:#1e40af;border-color:#bfdbfe;" title="Editar datos">
+                    ✏️ Editar
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm btn-quitar-med" data-id="${m.id}" data-nombre="${nombreMostrado}" style="padding:4px 8px;font-size:11.5px;border-radius:6px;" title="Quitar del catálogo">
+                    🗑️ Quitar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        // Delegación de eventos para botones "Editar"
+        tbodyMedicosEvaluadores.querySelectorAll(".btn-editar-med").forEach(btn => {
+          btn.addEventListener("click", function () {
+            const id = this.getAttribute("data-id");
+            cargarMedicoParaEditar(id);
+            renderizarTablaMedicos();
+          });
+        });
+
+        // Delegación de eventos para botones "Quitar"
+        tbodyMedicosEvaluadores.querySelectorAll(".btn-quitar-med").forEach(btn => {
+          btn.addEventListener("click", function () {
+            const id = this.getAttribute("data-id");
+            const nombre = this.getAttribute("data-nombre");
+            if (confirm(`¿Está seguro de retirar a "${nombre}" del catálogo de Médicos Evaluadores CIAT?`)) {
+              if (medicoEditId && medicoEditId.value === id) {
+                cancelarModoEdicion();
+              }
+              MotorAlmacenamiento.eliminarMedicoEvaluador(id);
+              renderizarTablaMedicos();
+            }
+          });
+        });
+      }
+
+      function guardarNuevoMedico() {
+        if (!medicoNombres || !medicoApellidos || !medicoGenero) return;
+
+        const idEdicion = medicoEditId ? medicoEditId.value.trim() : "";
+        const nombres = medicoNombres.value.trim();
+        const apellidos = medicoApellidos.value.trim();
+        const genero = medicoGenero.value;
+        const cmp = medicoCmp ? medicoCmp.value.trim() : "";
+        const rne = medicoRne ? medicoRne.value.trim() : "";
+
+        if (!nombres) {
+          alert("Por favor ingrese los Nombres del médico evaluador.");
+          medicoNombres.focus();
+          return;
+        }
+
+        if (!apellidos) {
+          alert("Por favor ingrese los Apellidos del médico evaluador.");
+          medicoApellidos.focus();
+          return;
+        }
+
+        if (!genero) {
+          alert("Por favor seleccione el Género del médico evaluador.");
+          medicoGenero.focus();
+          return;
+        }
+
+        if (typeof MotorAlmacenamiento === "undefined") {
+          alert("Error: El motor de almacenamiento no está disponible.");
+          return;
+        }
+
+        if (idEdicion) {
+          // Modo Edición
+          const res = MotorAlmacenamiento.actualizarMedicoEvaluador(idEdicion, {
+            nombres,
+            apellidos,
+            genero,
+            cmp,
+            rne
+          });
+
+          if (res && res.ok) {
+            cancelarModoEdicion();
+            renderizarTablaMedicos();
+            alert(`Datos actualizados correctamente:\n${res.medico.nombreCompleto}`);
+          } else {
+            alert("Error al actualizar médico: " + (res?.error || "Intente nuevamente."));
+          }
+        } else {
+          // Modo Agregar
+          const res = MotorAlmacenamiento.agregarMedicoEvaluador({
+            nombres,
+            apellidos,
+            genero,
+            cmp,
+            rne
+          });
+
+          if (res && res.ok) {
+            cancelarModoEdicion();
+            renderizarTablaMedicos();
+            alert(`Médico registrado con éxito:\n${res.medico.nombreCompleto}`);
+          } else {
+            alert("Error al registrar médico: " + (res?.error || "Intente nuevamente."));
+          }
+        }
+      }
+
+      // Eventos de Gestión de Médicos
+      if (btnGestionMedicos) btnGestionMedicos.addEventListener("click", abrirModalMedicos);
+      if (btnCerrarModalMedicos) btnCerrarModalMedicos.addEventListener("click", cerrarModalMedicos);
+      if (btnCerrarModalMedicos2) btnCerrarModalMedicos2.addEventListener("click", cerrarModalMedicos);
+      if (btnCancelarEdicionMedico) btnCancelarEdicionMedico.addEventListener("click", cancelarModoEdicion);
+
+      if (modalGestionMedicos) {
+        modalGestionMedicos.addEventListener("click", function (e) {
+          if (e.target === modalGestionMedicos) cerrarModalMedicos();
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modalGestionMedicos && modalGestionMedicos.classList.contains("show")) {
+          cerrarModalMedicos();
+        }
+      });
+
+      if (medicoNombres) medicoNombres.addEventListener("input", actualizarPreviewNombre);
+      if (medicoApellidos) medicoApellidos.addEventListener("input", actualizarPreviewNombre);
+      if (medicoGenero) medicoGenero.addEventListener("change", actualizarPreviewNombre);
+
+      if (btnGuardarMedico) btnGuardarMedico.addEventListener("click", guardarNuevoMedico);
+      if (formNuevoMedico) {
+        formNuevoMedico.addEventListener("submit", function (e) {
+          e.preventDefault();
+          guardarNuevoMedico();
+        });
+      }
+
+      // Inicialización al cargar la página
+      function inicializarPortal() {
+        actualizarMetricas();
+        verificarServicio();
+        renderizarTablaMedicos();
+
+        // Si MotorAlmacenamiento tiene suscriptores, suscribir actualización de métricas
+        if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.suscribirCambios === "function") {
+          MotorAlmacenamiento.suscribirCambios(actualizarMetricas);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", inicializarPortal);
+      } else {
+        inicializarPortal();
+      }
+
+    })();
+  </script>
+</body>
+</html>
