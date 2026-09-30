@@ -9,6 +9,15 @@
   <!-- Estilos base compartidos del sistema -->
   <link rel="stylesheet" href="Compartido/css/estilos_base.css">
 
+  <!-- Módulo de Autenticación y Control de Accesos Institucional -->
+  <script src="Compartido/js/autenticacion.js"></script>
+  <script>
+    // Verificación inmediata de sesión activa
+    if (typeof Autenticacion !== "undefined") {
+      Autenticacion.verificarAccesoProtegido();
+    }
+  </script>
+
   <style>
     :root {
       --portal-navy: #0b2545;
@@ -567,10 +576,14 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <div id="barraSesionUsuario"></div>
       <a href="Compartido/vistas/dashboard.html" class="btn-topbar">📊 Dashboard</a>
       <a href="Compartido/vistas/casos_registrados.html" class="btn-topbar">📋 Casos Registrados</a>
       <a href="Compartido/vistas/seguimiento.html" class="btn-topbar">🔍 Seguimiento</a>
       <a href="Compartido/vistas/respaldo_configuracion.html" class="btn-topbar">💾 Respaldo y Configuración</a>
+      <a href="Compartido/vistas/gestion_usuarios.html" class="btn-topbar" id="btnAdminUsuarios" style="display:none;background:#f59e0b;color:#78350f;border-color:#d97706;font-weight:800;" title="Administrar Personal Médico y Usuarios">
+        👥 Gestión de Usuarios
+      </a>
       <button type="button" class="btn-topbar" id="btnGestionMedicos" title="Administrar catálogo de Médicos Evaluadores CIAT HNCH" style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.45);cursor:pointer;">
         🩺 Médico Evaluador CIAT
       </button>
@@ -621,6 +634,20 @@
         </div>
       </div>
     </section>
+
+    <!-- 2.1.5. Acceso Rápido Maestro: Gestión de Personal Médico (Exclusivo Administrador) -->
+    <div id="cardAdminShortcut" style="display:none;margin-bottom:26px;background:linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);border:1.5px solid #7dd3fc;border-radius:12px;padding:16px 22px;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(15, 23, 42, 0.05);gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span style="font-size:32px;">🛡️</span>
+        <div>
+          <strong style="color:#0369a1;font-size:14.5px;display:block;">Jefatura CIAT: Gestión de Personal Médico y Usuarios</strong>
+          <span style="font-size:12px;color:#475569;">Alta y enrolamiento de residentes, reseteo de claves, control de permisos de Excel y Dashboard, y depuración asistencial.</span>
+        </div>
+      </div>
+      <a href="Compartido/vistas/gestion_usuarios.html" class="btn btn-primary" style="background:#17365d;color:#ffffff;text-decoration:none;padding:9px 18px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-radius:6px;box-shadow:0 2px 6px rgba(23,54,93,0.2);">
+        👥 Abrir Panel de Usuarios &rarr;
+      </a>
+    </div>
 
     <!-- 2.2. Selección de Modalidad Asistencial (3 Tarjetas Independientes) -->
     <div class="section-title-wrap">
@@ -1372,6 +1399,18 @@
 
       // Inicialización al cargar la página
       function inicializarPortal() {
+        // Renderizar datos del médico conectado
+        if (typeof Autenticacion !== "undefined") {
+          Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+          const sesion = Autenticacion.obtenerSesionActual();
+          if (sesion && sesion.role === "admin") {
+            const btnAdmin = document.getElementById("btnAdminUsuarios");
+            if (btnAdmin) btnAdmin.style.display = "inline-flex";
+            const cardAdmin = document.getElementById("cardAdminShortcut");
+            if (cardAdmin) cardAdmin.style.display = "flex";
+          }
+        }
+
         actualizarMetricas();
         verificarServicio();
         renderizarTablaMedicos();

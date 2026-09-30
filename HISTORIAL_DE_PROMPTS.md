@@ -1,0 +1,54 @@
+# 📜 HISTORIAL Y BITÁCORA DE PROMPTS Y ÓRDENES TÉCNICAS
+**SISTEMA V2.0 - HOSPITAL NACIONAL CAYETANO HEREDIA**  
+*Registro centralizado de orquestación, prompts despachados y trazabilidad modular.*
+
+---
+
+## 📌 ESTRUCTURA DEL SISTEMA MULTI-AGENTE
+- **00. CENTRO DE CONTROL**: Orquestador principal, auditoría de repositorio y sincronización Git.
+- **01. COMPARTIDO**: Mantenimiento del núcleo transversal (`Compartido/`, estilos base, almacenamiento centralizado, buscador DNI, catálogos CIE-10, autenticación).
+- **02. CONSULTA EXTERNA**: Desarrollo modular exclusivo de `Consultorio Externo/` y generación de sus PDFs.
+- **03. TELEINTERCONSULTA**: Desarrollo modular exclusivo de `Teleinterconsulta/` y generación de sus PDFs.
+- **04. INTERCONSULTA**: Desarrollo modular exclusivo de `Interconsulta/` y generación de sus PDFs.
+
+---
+
+## 📋 REGISTRO CRONOLÓGICO DE ÓRDENES
+
+### [2026-09-29 19:40] - Inicialización y Delimitación de Conversaciones Modulares
+- **Emisor:** Centro de Control (`8510796d-70fe-490c-bda8-9a4fb8745dc9`)
+- **Destinatarios:** `01. COMPARTIDO`, `02. CONSULTA EXTERNA`, `03. TELEINTERCONSULTA`, `04. INTERCONSULTA`.
+- **Instrucción:** Asignación de roles especializados, límites estrictos por carpeta, respeto a base de datos `HNCH_TOX_OPERATIONAL_DB` y sincronización con `"Guarda todo"`.
+- **Estado:** ✅ Completado y asumido por los 4 agentes.
+
+---
+
+### [2026-09-29 19:52] - Activación del Protocolo de Visibilidad de Órdenes
+- **Emisor:** Centro de Control
+- **Destinatarios:** Los 4 agentes modulares.
+- **Instrucción:** Impresión obligatoria de bloque de cita con orden recibida al inicio de cada respuesta.
+- **Estado:** ✅ Confirmado y en vigor en los 4 chats.
+
+---
+
+### [2026-09-29 20:20] - Corrección Integral de Interconsulta Hospitalaria (Requerimientos Dra. Ximena)
+- **Emisor:** Centro de Control
+- **Destinatario:** `04. INTERCONSULTA` (`52fb6e53-1851-4464-bfa3-f72609a1f2a7`)
+- **Objetivos Técnicos:** 10 celdas individuales de antecedentes, laboratorios completos (leucocitos, creatinina, etc.), CIE-10 bidireccional desde 1 caracter, opción "Observación de Emergencia / Revaloración", escala interactiva SAD PERSONS, y corrección definitiva del corte/superposición en el PDF de impresión.
+- **Estado:** ✅ Ejecutado y verificado con éxito en `Interconsulta/index.html` (+842 líneas / -118 líneas).
+
+---
+
+### [2026-09-29 21:05] - Implementación de Autenticación, Roles y Gestión de Usuarios
+- **Emisor:** Centro de Control
+- **Destinatario:** `01. COMPARTIDO` (`036a9b61-f999-4c5d-92f2-65cf2d561744`)
+- **Objetivos Técnicos:**
+  1. Motor de autenticación y sesiones: `Compartido/js/autenticacion.js`.
+  2. Pantalla de acceso institucional: `login.html` (en raíz) con modal de cambio obligatorio de clave en primer ingreso.
+  3. Panel de Administración: `Compartido/vistas/gestion_usuarios.html` con pestañas de Usuarios Activos/Inactivos e Historial de Archivados.
+  4. Alta de residentes con usuario automático (1ª letra nombre + apellido) y clave inicial = DNI.
+  5. Asignación granular de herramientas opcionales (Excel, Dashboard, etc.), reseteo de claves y eliminación con opción de preservar o purgar casos.
+  6. Protección de acceso en `index.html` y barra superior de usuario conectado con botón de cierre de sesión.
+- **Estado:** 🚀 Despachado para ejecución autónoma.
+
+---

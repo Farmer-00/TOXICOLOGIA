@@ -1,7 +1,7 @@
 ========================================================================================
 SISTEMA DE TOXICOVIGILANCIA HNCH V2.0 - RESUMEN DE TRASPASO ENTRE COMPUTADORAS
 ========================================================================================
-Fecha de última actualización: 19/09/2026 - 12:15
+Fecha de última actualización: 29/09/2026 - 22:00
 Nueva ruta local oficial en Windows:
 C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0\
 Repositorio Oficial en GitHub:
@@ -46,42 +46,31 @@ FASE A: INSTALAR Y VERIFICAR GIT
      git config --global user.email "gersonvilcaa@gmail.com"
 
 FASE B: UBICACIÓN DE LA CARPETA FÍSICA
-1. Mueve o copia la carpeta del proyecto a disco C:. La ruta DEBE ser exactamente:
+1. La ruta DEBE ser exactamente:
    C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0
 
 2. Estructura interna de carpetas:
    C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0\
-     ├── Compartido/                  <-- CSS base, motor_almacenamiento, CIE-10, calculadoras
+     ├── Compartido/                  <-- CSS base, motor_almacenamiento, autenticacion, CIE-10, calculadoras
      ├── Consultorio Externo/         <-- Módulo ambulatorio y carpeta de PDFs
      ├── Interconsulta/               <-- Módulo de hospitalización/UCI y carpeta de PDFs
      ├── Teleinterconsulta/           <-- Módulo de teleconsulta IPRESS y carpeta de PDFs
-     ├── _Historico/                  <-- Versiones previas archivadas
-     ├── .gitignore                   <-- Ignora temporales ~$* de Office y de sistema
-     ├── GEMINI.md                    <-- Reglas del sistema y comando 'Guarda todo'
+     ├── login.html                   <-- Portal oficial de acceso y autenticación institucional
+     ├── index.html                   <-- Portal matriz, selección de flujos y buscador DNI
+     ├── HISTORIAL_DE_PROMPTS.md      <-- Bitácora centralizada de prompts e instrucciones
      ├── RESUMEN_DE_TRASPASO_TOXICOLOGIA.txt <-- Este archivo de traspaso
-     └── index.html                   <-- Portal matriz y buscador DNI
+     └── GEMINI.md                    <-- Reglas del sistema y comando 'Guarda todo'
 
 FASE C: VINCULAR Y SINCRONIZAR CON GITHUB
 1. Abre CMD o PowerShell en la carpeta del proyecto:
      cd "C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0"
-
-2. Verifica si el origen remoto ya está configurado:
-     git remote -v
-
-   - Si ya muestra https://github.com/Farmer-00/TOXICOLOGIA.git:
-       git pull origin main
-
-   - Si no tenía remote configurado:
-       git init -b main
-       git remote add origin https://github.com/Farmer-00/TOXICOLOGIA.git
-       git pull origin main
-
-   (Si te pide autorizar en el navegador, das clic a "Authorize GitCredentialManager").
+2. Sincroniza los últimos cambios:
+     git pull origin main
 
 FASE D: ABRIR EN ANTIGRAVITY
-1. En Antigravity abre el proyecto apuntando a:
+1. Abre el proyecto en Antigravity apuntando a:
    C:\APLICACIONES\HOSPITAL CAYETANO\SISTEMA V2.0
-2. En el chat de esa conversación dile a la IA:
+2. En el chat dile a la IA:
    "Lee el archivo RESUMEN_DE_TRASPASO_TOXICOLOGIA.txt y verifica que todo esté sincronizado."
 
 ----------------------------------------------------------------------------------------
@@ -95,20 +84,29 @@ Registrado en GEMINI.md:
   4. Confirma al usuario con el hash y estado limpio.
 
 ----------------------------------------------------------------------------------------
-3. ARQUITECTURA CLÍNICA Y TÉCNICA DEL SISTEMA V2.0
+3. ESTADO ACTUAL DE LOS AVANCES (SESIÓN 29/09/2026)
 ----------------------------------------------------------------------------------------
-• 100% Autónomo en Navegador:
-  - Funciona abriendo index.html directamente en Microsoft Edge o Google Chrome.
-  - Persistencia de datos local permanente en localStorage bajo la clave:
-    'HNCH_TOX_OPERATIONAL_DB'
-• Módulos Asistenciales Integrados:
-  - Interconsulta: Pacientes críticos (Emergencia, Shock Trauma, UCI) con escalas PSS y POP.
-  - Teleinterconsulta: Ficha para red de hospitales y centros de salud provinciales.
-  - Consultorio Externo: Evaluación ambulatoria, toxicológica ocupacional y ambiental.
-• Buscador DNI / HC Longitudinal:
-  - En index.html, permite buscar por DNI y ver el historial clínico completo del paciente
-    a través de los 3 módulos asistenciales.
-• Respaldo Físico:
-  - Desde 'Compartido/vistas/respaldo_configuracion.html' se pueden descargar respaldos
-    en formato JSON y tablas Excel/CSV.
+✅ 1. MÓDULO DE INTERCONSULTA (Correcciones Dra. Ximena implementadas):
+   - Restauradas las 10 celdas individuales de antecedentes en filiación con valores por defecto.
+   - Agregados laboratorios críticos: Leucocitos, Hemoglobina, Plaquetas, Urea, Creatinina.
+   - Autocompletado CIE-10 predictivo bidireccional desde 1 solo caracter.
+   - Agregada opción "Observación de Emergencia / Revaloración" en Destino Indicado.
+   - Integrada la escala interactiva de riesgo suicida SAD PERSONS (10 factores + puntaje).
+   - Corregido el corte y salto de página en PDF (elimina sobreimpresión en cabecera).
+
+✅ 2. MÓDULO DE USUARIOS, LOGIN Y GESTIÓN DE PERSONAL (Compartido):
+   - Creado 'login.html' en la raíz con credenciales iniciales de administrador:
+       Usuario: admin  |  Contraseña: admin
+   - Creado 'Compartido/js/autenticacion.js' y panel 'Compartido/vistas/gestion_usuarios.html'.
+   - Alta de residentes médicos con usuario automático (1ª letra nombre + apellido) y clave inicial = DNI.
+   - Primer ingreso de residente con cambio obligatorio de contraseña.
+   - Pestañas de Activos/Inactivos, Historial de Archivados y cambio libre de claves.
+
+⚠️ 4. TAREAS PENDIENTES INMEDIATAS PARA LA SIGUIENTE SESIÓN:
+   1. Corrección del formato de impresión de Consultorio Externo:
+      - Ocultar el formulario web '#form_consultorio' y '.main-container' en @media print para que
+        no parezca una captura de pantalla y se imprima exclusivamente el Informe Médico A4 formal.
+   2. Corrección del fondo azulado/celeste en los PDFs:
+      - Forzar fondo blanco puro '#ffffff' en html y body para que no se proyecte el velo celeste
+        en Interconsulta, Consultorio Externo ni Teleinterconsulta.
 ========================================================================================

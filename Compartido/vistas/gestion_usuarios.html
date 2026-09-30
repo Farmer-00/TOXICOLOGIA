@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Personal y Usuarios — CIAT HNCH</title>
+  <link rel="icon" type="image/x-icon" href="../../Centro_Toxicologico_HNCH.ico">
+  <link rel="stylesheet" href="../css/estilos_base.css">
+
+  <style>
+    :root {
+      --admin-navy: #17365d;
+      --admin-blue: #0b2545;
+      --admin-accent: #0284c7;
+      --admin-bg: #f8fafc;
+    }
+
+    body {
+      background-color: var(--admin-bg);
+      margin: 0;
+      padding: 0;
+      color: #1e293b;
+      font-family: var(--font-base, 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra Superior */
+    .admin-topbar {
+      background: #17365d;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(11, 37, 69, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-title small {
+      font-size: 11px;
+      color: #cbdcf2;
+      display: block;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-portal-back {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-portal-back:hover {
+      background: #ffffff;
+      color: var(--admin-navy);
+    }
+
+    /* Contenedor Principal */
+    .admin-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      width: 100%;
+      box-sizing: border-box;
+      flex: 1;
+    }
+
+    /* Cabecera del Panel */
+    .panel-header-card {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--hnch-shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .panel-header-info h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--hnch-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header-info p {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    /* Pestañas de Navegación */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn:hover {
+      color: var(--hnch-navy);
+      background: rgba(23, 54, 93, 0.04);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--hnch-navy);
+      border-bottom-color: var(--hnch-navy);
+      background: #ffffff;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeInTab 0.2s ease-out;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Barra de Herramientas de la Tabla */
+    .table-toolbar {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 10px 10px 0 0;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: none;
+    }
+
+    .search-user-input {
+      max-width: 340px;
+      height: 38px;
+      padding: 0 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-user-input:focus {
+      border-color: #0284c7;
+    }
+
+    .btn-nuevo-residente {
+      background: #17365d;
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(23, 54, 93, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .btn-nuevo-residente:hover {
+      background: #0b2545;
+      transform: translateY(-1px);
+    }
+
+    /* Badges de Herramientas */
+    .tool-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin: 1px;
+    }
+
+    .tool-badge.active { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .tool-badge.inactive { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; text-decoration: line-through; }
+
+    /* Botones de acción en tabla */
+    .action-btn-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action-icon {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action-icon:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-action-icon.danger:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    /* Tarjeta de Formulario Jefatura */
+    .admin-form-card {
+      background: #ffffff;
+      border: 1px solid var(--hnch-border);
+      border-radius: 12px;
+      padding: 28px;
+      max-width: 680px;
+      box-shadow: var(--hnch-shadow-sm);
+    }
+
+    .admin-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .admin-form-grid { grid-template-columns: 1fr; }
+    }
+
+    .preview-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #166534;
+      margin-bottom: 16px;
+    }
+
+    .preview-box strong {
+      color: #14532d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <header class="admin-topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">
+        <h1>
+          <span>🛡️ Módulo de Administración y Control de Accesos</span>
+          <span class="badge" style="background:#38bdf8;color:#0c4a6e;font-size:10px;">Jefatura CIAT</span>
+        </h1>
+        <small>Centro de Información y Asistencia Toxicológica — Hospital Nacional Cayetano Heredia</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="barraSesionUsuario"></div>
+      <a href="../../index.html" class="btn-portal-back">
+        🏠 Portal Matriz
+      </a>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="admin-container">
+
+    <!-- Cabecera Informativa -->
+    <div class="panel-header-card">
+      <div class="panel-header-info">
+        <h2>👥 Control de Personal Médico y Usuarios del Sistema</h2>
+        <p>Gestione el alta de médicos residentes, permisos asistenciales, reseteo de claves y depuración segura de registros.</p>
+      </div>
+      <div>
+        <button type="button" class="btn-nuevo-residente" id="btnAbrirModalNuevo">
+          ➕ Registrar Nuevo Residente
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación por Pestañas -->
+    <nav class="tabs-nav">
+      <button type="button" class="tab-btn active" data-tab="tabActivos">
+        👥 Usuarios Activos e Inactivos (<span id="cntActivos">0</span>)
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabArchivados">
+        📦 Historial de Archivados (<span id="cntArchivados">0</span>)
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabJefatura">
+        🛡️ Credenciales de Jefatura (Admin)
+      </button>
+    </nav>
+
+    <!-- PESTAÑA 1: Usuarios Activos e Inactivos -->
+    <section id="tabActivos" class="tab-pane active">
+      <div class="table-toolbar">
+        <input type="text" id="filtroTextoUsuarios" class="search-user-input" placeholder="🔍 Buscar por Nombre, DNI, CMP o Usuario...">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button type="button" id="btnSincronizarMedicos" class="btn-action-icon" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;padding:6px 12px;font-size:12px;font-weight:700;" title="Sincronizar con el catálogo de Médicos Evaluadores CIAT">
+            🔄 Sincronizar con Catálogo CIAT
+          </button>
+          <div style="font-size:12px;color:#64748b;">
+            Mostrando <strong id="lblTotalListados">0</strong> médicos en nómina
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="border-radius: 0 0 10px 10px;">
+        <table class="table-clinical" id="tablaUsuarios">
+          <thead>
+            <tr>
+              <th>Médico / Nombres</th>
+              <th>DNI</th>
+              <th>CMP</th>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Herramientas Habilitadas</th>
+              <th style="text-align:center;">Acciones Administrativas</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUsuarios">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: Usuarios Archivados -->
+    <section id="tabArchivados" class="tab-pane">
+      <div class="table-toolbar">
+        <div style="font-size:13px;font-weight:700;color:var(--hnch-navy);">
+          📦 Repositorio de Usuarios Fuera de Rotación / Archivados
+        </div>
+        <div style="font-size:12px;color:#64748b;">
+          Los usuarios en este archivo no pueden iniciar sesión pero mantienen su historial clínico.
+        </div>
+      </div>
+
+      <div class="table-responsive" style="border-radius: 0 0 10px 10px;">
+        <table class="table-clinical">
+          <thead>
+            <tr>
+              <th>Médico</th>
+              <th>DNI</th>
+              <th>CMP</th>
+              <th>Usuario</th>
+              <th>Fecha de Archivo / Registro</th>
+              <th style="text-align:center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyArchivados">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: Credenciales de Jefatura -->
+    <section id="tabJefatura" class="tab-pane">
+      <div class="admin-form-card">
+        <div style="margin-bottom:20px;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
+          <h3 style="margin:0 0 6px;color:var(--hnch-navy);font-size:16px;">
+            🛡️ Configuración de Credenciales de Jefatura CIAT
+          </h3>
+          <p style="margin:0;font-size:12.5px;color:#64748b;">
+            Modifique los datos institucionales del Dr. Moisés Torres / Dra. Ximena Tapia y las credenciales maestras de acceso.
+          </p>
+        </div>
+
+        <form id="formAdminMaster" autocomplete="off">
+          <div class="form-field" style="margin-bottom:14px;">
+            <label for="adminNombre">Nombre Institucional Visible:</label>
+            <input type="text" id="adminNombre" class="form-control" required>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="form-field">
+              <label for="adminDni">DNI:</label>
+              <input type="text" id="adminDni" class="form-control" maxlength="8">
+            </div>
+            <div class="form-field">
+              <label for="adminCmp">CMP:</label>
+              <input type="text" id="adminCmp" class="form-control" maxlength="10">
+            </div>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="form-field">
+              <label for="adminUsername">Nombre de Usuario Administrador:</label>
+              <input type="text" id="adminUsername" class="form-control" required>
+              <small style="color:#64748b;font-size:11px;">Identificador de ingreso maestro.</small>
+            </div>
+            <div class="form-field">
+              <label for="adminPassword">Nueva Contraseña:</label>
+              <input type="password" id="adminPassword" class="form-control" placeholder="Dejar en blanco para no cambiarla">
+              <small style="color:#64748b;font-size:11px;">Mínimo 4 caracteres si desea actualizar.</small>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px;">
+            <button type="submit" class="btn btn-primary" style="padding:10px 20px;">
+              💾 Guardar Cambios de Jefatura
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: REGISTRAR NUEVO RESIDENTE -->
+  <div id="modalNuevoResidente" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>➕ Registrar Nuevo Médico Residente</h3>
+        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formNuevoResidente" autocomplete="off">
+          <div class="admin-form-grid">
+            <div class="form-field required">
+              <label for="nuevoNombres">Nombres:</label>
+              <input type="text" id="nuevoNombres" class="form-control" placeholder="Ej. Carlos Alberto" required>
+            </div>
+            <div class="form-field required">
+              <label for="nuevoApellidos">Apellidos:</label>
+              <input type="text" id="nuevoApellidos" class="form-control" placeholder="Ej. Quispe Morales" required>
+            </div>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="form-field required">
+              <label for="nuevoDni">DNI (8 dígitos):</label>
+              <input type="text" id="nuevoDni" class="form-control" placeholder="00000000" maxlength="8" pattern="\d{8}" required>
+            </div>
+            <div class="form-field">
+              <label for="nuevoCmp">CMP (Opcional):</label>
+              <input type="text" id="nuevoCmp" class="form-control" placeholder="Ej. 78451" maxlength="10">
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div>👤 <strong>Usuario asignado automáticamente:</strong> <span id="previewUserGenerado" style="font-weight:800;color:#0f172a;">cquispe</span></div>
+            <div style="margin-top:4px;">🔑 <strong>Contraseña inicial provisional:</strong> <span id="previewPassGenerado" style="font-weight:700;">(Su propio DNI)</span></div>
+            <div style="margin-top:4px;font-size:11.5px;color:#15803d;">ℹ️ En su primer inicio de sesión el sistema le obligará a crear una nueva clave personal.</div>
+          </div>
+
+          <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
+            <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btnCrearResidente">
+              ✓ Crear Médico Residente
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CAMBIAR CONTRASEÑA A USUARIO -->
+  <div id="modalCambiarClave" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>🔑 Cambiar Contraseña</h3>
+        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formCambiarClaveModal" autocomplete="off">
+          <input type="hidden" id="claveTargetUsername">
+          <p style="font-size:13px;color:#475569;margin-top:0;">
+            Asignar nueva contraseña para: <strong id="lblClaveTargetNombre"></strong> (<span id="lblClaveTargetUser"></span>)
+          </p>
+
+          <div class="form-field" style="margin-bottom:14px;">
+            <label for="txtModalNuevaClave">Nueva Contraseña:</label>
+            <input type="text" id="txtModalNuevaClave" class="form-control" placeholder="Mínimo 4 caracteres" required>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="chkForzarCambioModal">
+              <span>Obligar a cambiar esta clave en su próximo inicio de sesión</span>
+            </label>
+          </div>
+
+          <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
+            <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">💾 Guardar Clave</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PERMISOS Y HERRAMIENTAS -->
+  <div id="modalHerramientas" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>🛠️ Permisos y Herramientas del Usuario</h3>
+        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formHerramientasModal">
+          <input type="hidden" id="toolTargetUsername">
+          <p style="font-size:13px;color:#475569;margin-top:0;">
+            Configuración de módulos para: <strong id="lblToolTargetNombre"></strong>
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:12px;background:#f8fafc;padding:16px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:18px;">
+            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" id="chkToolExcel" style="width:17px;height:17px;">
+              <div>
+                <strong>Exportación a Microsoft Excel</strong>
+                <div style="font-size:11px;color:#64748b;font-weight:normal;">Permite descargar la base de datos o casos en formato Excel / CSV.</div>
+              </div>
+            </label>
+
+            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" id="chkToolDashboard" style="width:17px;height:17px;">
+              <div>
+                <strong>Acceso al Dashboard Epidemiológico</strong>
+                <div style="font-size:11px;color:#64748b;font-weight:normal;">Permite visualizar métricas estadísticas, gráficos y KPIs.</div>
+              </div>
+            </label>
+
+            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" id="chkToolAnular" style="width:17px;height:17px;">
+              <div>
+                <strong>Anulación y Eliminación de Casos Clínicos</strong>
+                <div style="font-size:11px;color:#64748b;font-weight:normal;">Permite dar de baja o purgar registros asistenciales.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
+            <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">💾 Guardar Permisos</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CONFIRMACIÓN DE ELIMINACIÓN DE USUARIO -->
+  <div id="modalEliminarUsuario" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:500px;">
+      <div class="modal-header" style="background:#fee2e2;border-bottom:1px solid #fca5a5;">
+        <h3 style="color:#991b1b;">⚠️ Eliminar Usuario del Sistema</h3>
+        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formEliminarModal">
+          <input type="hidden" id="delTargetUsername">
+          <p style="font-size:13px;color:#1e293b;margin-top:0;">
+            ¿Está seguro de que desea eliminar al usuario <strong id="lblDelTargetNombre"></strong> (<span id="lblDelTargetUser"></span>)?
+          </p>
+
+          <div style="background:#fff1f2;border:1.5px solid #fecdd3;padding:14px;border-radius:8px;margin-bottom:18px;">
+            <div style="font-size:12px;font-weight:700;color:#9f1239;margin-bottom:8px;">
+              Seleccione el tratamiento para los casos clínicos asociados:
+            </div>
+
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#475569;margin-bottom:10px;cursor:pointer;">
+              <input type="radio" name="optEliminarCasos" value="false" checked style="margin-top:3px;">
+              <div>
+                <strong>Opción A: Mantener casos clínicos en el historial (Recomendado)</strong>
+                <div style="font-size:11px;color:#64748b;">La cuenta se elimina pero las atenciones toxicológicas registradas se preservan intactas en la base operativa.</div>
+              </div>
+            </label>
+
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#991b1b;cursor:pointer;">
+              <input type="radio" name="optEliminarCasos" value="true" style="margin-top:3px;">
+              <div>
+                <strong>Opción B: Borrar también todos sus casos asociados</strong>
+                <div style="font-size:11px;color:#b91c1c;">ADVERTENCIA: Esta acción eliminará definitivamente de la base los registros médicos generados por este médico.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
+            <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
+            <button type="submit" class="btn btn-danger" style="background:#dc2626;color:#ffffff;border:none;">
+              🗑️ Confirmar Eliminación
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/autenticacion.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // 1. Verificación estricta de acceso: Solo administradores
+      if (!Autenticacion.verificarAccesoProtegido(true)) {
+        return;
+      }
+
+      // Renderizar sesión superior
+      Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+
+      // Elementos del DOM
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanes = document.querySelectorAll(".tab-pane");
+
+      const tbodyUsuarios = document.getElementById("tbodyUsuarios");
+      const tbodyArchivados = document.getElementById("tbodyArchivados");
+      const cntActivos = document.getElementById("cntActivos");
+      const cntArchivados = document.getElementById("cntArchivados");
+      const lblTotalListados = document.getElementById("lblTotalListados");
+      const filtroTextoUsuarios = document.getElementById("filtroTextoUsuarios");
+
+      // Modales
+      const modalNuevoResidente = document.getElementById("modalNuevoResidente");
+      const btnAbrirModalNuevo = document.getElementById("btnAbrirModalNuevo");
+      const formNuevoResidente = document.getElementById("formNuevoResidente");
+      const nuevoNombres = document.getElementById("nuevoNombres");
+      const nuevoApellidos = document.getElementById("nuevoApellidos");
+      const nuevoDni = document.getElementById("nuevoDni");
+      const nuevoCmp = document.getElementById("nuevoCmp");
+      const previewUserGenerado = document.getElementById("previewUserGenerado");
+      const previewPassGenerado = document.getElementById("previewPassGenerado");
+
+      const modalCambiarClave = document.getElementById("modalCambiarClave");
+      const formCambiarClaveModal = document.getElementById("formCambiarClaveModal");
+      const claveTargetUsername = document.getElementById("claveTargetUsername");
+      const lblClaveTargetNombre = document.getElementById("lblClaveTargetNombre");
+      const lblClaveTargetUser = document.getElementById("lblClaveTargetUser");
+      const txtModalNuevaClave = document.getElementById("txtModalNuevaClave");
+      const chkForzarCambioModal = document.getElementById("chkForzarCambioModal");
+
+      const modalHerramientas = document.getElementById("modalHerramientas");
+      const formHerramientasModal = document.getElementById("formHerramientasModal");
+      const toolTargetUsername = document.getElementById("toolTargetUsername");
+      const lblToolTargetNombre = document.getElementById("lblToolTargetNombre");
+      const chkToolExcel = document.getElementById("chkToolExcel");
+      const chkToolDashboard = document.getElementById("chkToolDashboard");
+      const chkToolAnular = document.getElementById("chkToolAnular");
+
+      const modalEliminarUsuario = document.getElementById("modalEliminarUsuario");
+      const formEliminarModal = document.getElementById("formEliminarModal");
+      const delTargetUsername = document.getElementById("delTargetUsername");
+      const lblDelTargetNombre = document.getElementById("lblDelTargetNombre");
+      const lblDelTargetUser = document.getElementById("lblDelTargetUser");
+
+      // Formulario de Jefatura (Pestaña 3)
+      const formAdminMaster = document.getElementById("formAdminMaster");
+      const adminNombre = document.getElementById("adminNombre");
+      const adminDni = document.getElementById("adminDni");
+      const adminCmp = document.getElementById("adminCmp");
+      const adminUsername = document.getElementById("adminUsername");
+      const adminPassword = document.getElementById("adminPassword");
+
+      // Control de Pestañas
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanes.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.getAttribute("data-tab"));
+          if (target) target.classList.add("active");
+        });
+      });
+
+      // Cierre genérico de modales
+      document.querySelectorAll(".btnCerrarModal").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("show"));
+        });
+      });
+
+      // Renderizado de Tablas
+      function renderizarListas() {
+        const usuarios = Autenticacion.obtenerUsuarios();
+        const textoFiltro = (filtroTextoUsuarios.value || "").trim().toLowerCase();
+
+        const activos = usuarios.filter(u => u.estado !== "archivado");
+        const archivados = usuarios.filter(u => u.estado === "archivado");
+
+        cntActivos.textContent = activos.length;
+        cntArchivados.textContent = archivados.length;
+
+        // Filtrar activos para la vista
+        const activosFiltrados = activos.filter(u => {
+          if (!textoFiltro) return true;
+          return (
+            (u.nombre && u.nombre.toLowerCase().includes(textoFiltro)) ||
+            (u.username && u.username.toLowerCase().includes(textoFiltro)) ||
+            (u.dni && u.dni.includes(textoFiltro)) ||
+            (u.cmp && u.cmp.includes(textoFiltro))
+          );
+        });
+
+        lblTotalListados.textContent = activosFiltrados.length;
+
+        // Render activos
+        tbodyUsuarios.innerHTML = "";
+        if (activosFiltrados.length === 0) {
+          tbodyUsuarios.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#94a3b8;">No se encontraron usuarios coincidentes.</td></tr>`;
+        } else {
+          activosFiltrados.forEach(u => {
+            const tr = document.createElement("tr");
+
+            const esAdmin = u.role === "admin";
+            const esActivo = u.estado === "activo";
+
+            const tools = u.herramientas || {};
+            const badgeExcel = tools.exportar_excel ? '<span class="tool-badge active">Excel</span>' : '<span class="tool-badge inactive">Excel</span>';
+            const badgeDash = tools.dashboard ? '<span class="tool-badge active">Dashboard</span>' : '<span class="tool-badge inactive">Dashboard</span>';
+            const badgeAnular = tools.anular_casos ? '<span class="tool-badge active">Anular</span>' : '<span class="tool-badge inactive">Anular</span>';
+
+            tr.innerHTML = `
+              <td>
+                <div style="font-weight:700;color:#0f172a;">${u.nombre || u.username}</div>
+                ${u.debe_cambiar_password ? '<small style="color:#d97706;font-weight:700;">⚠️ Debe cambiar clave en próximo ingreso</small>' : ''}
+              </td>
+              <td>${u.dni || "—"}</td>
+              <td>${u.cmp || "—"}</td>
+              <td><code>${u.username}</code></td>
+              <td>
+                <span class="badge ${esAdmin ? 'sem-amarillo' : 'sem-verde'}" style="font-size:10px;">
+                  ${esAdmin ? 'ADMIN' : 'RESIDENTE'}
+                </span>
+              </td>
+              <td>
+                <span class="badge ${esActivo ? 'sem-verde' : 'sem-rojo'}" style="font-size:10px;">
+                  ${esActivo ? '● ACTIVO' : '○ INACTIVO'}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:2px;">
+                  ${badgeExcel} ${badgeDash} ${badgeAnular}
+                </div>
+              </td>
+              <td style="text-align:center;">
+                <div class="action-btn-group" style="justify-content:center;">
+                  <button type="button" class="btn-action-icon btn-modal-clave" data-user="${u.username}" title="Asignar nueva contraseña">
+                    🔑 Clave
+                  </button>
+                  ${!esAdmin ? `
+                    <button type="button" class="btn-action-icon btn-modal-tool" data-user="${u.username}" title="Configurar herramientas y permisos">
+                      🛠️ Permisos
+                    </button>
+                    <button type="button" class="btn-action-icon btn-toggle-estado" data-user="${u.username}" data-estado="${esActivo ? 'inactivo' : 'activo'}" title="${esActivo ? 'Inactivar acceso' : 'Reactivar acceso'}">
+                      ${esActivo ? '⏸️ Pausar' : '▶️ Activar'}
+                    </button>
+                    <button type="button" class="btn-action-icon btn-archivar-user" data-user="${u.username}" title="Mover a lista de archivados">
+                      📦 Archivar
+                    </button>
+                    <button type="button" class="btn-action-icon danger btn-modal-del" data-user="${u.username}" title="Eliminar usuario">
+                      🗑️
+                    </button>
+                  ` : `
+                    <span style="font-size:11px;color:#94a3b8;font-style:italic;">(Jefatura Maestra)</span>
+                  `}
+                </div>
+              </td>
+            `;
+            tbodyUsuarios.appendChild(tr);
+          });
+        }
+
+        // Render archivados
+        tbodyArchivados.innerHTML = "";
+        if (archivados.length === 0) {
+          tbodyArchivados.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">No hay usuarios archivados en el histórico.</td></tr>`;
+        } else {
+          archivados.forEach(u => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${u.nombre || u.username}</strong></td>
+              <td>${u.dni || "—"}</td>
+              <td>${u.cmp || "—"}</td>
+              <td><code>${u.username}</code></td>
+              <td>${u.fecha_actualizacion_estado ? new Date(u.fecha_actualizacion_estado).toLocaleDateString() : (u.fecha_creacion ? new Date(u.fecha_creacion).toLocaleDateString() : "—")}</td>
+              <td style="text-align:center;">
+                <div class="action-btn-group" style="justify-content:center;">
+                  <button type="button" class="btn-action-icon btn-restaurar-user" data-user="${u.username}" title="Restaurar a usuario activo">
+                    🔄 Restaurar
+                  </button>
+                  <button type="button" class="btn-action-icon danger btn-modal-del" data-user="${u.username}" title="Eliminar definitivamente">
+                    🗑️ Eliminar
+                  </button>
+                </div>
+              </td>
+            `;
+            tbodyArchivados.appendChild(tr);
+          });
+        }
+
+        asignarEventosDinamicos();
+      }
+
+      // Eventos dinámicos en filas
+      function asignarEventosDinamicos() {
+        // Modal cambiar clave
+        document.querySelectorAll(".btn-modal-clave").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            const u = Autenticacion.obtenerUsuarios().find(x => x.username === username);
+            if (!u) return;
+            claveTargetUsername.value = u.username;
+            lblClaveTargetNombre.textContent = u.nombre || u.username;
+            lblClaveTargetUser.textContent = u.username;
+            txtModalNuevaClave.value = "";
+            chkForzarCambioModal.checked = false;
+            modalCambiarClave.classList.add("show");
+            txtModalNuevaClave.focus();
+          });
+        });
+
+        // Modal herramientas
+        document.querySelectorAll(".btn-modal-tool").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            const u = Autenticacion.obtenerUsuarios().find(x => x.username === username);
+            if (!u) return;
+            toolTargetUsername.value = u.username;
+            lblToolTargetNombre.textContent = u.nombre || u.username;
+            const t = u.herramientas || {};
+            chkToolExcel.checked = !!t.exportar_excel;
+            chkToolDashboard.checked = !!t.dashboard;
+            chkToolAnular.checked = !!t.anular_casos;
+            modalHerramientas.classList.add("show");
+          });
+        });
+
+        // Pausar / Reactivar
+        document.querySelectorAll(".btn-toggle-estado").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            const nuevoEstado = btn.getAttribute("data-estado");
+            const accion = nuevoEstado === "activo" ? "reactivar" : "pausar";
+            if (confirm(`¿Desea ${accion} el acceso del usuario "${username}"?`)) {
+              Autenticacion.cambiarEstado(username, nuevoEstado);
+              renderizarListas();
+            }
+          });
+        });
+
+        // Archivar
+        document.querySelectorAll(".btn-archivar-user").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            if (confirm(`¿Desea archivar al usuario "${username}"? Pasará al histórico de archivados sin acceso activo.`)) {
+              Autenticacion.cambiarEstado(username, "archivado");
+              renderizarListas();
+            }
+          });
+        });
+
+        // Restaurar de archivados
+        document.querySelectorAll(".btn-restaurar-user").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            if (confirm(`¿Desea restaurar a activo al usuario "${username}"?`)) {
+              Autenticacion.cambiarEstado(username, "activo");
+              renderizarListas();
+            }
+          });
+        });
+
+        // Modal Eliminar
+        document.querySelectorAll(".btn-modal-del").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            const u = Autenticacion.obtenerUsuarios().find(x => x.username === username);
+            if (!u) return;
+            delTargetUsername.value = u.username;
+            lblDelTargetNombre.textContent = u.nombre || u.username;
+            lblDelTargetUser.textContent = u.username;
+            modalEliminarUsuario.classList.add("show");
+          });
+        });
+      }
+
+      // Filtro de texto dinámico
+      filtroTextoUsuarios.addEventListener("input", renderizarListas);
+
+      // Vista previa de usuario en tiempo real (Modal Nuevo Residente)
+      function actualizarPreviewNuevoResidente() {
+        const nom = nuevoNombres.value;
+        const ape = nuevoApellidos.value;
+        const dniVal = nuevoDni.value.trim();
+
+        const userGen = Autenticacion.generarUsernameResidente(nom, ape);
+        previewUserGenerado.textContent = userGen;
+        previewPassGenerado.textContent = dniVal ? dniVal : "(Su propio DNI)";
+      }
+
+      nuevoNombres.addEventListener("input", actualizarPreviewNuevoResidente);
+      nuevoApellidos.addEventListener("input", actualizarPreviewNuevoResidente);
+      nuevoDni.addEventListener("input", actualizarPreviewNuevoResidente);
+
+      btnAbrirModalNuevo.addEventListener("click", () => {
+        formNuevoResidente.reset();
+        actualizarPreviewNuevoResidente();
+        modalNuevoResidente.classList.add("show");
+        setTimeout(() => nuevoNombres.focus(), 80);
+      });
+
+      // Submit Formulario Nuevo Residente
+      formNuevoResidente.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const nombres = nuevoNombres.value;
+        const apellidos = nuevoApellidos.value;
+        const dni = nuevoDni.value;
+        const cmp = nuevoCmp.value;
+
+        const res = Autenticacion.crearUsuarioResidente({ nombres, apellidos, dni, cmp });
+
+        if (!res.success) {
+          alert("Error: " + res.error);
+          return;
+        }
+
+        modalNuevoResidente.classList.remove("show");
+        alert(`¡Médico Residente registrado con éxito!\n\nUsuario: ${res.user.username}\nContraseña inicial: ${res.user.dni}\n\nDeberá cambiar su clave en su primer acceso.`);
+        renderizarListas();
+      });
+
+      // Submit Formulario Cambiar Clave Modal
+      formCambiarClaveModal.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const username = claveTargetUsername.value;
+        const nuevaClave = txtModalNuevaClave.value;
+        const forzar = chkForzarCambioModal.checked;
+
+        const res = Autenticacion.cambiarPassword(username, nuevaClave, forzar);
+        if (!res.success) {
+          alert("Error: " + res.error);
+          return;
+        }
+
+        modalCambiarClave.classList.remove("show");
+        alert(`Contraseña actualizada correctamente para "${username}".`);
+        renderizarListas();
+      });
+
+      // Submit Formulario Herramientas
+      formHerramientasModal.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const username = toolTargetUsername.value;
+        const herramientas = {
+          exportar_excel: chkToolExcel.checked,
+          dashboard: chkToolDashboard.checked,
+          anular_casos: chkToolAnular.checked
+        };
+
+        const res = Autenticacion.actualizarHerramientas(username, herramientas);
+        if (!res.success) {
+          alert("Error: " + res.error);
+          return;
+        }
+
+        modalHerramientas.classList.remove("show");
+        alert(`Permisos actualizados para "${username}".`);
+        renderizarListas();
+      });
+
+      // Submit Formulario Eliminar
+      formEliminarModal.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const username = delTargetUsername.value;
+        const optCasos = formEliminarModal.querySelector("input[name='optEliminarCasos']:checked").value === "true";
+
+        const res = Autenticacion.eliminarUsuario(username, optCasos);
+        if (!res.success) {
+          alert("Error: " + res.error);
+          return;
+        }
+
+        modalEliminarUsuario.classList.remove("show");
+        alert(res.mensaje);
+        renderizarListas();
+      });
+
+      // Cargar datos actuales de Jefatura (Pestaña 3)
+      function cargarDatosJefatura() {
+        const usuarios = Autenticacion.obtenerUsuarios();
+        const admin = usuarios.find(u => u.role === "admin");
+        if (!admin) return;
+
+        adminNombre.value = admin.nombre || "";
+        adminDni.value = admin.dni || "";
+        adminCmp.value = admin.cmp || "";
+        adminUsername.value = admin.username || "admin";
+        adminPassword.value = "";
+      }
+
+      formAdminMaster.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const nombre = adminNombre.value.trim();
+        const dni = adminDni.value.trim();
+        const cmp = adminCmp.value.trim();
+        const nuevoUsername = adminUsername.value.trim();
+        const nuevoPassword = adminPassword.value.trim();
+
+        const res = Autenticacion.actualizarCredencialesAdmin({
+          nombre,
+          dni,
+          cmp,
+          nuevoUsername,
+          nuevoPassword: nuevoPassword || undefined
+        });
+
+        if (!res.success) {
+          alert("Error: " + res.error);
+          return;
+        }
+
+        alert("Credenciales y datos de Jefatura actualizados exitosamente.");
+        cargarDatosJefatura();
+        renderizarListas();
+        Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+      });
+
+      // Sincronización manual con catálogo CIAT
+      const btnSincronizarMedicos = document.getElementById("btnSincronizarMedicos");
+      if (btnSincronizarMedicos) {
+        btnSincronizarMedicos.addEventListener("click", () => {
+          Autenticacion.sincronizarColeccionConMedicos(Autenticacion.obtenerUsuarios());
+          renderizarListas();
+          alert("¡Sincronización exitosa! Los médicos evaluadores han sido integrados a la nómina de usuarios.");
+        });
+      }
+
+      // Inicialización
+      renderizarListas();
+      cargarDatosJefatura();
+
+    })();
+  </script>
+</body>
+</html>
