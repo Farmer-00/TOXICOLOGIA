@@ -1856,7 +1856,7 @@
           <div class="form-grid grid-3">
             <div class="form-field required">
               <label for="medico_consultor_ciat">Médico Toxicólogo Interconsultor (CIAT - HNCH)</label>
-              <input type="text" id="medico_consultor_ciat" value="Dr. Moisés Torres Maure" required>
+              <select id="medico_consultor_ciat" class="form-control" required></select>
             </div>
 
             <div class="form-field required">
@@ -2091,6 +2091,27 @@
       calcularPssAutomatico();
       manejarCambioDestino();
       configurarSincronizacionDni();
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat");
+      }
+
+      const selMed = document.getElementById("medico_consultor_ciat");
+      if (selMed) {
+        selMed.addEventListener("change", () => {
+          if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+            const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+            const m = medicos.find(item => item.nombreCompleto === selMed.value);
+            if (m) {
+              const cmpRne = [
+                m.cmp ? ("CMP: " + m.cmp) : "",
+                m.rne ? ("RNE: " + m.rne) : ""
+              ].filter(Boolean).join(" — ");
+              const cmpInput = document.getElementById("cmp_consultor_ciat");
+              if (cmpInput && cmpRne) cmpInput.value = cmpRne;
+            }
+          }
+        });
+      }
     });
 
     /**
@@ -2548,6 +2569,10 @@
         if (headerTipoDoc) headerTipoDoc.value = "DNI";
         const histBox = document.getElementById("historialPrevioBox");
         if (histBox) histBox.style.display = "none";
+
+        if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+          MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat");
+        }
 
         activarTabPorId("tab-solicitud");
       }
@@ -3550,7 +3575,11 @@
 
       // 7. Plan y Destino
       document.getElementById("plan_recomendaciones_texto").value = caso.plan_recomendaciones_texto || "";
-      document.getElementById("medico_consultor_ciat").value = caso.medico_consultor_ciat || "Dr. Moisés Torres Maure";
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", caso.medico_consultor_ciat);
+      } else {
+        document.getElementById("medico_consultor_ciat").value = caso.medico_consultor_ciat || "Dr. Moisés Torres Maure";
+      }
       document.getElementById("cmp_consultor_ciat").value = caso.cmp_consultor_ciat || "CMP: 34120 — RNE: 18940";
       document.getElementById("conclusion_destino").value = caso.conclusion_destino || "Manejo ambulatorio / local en la IPRESS de origen";
       if (document.getElementById("prioridad_ambulancia")) document.getElementById("prioridad_ambulancia").value = caso.prioridad_ambulancia || "Prioridad I (Roja - Emergencia Vital / Ambulancia Tipo III - SAMU)";

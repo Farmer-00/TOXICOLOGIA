@@ -1885,6 +1885,9 @@ let seccionActivaIndice = 0;
 
 /* Inicialización */
 document.addEventListener("DOMContentLoaded", () => {
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+  }
   initNavigation();
   initPssCalculator();
   initPopCalculator();
@@ -1898,6 +1901,13 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCasesTable();
   updateMetrics();
   resetForm();
+});
+
+// Sincronización en tiempo real si se actualizan médicos evaluadores
+window.addEventListener("storage", (e) => {
+  if (e.key === "HNCH_TOX_MEDICOS_EVALUADORES" && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+  }
 });
 
 /* Validación Estricta por Sección (Puramente visual con bordes rojos, sin popups) */

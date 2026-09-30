@@ -185,6 +185,10 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCasesTable();
   updateKpiSummary();
   setupBackButton();
+
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+  }
 });
 
 function initDateTime() {
@@ -1303,6 +1307,11 @@ function resetConsultationForm() {
   calculateSadPersons();
   checkAllergyWarning("");
   unsavedChanges = false;
+
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+  }
+
   switchTab("tab-identificacion");
 }
 

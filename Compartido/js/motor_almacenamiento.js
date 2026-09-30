@@ -859,6 +859,46 @@
       return this.guardarMedicosEvaluadores(filtrada);
     },
 
+    /**
+     * Rellena un elemento <select> con los médicos evaluadores activos del catálogo.
+     * @param {HTMLSelectElement|string} selectElementOrId - Elemento select o su ID en el DOM.
+     * @param {string} [valorSeleccionado] - Valor a preseleccionar (nombreCompleto).
+     */
+    poblarSelectorMedicos: function (selectElementOrId, valorSeleccionado) {
+      const select = typeof selectElementOrId === "string"
+        ? document.getElementById(selectElementOrId)
+        : selectElementOrId;
+      if (!select) return;
+
+      const medicos = this.obtenerMedicosEvaluadores().filter(function (m) {
+        return m.activo !== false;
+      });
+
+      const valPrevio = valorSeleccionado || select.value;
+      select.innerHTML = "";
+
+      medicos.forEach(function (m) {
+        const opt = document.createElement("option");
+        const cmpRne = [
+          m.cmp ? ("CMP: " + m.cmp) : "",
+          m.rne ? ("RNE: " + m.rne) : ""
+        ].filter(Boolean).join(" \u2014 ");
+        const textoVisible = cmpRne
+          ? (m.nombreCompleto + " (" + cmpRne + ")")
+          : m.nombreCompleto;
+        opt.value = m.nombreCompleto;
+        opt.textContent = textoVisible;
+        if (valPrevio && (
+          valPrevio === m.nombreCompleto ||
+          valPrevio.includes(m.nombreCompleto) ||
+          m.nombreCompleto.includes(valPrevio)
+        )) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    },
+
     fusionarColecciones: fusionarColecciones,
     generarIdCaso: generarIdCaso
   };
