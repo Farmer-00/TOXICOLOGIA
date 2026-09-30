@@ -752,10 +752,21 @@
     display: none !important;
   }
 
+  html,
   body {
     background: #ffffff !important;
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
     margin: 0 !important;
     padding: 0 !important;
+  }
+
+  .informe-a4-page,
+  .informe-container {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
   }
 
   .modal-overlay-ic {
@@ -3297,7 +3308,7 @@ function generarDocumentoHtmlImprimible(r){
   .g-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .g-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .val-b{font-weight:bold;color:#0f172a}
-  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:25px;text-align:center;page-break-inside:avoid;break-inside:avoid}
+  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;text-align:center;page-break-inside:avoid;break-inside:avoid}
   .sig-line{border-top:1px solid #000;padding-top:4px;font-size:9.5px}
 </style>
 </head>
@@ -3469,12 +3480,14 @@ function generarDocumentoHtmlImprimible(r){
 
   <div class="sig-grid">
     <div>
+      <div style="height: 60px;"></div>
       <div class="sig-line">
         <b>${r.medico_evaluador || 'Médico Evaluador'}</b><br>
         Unidad Funcional de Toxicología CIAT — HNCH
       </div>
     </div>
     <div>
+      <div style="height: 60px;"></div>
       <div class="sig-line">
         <b>Dr. Moisés Torres Maure</b><br>
         CMP: 34120 — RNE: 18940<br>

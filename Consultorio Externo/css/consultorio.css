@@ -1026,34 +1026,50 @@ body {
    FORMATO DE IMPRESIÓN OFICIAL (A4)
    ========================================================================== */
 @media print {
-  body {
+  html, body {
     background: #ffffff !important;
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
     color: #000000 !important;
     font-size: 11pt !important;
   }
+
+  #form_consultorio,
+  .main-container,
+  body > .main-container,
+  .dni-search-card,
+  .search-card,
+  .ce-banner,
   .header-institutional,
   .clinical-tabs,
+  .tab-stepper-bar,
   .btn-portal-back,
   .btn-dni-search,
   .btn-clear-form,
-  .ce-banner,
   .modal-header,
-  .modal-footer,
-  .tab-stepper-bar {
+  .modal-footer {
     display: none !important;
   }
-  .modal-overlay {
+
+  .modal-overlay,
+  #pdfPreviewModal,
+  #preview_modal {
     position: static !important;
     display: block !important;
     background: transparent !important;
     padding: 0 !important;
   }
+
   .modal-content {
     max-width: 100% !important;
     max-height: none !important;
-    box-shadow: none !important;
     border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
+
   .modal-body {
     padding: 0 !important;
     background: #ffffff !important;

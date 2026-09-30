@@ -11,7 +11,7 @@
 const UNIFIED_STORAGE_KEY = "HNCH_TOX_OPERATIONAL_DB";
 const SERVER_URL = "http://127.0.0.1:8765";
 const SERVER_TOKEN = "HNCH_TOX_V33_LOCAL_ARCHIVE_8F3D2A";
-const PDF_TARGET_FOLDER = "Consultorio Externo/Generación PDF Consultorio Externo";
+const PDF_TARGET_FOLDER = "Consultorio Externo/Generacion PDF Consultorio Externo";
 
 // Estado de la consulta activa
 let currentCase = {
@@ -1503,19 +1503,30 @@ function getCommonPdfHeader(tituloDocumento) {
   `;
 }
 
-function getCommonPdfFooter(medico) {
+function getCommonPdfFooter(c) {
+  const caseObj = (typeof c === 'object' && c !== null) ? c : { medico_evaluador: c };
+  const paciente = caseObj.nombre_paciente || 'PACIENTE';
+  let medico = caseObj.medico_evaluador || 'Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)';
+  if (medico === "Moisés Torres Maure") {
+    medico = "Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)";
+  }
+
   return `
-    <div style="margin-top: 25px; padding-top: 12px; border-top: 1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:flex-end;">
-      <div style="font-size:8pt; color:#64748b; max-width:60%;">
-        Documento oficial emitido por la Unidad Funcional de Toxicología Clínica — HNCH.<br>
-        Av. Honorio Delgado 262, San Martín de Porres, Lima - Perú. Central CIAT: (01) 482-0402.
-      </div>
-      <div style="text-align:center; width:220px;">
-        <div style="border-bottom: 1px dashed #475569; height:36px; margin-bottom:4px;"></div>
-        <div style="font-size:8.5pt; font-weight:700; color:#1e293b;">Dr. ${medico || 'Moisés Torres Maure'}</div>
-        <div style="font-size:7.5pt; color:#64748b;">Médico Evaluador Especialista CIAT - HNCH</div>
-      </div>
-    </div>
+    <table style="width: 100%; border: none !important; margin-top: 36px; margin-bottom: 0; border-collapse: collapse;">
+      <tr>
+        <td style="width: 48%; text-align: center; vertical-align: bottom; border: none !important; padding: 0 15px;">
+          <div style="border-bottom: 1px dashed #475569; height: 60px; margin-bottom: 4px;"></div>
+          <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b;">${paciente}</div>
+          <div style="font-size: 7.5pt; color: #64748b;">Paciente / Firma de Conformidad</div>
+        </td>
+        <td style="width: 4%; border: none !important; padding: 0;"></td>
+        <td style="width: 48%; text-align: center; vertical-align: bottom; border: none !important; padding: 0 15px;">
+          <div style="border-bottom: 1px dashed #475569; height: 60px; margin-bottom: 4px;"></div>
+          <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b;">${medico}</div>
+          <div style="font-size: 7.5pt; color: #64748b;">Médico Evaluador Especialista CIAT — HNCH</div>
+        </td>
+      </tr>
+    </table>
   `;
 }
 
@@ -1680,7 +1691,7 @@ function buildInformeHtml(c) {
       </div>
     </div>
 
-    ${getCommonPdfFooter(c.medico_evaluador)}
+    ${getCommonPdfFooter(c)}
   </body>
   </html>
   `;
@@ -1758,7 +1769,7 @@ function buildRecetaHtml(c) {
       </div>
     </div>
 
-    ${getCommonPdfFooter(c.medico_evaluador)}
+    ${getCommonPdfFooter(c)}
   </body>
   </html>
   `;
@@ -1834,7 +1845,7 @@ function buildContrareferenciaHtml(c) {
       🗓️ <b>Próximo Control en CIAT-HNCH:</b> ${c.proxima_cita_fecha || 'A coordinar'} (${c.proxima_cita_intervalo || 'A los 30 días'}).
     </div>
 
-    ${getCommonPdfFooter(c.medico_evaluador)}
+    ${getCommonPdfFooter(c)}
   </body>
   </html>
   `;

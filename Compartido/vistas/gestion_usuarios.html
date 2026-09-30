@@ -90,9 +90,9 @@
 
     /* Contenedor Principal */
     .admin-container {
-      max-width: 1300px;
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
+      padding: 24px 24px 48px;
       width: 100%;
       box-sizing: border-box;
       flex: 1;
@@ -244,23 +244,27 @@
 
     /* Botones de acción en tabla */
     .action-btn-group {
-      display: flex;
+      display: inline-flex;
       gap: 4px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      align-items: center;
     }
 
     .btn-action-icon {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 11.5px;
+      padding: 4px 7px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       color: #334155;
       display: inline-flex;
       align-items: center;
       gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
@@ -386,7 +390,7 @@
               <th>Rol</th>
               <th>Estado</th>
               <th>Herramientas Habilitadas</th>
-              <th style="text-align:center;">Acciones Administrativas</th>
+              <th style="text-align:center; min-width: 490px;">Acciones Administrativas</th>
             </tr>
           </thead>
           <tbody id="tbodyUsuarios">
@@ -434,7 +438,7 @@
             🛡️ Configuración de Credenciales de Jefatura CIAT
           </h3>
           <p style="margin:0;font-size:12.5px;color:#64748b;">
-            Modifique los datos institucionales del Dr. Moisés Torres / Dra. Ximena Tapia y las credenciales maestras de acceso.
+            Modifique los datos institucionales del usuario Administrador y las credenciales maestras de acceso.
           </p>
         </div>
 
@@ -488,6 +492,14 @@
       </div>
       <div class="modal-body">
         <form id="formNuevoResidente" autocomplete="off">
+          <div class="form-field required" style="margin-bottom:12px;">
+            <label for="nuevoGenero">Tratamiento / Título Profesional:</label>
+            <select id="nuevoGenero" class="form-control" required>
+              <option value="Masculino" selected>👨‍⚕️ Doctor (Dr.) — Masculino</option>
+              <option value="Femenino">👩‍⚕️ Doctora (Dra.) — Femenino</option>
+            </select>
+          </div>
+
           <div class="admin-form-grid">
             <div class="form-field required">
               <label for="nuevoNombres">Nombres:</label>
@@ -510,16 +522,40 @@
             </div>
           </div>
 
+          <div class="admin-form-grid" style="margin-top:4px;">
+            <div class="form-field">
+              <label for="nuevoRne">RNE (Especialista - Opcional):</label>
+              <input type="text" id="nuevoRne" class="form-control" placeholder="Ej. 18940" maxlength="10">
+            </div>
+            <div class="form-field required">
+              <label for="nuevoRol">Rol:</label>
+              <select id="nuevoRol" class="form-control" required>
+                <option value="residente" selected>Médico Residente</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field required" id="campoTipoResidente" style="margin-top:10px;">
+            <label for="nuevoTipoResidente">Tipo de Residente:</label>
+            <select id="nuevoTipoResidente" class="form-control">
+              <option value="rotante" selected>🔄 Rotante</option>
+              <option value="adjunto">📋 Adjunto</option>
+            </select>
+          </div>
+
           <div class="preview-box">
-            <div>👤 <strong>Usuario asignado automáticamente:</strong> <span id="previewUserGenerado" style="font-weight:800;color:#0f172a;">cquispe</span></div>
+            <div>🩺 <strong>Profesional resultante:</strong> <span id="previewNombreGenerado" style="font-weight:800;color:#1e3a8a;">Dr. —</span></div>
+            <div style="margin-top:4px;">👤 <strong>Usuario asignado automáticamente:</strong> <span id="previewUserGenerado" style="font-weight:800;color:#0f172a;">cquispe</span></div>
             <div style="margin-top:4px;">🔑 <strong>Contraseña inicial provisional:</strong> <span id="previewPassGenerado" style="font-weight:700;">(Su propio DNI)</span></div>
+            <div style="margin-top:4px;">🛡️ <strong>Rol asignado:</strong> <span id="previewRolGenerado" style="font-weight:700;color:#0369a1;">Médico Residente</span></div>
             <div style="margin-top:4px;font-size:11.5px;color:#15803d;">ℹ️ En su primer inicio de sesión el sistema le obligará a crear una nueva clave personal.</div>
           </div>
 
           <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
             <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
             <button type="submit" class="btn btn-primary" id="btnCrearResidente">
-              ✓ Crear Médico Residente
+              ✓ Registrar Usuario
             </button>
           </div>
         </form>
@@ -564,47 +600,173 @@
 
   <!-- MODAL 3: PERMISOS Y HERRAMIENTAS -->
   <div id="modalHerramientas" class="modal-backdrop">
-    <div class="modal-dialog" style="max-width:480px;">
-      <div class="modal-header">
-        <h3>🛠️ Permisos y Herramientas del Usuario</h3>
-        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;font-size:16px;">✕</button>
+    <div class="modal-dialog" style="max-width:720px; max-height: 92vh; display:flex; flex-direction:column;">
+      <div class="modal-header" style="background:#17365d;color:#ffffff;border-bottom:1px solid #0f2744;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:22px;">🛠️</span>
+          <div>
+            <h3 style="margin:0;font-size:16px;color:#ffffff;font-weight:700;">Permisos y Herramientas del Usuario</h3>
+            <small style="color:#cbdcf2;font-size:12px;">Matriz granular de accesos por rol y facultades asistenciales CIAT</small>
+          </div>
+        </div>
+        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;color:#ffffff;font-size:18px;cursor:pointer;">✕</button>
       </div>
-      <div class="modal-body">
+
+      <div class="modal-body" style="overflow-y:auto;padding:18px 24px;">
         <form id="formHerramientasModal">
           <input type="hidden" id="toolTargetUsername">
-          <p style="font-size:13px;color:#475569;margin-top:0;">
-            Configuración de módulos para: <strong id="lblToolTargetNombre"></strong>
-          </p>
 
-          <div style="display:flex;flex-direction:column;gap:12px;background:#f8fafc;padding:16px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:18px;">
-            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;">
-              <input type="checkbox" id="chkToolExcel" style="width:17px;height:17px;">
+          <!-- 1. Cabecera Informativa del Profesional -->
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
               <div>
-                <strong>Exportación a Microsoft Excel</strong>
-                <div style="font-size:11px;color:#64748b;font-weight:normal;">Permite descargar la base de datos o casos en formato Excel / CSV.</div>
+                <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-0.2px;" id="lblToolTargetNombre">Dr. Nombre Completo</div>
+                <div style="font-size:12px;color:#475569;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+                  <span>Usuario: <code id="lblToolTargetUser" style="color:#0369a1;font-weight:700;background:#e0f2fe;padding:2px 6px;border-radius:4px;">usuario</code></span>
+                  <span>DNI: <strong id="lblToolTargetDni" style="color:#1e293b;">—</strong></span>
+                  <span>CMP: <strong id="lblToolTargetCmp" style="color:#1e293b;">—</strong></span>
+                </div>
               </div>
-            </label>
-
-            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;">
-              <input type="checkbox" id="chkToolDashboard" style="width:17px;height:17px;">
-              <div>
-                <strong>Acceso al Dashboard Epidemiológico</strong>
-                <div style="font-size:11px;color:#64748b;font-weight:normal;">Permite visualizar métricas estadísticas, gráficos y KPIs.</div>
+              <div id="lblToolTargetRolBadgeCont" style="display:flex;align-items:center;gap:6px;">
+                <span id="lblToolTargetRolBadge" class="badge sem-verde" style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:6px;letter-spacing:0.5px;">RESIDENTE</span>
               </div>
-            </label>
-
-            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;">
-              <input type="checkbox" id="chkToolAnular" style="width:17px;height:17px;">
-              <div>
-                <strong>Anulación y Eliminación de Casos Clínicos</strong>
-                <div style="font-size:11px;color:#64748b;font-weight:normal;">Permite dar de baja o purgar registros asistenciales.</div>
-              </div>
-            </label>
+            </div>
+            <div id="lblAdminInfoNotice" style="display:none;margin-top:10px;padding:8px 12px;background:#fef3c7;border:1px solid #fde68a;border-radius:6px;font-size:11.5px;color:#92400e;">
+              ℹ️ Los usuarios con rol <strong>Jefatura / Administrador</strong> gozan de acceso total irrestricto por defecto.
+            </div>
           </div>
 
-          <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
+          <!-- 2. Tres Bloques de Permisos -->
+          
+          <!-- BLOQUE A: VISTAS DEL MENÚ SUPERIOR -->
+          <div style="margin-bottom:18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+            <div style="background:#f1f5f9;border-bottom:1px solid #e2e8f0;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12.5px;font-weight:800;color:#1e293b;letter-spacing:0.3px;">
+                📌 BLOQUE A: VISTAS DEL MENÚ SUPERIOR <span style="font-size:11px;font-weight:normal;color:#64748b;">(Visibilidad de accesos en el portal)</span>
+              </span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;padding:14px 16px;">
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermDashboard" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Dashboard Epidemiológico</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Métricas estadísticas, gráficos interactivos y KPIs.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermVerCasos" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Casos Registrados</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Consulta y búsqueda centralizada de historial de atenciones.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermVerSeguimiento" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Seguimiento Clínico</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Monitoreo de evolución longitudinal y reevaluaciones.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermVerRespaldo" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Respaldo y Configuración Técnica</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Copias de seguridad JSON, restauración y salud técnica.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermVerUsuarios" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Gestión de Usuarios</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Administración de cuentas médicas, claves y permisos.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermVerMedicos" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Catálogo de Médicos Evaluadores</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Apertura del padrón de médicos habilitados CIAT HNCH.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- BLOQUE B: ACCESO A MÓDULOS CLÍNICOS -->
+          <div style="margin-bottom:18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+            <div style="background:#f1f5f9;border-bottom:1px solid #e2e8f0;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12.5px;font-weight:800;color:#1e293b;letter-spacing:0.3px;">
+                🏥 BLOQUE B: ACCESO A MÓDULOS CLÍNICOS <span style="font-size:11px;font-weight:normal;color:#64748b;">(Áreas autorizadas de atención)</span>
+              </span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;padding:14px 16px;">
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermModuloCe" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>🩺 Consultorio Externo</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Atención toxicológica ambulatoria, metales y plaguicidas.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermModuloIc" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>🏥 Interconsulta Hospitalaria</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Atenciones de piso, emergencias y cuidados críticos (UCI).</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermModuloTic" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>📞 Teleinterconsulta</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Soporte toxicológico a IPRESS regionales y nacionales.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- BLOQUE C: ACCIONES Y AUDITORÍA -->
+          <div style="margin-bottom:18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+            <div style="background:#f1f5f9;border-bottom:1px solid #e2e8f0;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12.5px;font-weight:800;color:#1e293b;letter-spacing:0.3px;">
+                ⚙️ BLOQUE C: ACCIONES Y AUDITORÍA <span style="font-size:11px;font-weight:normal;color:#64748b;">(Facultades operativas especiales)</span>
+              </span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;padding:14px 16px;">
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermExportarExcel" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Exportación a Microsoft Excel / CSV</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Descarga de bases de datos operativas y reportes tabulares.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermAnularCasos" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Anulación y Eliminación de Casos</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Dar de baja o purgar atenciones médicas del historial.</div>
+                </div>
+              </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermEditarCasos" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>Edición de Casos Guardados</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Modificación de diagnósticos o evolución en atenciones previas.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-footer" style="padding:12px 0 0;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #e2e8f0;">
             <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
-            <button type="submit" class="btn btn-primary">💾 Guardar Permisos</button>
+            <button type="submit" class="btn btn-primary" style="background:#17365d;border-color:#17365d;">💾 Guardar Matriz de Permisos</button>
           </div>
         </form>
       </div>
@@ -658,6 +820,90 @@
     </div>
   </div>
 
+  <!-- MODAL 5: MODIFICAR DATOS DEL PROFESIONAL MÉDICO -->
+  <div id="modalEditarMedico" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>✏️ Modificar Datos del Profesional Médico</h3>
+        <button type="button" class="btn-action-icon btnCerrarModal" style="border:none;background:transparent;font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formEditarMedicoModal" autocomplete="off">
+          <input type="hidden" id="editMedicoUsername">
+
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:8px 12px;border-radius:6px;margin-bottom:14px;font-size:12.5px;color:#334155;display:flex;justify-content:space-between;align-items:center;">
+            <span>Usuario: <code id="lblEditMedicoUser" style="font-weight:700;color:#1e3a8a;"></code></span>
+            <span id="lblEditMedicoEstado" class="badge sem-verde" style="font-size:10px;">ACTIVO</span>
+          </div>
+
+          <div class="form-field required" style="margin-bottom:12px;">
+            <label for="editMedicoGenero">Tratamiento / Título Profesional:</label>
+            <select id="editMedicoGenero" class="form-control" required>
+              <option value="Masculino">👨‍⚕️ Doctor (Dr.) — Masculino</option>
+              <option value="Femenino">👩‍⚕️ Doctora (Dra.) — Femenino</option>
+            </select>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="form-field required">
+              <label for="editMedicoNombres">Nombres:</label>
+              <input type="text" id="editMedicoNombres" class="form-control" placeholder="Ej. Carlos Alberto" required>
+            </div>
+            <div class="form-field required">
+              <label for="editMedicoApellidos">Apellidos:</label>
+              <input type="text" id="editMedicoApellidos" class="form-control" placeholder="Ej. Quispe Morales" required>
+            </div>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="form-field required">
+              <label for="editMedicoDni">DNI (8 dígitos):</label>
+              <input type="text" id="editMedicoDni" class="form-control" placeholder="00000000" maxlength="8" pattern="\d{8}" required>
+            </div>
+            <div class="form-field">
+              <label for="editMedicoCmp">CMP (Colegio Médico):</label>
+              <input type="text" id="editMedicoCmp" class="form-control" placeholder="Ej. 78451" maxlength="10">
+            </div>
+          </div>
+
+          <div class="admin-form-grid" style="margin-top:4px;">
+            <div class="form-field">
+              <label for="editMedicoRne">RNE (Especialista - Opcional):</label>
+              <input type="text" id="editMedicoRne" class="form-control" placeholder="Ej. 18940" maxlength="10">
+            </div>
+            <div class="form-field required">
+              <label for="editMedicoRol">Rol:</label>
+              <select id="editMedicoRol" class="form-control" required>
+                <option value="residente">Médico Residente</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field" id="editCampoTipoResidente" style="margin-top:4px;">
+            <label for="editMedicoTipoResidente">Tipo de Residente:</label>
+            <select id="editMedicoTipoResidente" class="form-control">
+              <option value="rotante">🔄 Rotante</option>
+              <option value="adjunto">📋 Adjunto</option>
+            </select>
+          </div>
+
+          <div class="preview-box" style="margin-top:14px;background:#f0fdf4;border-color:#bbf7d0;">
+            <div>🩺 <strong>Nombre institucional resultante:</strong> <span id="previewEditNombreCompleto" style="font-weight:800;color:#166534;">Dr. —</span></div>
+            <div style="margin-top:3px;font-size:11.5px;color:#15803d;">ℹ️ Los cambios se sincronizarán inmediatamente con la nómina de usuarios y el catálogo de médicos evaluadores del CIAT.</div>
+          </div>
+
+          <div class="modal-footer" style="padding-bottom:0;padding-right:0;">
+            <button type="button" class="btn btn-secondary btnCerrarModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btnGuardarEdicionMedico">
+              💾 Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="../js/autenticacion.js"></script>
   <script>
@@ -687,12 +933,35 @@
       const modalNuevoResidente = document.getElementById("modalNuevoResidente");
       const btnAbrirModalNuevo = document.getElementById("btnAbrirModalNuevo");
       const formNuevoResidente = document.getElementById("formNuevoResidente");
+      const nuevoGenero = document.getElementById("nuevoGenero");
       const nuevoNombres = document.getElementById("nuevoNombres");
       const nuevoApellidos = document.getElementById("nuevoApellidos");
       const nuevoDni = document.getElementById("nuevoDni");
       const nuevoCmp = document.getElementById("nuevoCmp");
+      const nuevoRne = document.getElementById("nuevoRne");
+      const nuevoRol = document.getElementById("nuevoRol");
+      const nuevoTipoResidente = document.getElementById("nuevoTipoResidente");
+      const campoTipoResidente = document.getElementById("campoTipoResidente");
+      const previewNombreGenerado = document.getElementById("previewNombreGenerado");
       const previewUserGenerado = document.getElementById("previewUserGenerado");
       const previewPassGenerado = document.getElementById("previewPassGenerado");
+      const previewRolGenerado = document.getElementById("previewRolGenerado");
+
+      const modalEditarMedico = document.getElementById("modalEditarMedico");
+      const formEditarMedicoModal = document.getElementById("formEditarMedicoModal");
+      const editMedicoUsername = document.getElementById("editMedicoUsername");
+      const lblEditMedicoUser = document.getElementById("lblEditMedicoUser");
+      const lblEditMedicoEstado = document.getElementById("lblEditMedicoEstado");
+      const editMedicoGenero = document.getElementById("editMedicoGenero");
+      const editMedicoNombres = document.getElementById("editMedicoNombres");
+      const editMedicoApellidos = document.getElementById("editMedicoApellidos");
+      const editMedicoDni = document.getElementById("editMedicoDni");
+      const editMedicoCmp = document.getElementById("editMedicoCmp");
+      const editMedicoRne = document.getElementById("editMedicoRne");
+      const editMedicoRol = document.getElementById("editMedicoRol");
+      const editMedicoTipoResidente = document.getElementById("editMedicoTipoResidente");
+      const editCampoTipoResidente = document.getElementById("editCampoTipoResidente");
+      const previewEditNombreCompleto = document.getElementById("previewEditNombreCompleto");
 
       const modalCambiarClave = document.getElementById("modalCambiarClave");
       const formCambiarClaveModal = document.getElementById("formCambiarClaveModal");
@@ -706,9 +975,27 @@
       const formHerramientasModal = document.getElementById("formHerramientasModal");
       const toolTargetUsername = document.getElementById("toolTargetUsername");
       const lblToolTargetNombre = document.getElementById("lblToolTargetNombre");
-      const chkToolExcel = document.getElementById("chkToolExcel");
-      const chkToolDashboard = document.getElementById("chkToolDashboard");
-      const chkToolAnular = document.getElementById("chkToolAnular");
+      const lblToolTargetUser = document.getElementById("lblToolTargetUser");
+      const lblToolTargetDni = document.getElementById("lblToolTargetDni");
+      const lblToolTargetCmp = document.getElementById("lblToolTargetCmp");
+      const lblToolTargetRolBadge = document.getElementById("lblToolTargetRolBadge");
+      const lblAdminInfoNotice = document.getElementById("lblAdminInfoNotice");
+
+      // Checkboxes de matriz de permisos
+      const chkPermDashboard = document.getElementById("chkPermDashboard");
+      const chkPermVerCasos = document.getElementById("chkPermVerCasos");
+      const chkPermVerSeguimiento = document.getElementById("chkPermVerSeguimiento");
+      const chkPermVerRespaldo = document.getElementById("chkPermVerRespaldo");
+      const chkPermVerUsuarios = document.getElementById("chkPermVerUsuarios");
+      const chkPermVerMedicos = document.getElementById("chkPermVerMedicos");
+
+      const chkPermModuloCe = document.getElementById("chkPermModuloCe");
+      const chkPermModuloIc = document.getElementById("chkPermModuloIc");
+      const chkPermModuloTic = document.getElementById("chkPermModuloTic");
+
+      const chkPermExportarExcel = document.getElementById("chkPermExportarExcel");
+      const chkPermAnularCasos = document.getElementById("chkPermAnularCasos");
+      const chkPermEditarCasos = document.getElementById("chkPermEditarCasos");
 
       const modalEliminarUsuario = document.getElementById("modalEliminarUsuario");
       const formEliminarModal = document.getElementById("formEliminarModal");
@@ -774,13 +1061,15 @@
           activosFiltrados.forEach(u => {
             const tr = document.createElement("tr");
 
+            const esMasterAdmin = String(u.username || "").toLowerCase() === "admin";
             const esAdmin = u.role === "admin";
             const esActivo = u.estado === "activo";
 
-            const tools = u.herramientas || {};
-            const badgeExcel = tools.exportar_excel ? '<span class="tool-badge active">Excel</span>' : '<span class="tool-badge inactive">Excel</span>';
-            const badgeDash = tools.dashboard ? '<span class="tool-badge active">Dashboard</span>' : '<span class="tool-badge inactive">Dashboard</span>';
-            const badgeAnular = tools.anular_casos ? '<span class="tool-badge active">Anular</span>' : '<span class="tool-badge inactive">Anular</span>';
+            const p = u.permisos || u.herramientas || {};
+            const badgeExcel = p.exportar_excel ? '<span class="tool-badge active" title="Exportación a Excel habilitada">Excel</span>' : '<span class="tool-badge inactive" title="Exportación a Excel denegada">Excel</span>';
+            const badgeDash = p.dashboard ? '<span class="tool-badge active" title="Dashboard epidemiológico habilitado">Dash</span>' : '<span class="tool-badge inactive" title="Dashboard epidemiológico denegado">Dash</span>';
+            const badgeAnular = p.anular_casos ? '<span class="tool-badge active" title="Anulación de casos autorizada">Anular</span>' : '<span class="tool-badge inactive" title="Anulación de casos denegada">Anular</span>';
+            const badgeModulos = `<span class="tool-badge ${p.modulo_ic !== false ? 'active' : 'inactive'}" title="Interconsulta Hospitalaria">IC</span><span class="tool-badge ${p.modulo_tic !== false ? 'active' : 'inactive'}" title="Teleinterconsulta">TIC</span><span class="tool-badge ${p.modulo_ce !== false ? 'active' : 'inactive'}" title="Consultorio Externo">CE</span>`;
 
             tr.innerHTML = `
               <td>
@@ -794,6 +1083,7 @@
                 <span class="badge ${esAdmin ? 'sem-amarillo' : 'sem-verde'}" style="font-size:10px;">
                   ${esAdmin ? 'ADMIN' : 'RESIDENTE'}
                 </span>
+                ${(!esAdmin && u.tipo_residente) ? `<br><small style="font-size:10px;color:#64748b;font-weight:600;">${u.tipo_residente === 'adjunto' ? '📋 Adjunto' : '🔄 Rotante'}</small>` : ''}
               </td>
               <td>
                 <span class="badge ${esActivo ? 'sem-verde' : 'sem-rojo'}" style="font-size:10px;">
@@ -802,15 +1092,18 @@
               </td>
               <td>
                 <div style="display:flex;flex-wrap:wrap;gap:2px;">
-                  ${badgeExcel} ${badgeDash} ${badgeAnular}
+                  ${badgeModulos} ${badgeDash} ${badgeExcel} ${badgeAnular}
                 </div>
               </td>
-              <td style="text-align:center;">
+              <td style="text-align:center; white-space: nowrap;">
                 <div class="action-btn-group" style="justify-content:center;">
                   <button type="button" class="btn-action-icon btn-modal-clave" data-user="${u.username}" title="Asignar nueva contraseña">
                     🔑 Clave
                   </button>
-                  ${!esAdmin ? `
+                  ${!esMasterAdmin ? `
+                    <button type="button" class="btn-action-icon btn-modal-editar" data-user="${u.username}" title="Modificar datos del médico (Nombres, DNI, CMP, Dr./Dra., Rol)">
+                      ✏️ Datos
+                    </button>
                     <button type="button" class="btn-action-icon btn-modal-tool" data-user="${u.username}" title="Configurar herramientas y permisos">
                       🛠️ Permisos
                     </button>
@@ -821,7 +1114,7 @@
                       📦 Archivar
                     </button>
                     <button type="button" class="btn-action-icon danger btn-modal-del" data-user="${u.username}" title="Eliminar usuario">
-                      🗑️
+                      🗑️ Eliminar
                     </button>
                   ` : `
                     <span style="font-size:11px;color:#94a3b8;font-style:italic;">(Jefatura Maestra)</span>
@@ -846,8 +1139,11 @@
               <td>${u.cmp || "—"}</td>
               <td><code>${u.username}</code></td>
               <td>${u.fecha_actualizacion_estado ? new Date(u.fecha_actualizacion_estado).toLocaleDateString() : (u.fecha_creacion ? new Date(u.fecha_creacion).toLocaleDateString() : "—")}</td>
-              <td style="text-align:center;">
+              <td style="text-align:center; white-space: nowrap;">
                 <div class="action-btn-group" style="justify-content:center;">
+                  <button type="button" class="btn-action-icon btn-modal-editar" data-user="${u.username}" title="Modificar datos del profesional">
+                    ✏️ Datos
+                  </button>
                   <button type="button" class="btn-action-icon btn-restaurar-user" data-user="${u.username}" title="Restaurar a usuario activo">
                     🔄 Restaurar
                   </button>
@@ -882,18 +1178,106 @@
           });
         });
 
-        // Modal herramientas
+        // Modal modificar datos del médico
+        document.querySelectorAll(".btn-modal-editar").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const username = btn.getAttribute("data-user");
+            const u = Autenticacion.obtenerUsuarios().find(x => x.username === username);
+            if (!u) return;
+
+            editMedicoUsername.value = u.username;
+            lblEditMedicoUser.textContent = u.username;
+            lblEditMedicoEstado.textContent = (u.estado || "activo").toUpperCase();
+            lblEditMedicoEstado.className = `badge ${u.estado === 'activo' ? 'sem-verde' : 'sem-rojo'}`;
+
+            // Determinar género preseleccionado
+            const genLimpio = String(u.genero || "").toLowerCase();
+            const esFem = genLimpio === "femenino" || String(u.prefijo || "").toLowerCase() === "dra." || String(u.nombre || "").startsWith("Dra.");
+            editMedicoGenero.value = esFem ? "Femenino" : "Masculino";
+
+            editMedicoNombres.value = u.nombres || "";
+            editMedicoApellidos.value = u.apellidos || "";
+            editMedicoDni.value = u.dni || "";
+            editMedicoCmp.value = u.cmp || "";
+            editMedicoRne.value = u.rne || "";
+
+            const esMaster = String(u.username || "").toLowerCase() === "admin";
+            const esAdminUser = (u.role || "residente").toLowerCase() === "admin";
+            editMedicoRol.value = esAdminUser ? "admin" : "residente";
+            editMedicoRol.disabled = esMaster;
+
+            // Tipo de residente (rotante/adjunto)
+            if (editMedicoTipoResidente && editCampoTipoResidente) {
+              editMedicoTipoResidente.value = u.tipo_residente || "rotante";
+              editCampoTipoResidente.style.display = esAdminUser ? "none" : "";
+            }
+            // Actualizar visibilidad al cambiar rol
+            if (editMedicoRol && !esMaster) {
+              editMedicoRol.onchange = function () {
+                if (editCampoTipoResidente) {
+                  editCampoTipoResidente.style.display = editMedicoRol.value === "residente" ? "" : "none";
+                }
+              };
+            }
+
+            actualizarPreviewEditMedico();
+            modalEditarMedico.classList.add("show");
+            setTimeout(() => editMedicoNombres.focus(), 80);
+          });
+        });
+
+        // Modal herramientas / matriz de permisos
         document.querySelectorAll(".btn-modal-tool").forEach(btn => {
           btn.addEventListener("click", () => {
             const username = btn.getAttribute("data-user");
             const u = Autenticacion.obtenerUsuarios().find(x => x.username === username);
             if (!u) return;
+
             toolTargetUsername.value = u.username;
             lblToolTargetNombre.textContent = u.nombre || u.username;
-            const t = u.herramientas || {};
-            chkToolExcel.checked = !!t.exportar_excel;
-            chkToolDashboard.checked = !!t.dashboard;
-            chkToolAnular.checked = !!t.anular_casos;
+            if (lblToolTargetUser) lblToolTargetUser.textContent = u.username;
+            if (lblToolTargetDni) lblToolTargetDni.textContent = u.dni || "—";
+            if (lblToolTargetCmp) lblToolTargetCmp.textContent = u.cmp || "—";
+
+            const esAdmin = (u.role === "admin" || u.username === "admin");
+            if (lblToolTargetRolBadge) {
+              lblToolTargetRolBadge.textContent = esAdmin ? "JEFATURA / ADMIN" : "MÉDICO RESIDENTE";
+              lblToolTargetRolBadge.className = `badge ${esAdmin ? 'sem-amarillo' : 'sem-verde'}`;
+            }
+
+            if (lblAdminInfoNotice) {
+              lblAdminInfoNotice.style.display = esAdmin ? "block" : "none";
+            }
+
+            const p = u.permisos || u.herramientas || {};
+
+            // BLOQUE A: VISTAS DEL MENÚ SUPERIOR
+            chkPermDashboard.checked = esAdmin ? true : (p.dashboard !== undefined ? !!p.dashboard : true);
+            chkPermVerCasos.checked = esAdmin ? true : (p.ver_casos !== undefined ? !!p.ver_casos : true);
+            chkPermVerSeguimiento.checked = esAdmin ? true : (p.ver_seguimiento !== undefined ? !!p.ver_seguimiento : true);
+            chkPermVerRespaldo.checked = esAdmin ? true : !!p.ver_respaldo;
+            chkPermVerUsuarios.checked = esAdmin ? true : !!p.ver_usuarios;
+            chkPermVerMedicos.checked = esAdmin ? true : (p.ver_medicos !== undefined ? !!p.ver_medicos : true);
+
+            // BLOQUE B: ACCESO A MÓDULOS CLÍNICOS
+            chkPermModuloCe.checked = esAdmin ? true : (p.modulo_ce !== undefined ? !!p.modulo_ce : true);
+            chkPermModuloIc.checked = esAdmin ? true : (p.modulo_ic !== undefined ? !!p.modulo_ic : true);
+            chkPermModuloTic.checked = esAdmin ? true : (p.modulo_tic !== undefined ? !!p.modulo_tic : true);
+
+            // BLOQUE C: ACCIONES Y AUDITORÍA
+            chkPermExportarExcel.checked = esAdmin ? true : !!p.exportar_excel;
+            chkPermAnularCasos.checked = esAdmin ? true : !!p.anular_casos;
+            chkPermEditarCasos.checked = esAdmin ? true : (p.editar_casos !== undefined ? !!p.editar_casos : true);
+
+            const allCheckboxes = [
+              chkPermDashboard, chkPermVerCasos, chkPermVerSeguimiento, chkPermVerRespaldo,
+              chkPermVerUsuarios, chkPermVerMedicos, chkPermModuloCe, chkPermModuloIc,
+              chkPermModuloTic, chkPermExportarExcel, chkPermAnularCasos, chkPermEditarCasos
+            ];
+            allCheckboxes.forEach(chk => {
+              if (chk) chk.disabled = esAdmin;
+            });
+
             modalHerramientas.classList.add("show");
           });
         });
@@ -952,21 +1336,41 @@
 
       // Vista previa de usuario en tiempo real (Modal Nuevo Residente)
       function actualizarPreviewNuevoResidente() {
-        const nom = nuevoNombres.value;
-        const ape = nuevoApellidos.value;
-        const dniVal = nuevoDni.value.trim();
+        const nom = (nuevoNombres.value || "").trim();
+        const ape = (nuevoApellidos.value || "").trim();
+        const dniVal = (nuevoDni.value || "").trim();
+        const gen = nuevoGenero ? nuevoGenero.value : "Masculino";
+        const rol = nuevoRol ? nuevoRol.value : "residente";
+        const prefijo = (gen === "Femenino") ? "Dra." : "Dr.";
 
-        const userGen = Autenticacion.generarUsernameResidente(nom, ape);
+        // Mostrar/ocultar campo tipo residente según rol
+        if (campoTipoResidente) {
+          campoTipoResidente.style.display = rol === "residente" ? "" : "none";
+        }
+
+        const userGen = Autenticacion.generarUsernameResidente(nom || "u", ape || "residente");
+        previewNombreGenerado.textContent = `${prefijo} ${nom || '—'} ${ape || '—'}`;
         previewUserGenerado.textContent = userGen;
         previewPassGenerado.textContent = dniVal ? dniVal : "(Su propio DNI)";
+        if (previewRolGenerado) {
+          const tipoTxt = (rol === "residente" && nuevoTipoResidente) ? ` (${nuevoTipoResidente.value === "adjunto" ? "Adjunto" : "Rotante"})` : "";
+          previewRolGenerado.textContent = rol === "admin" ? "Administrador (Acceso Total)" : `Médico Residente${tipoTxt}`;
+          previewRolGenerado.style.color = rol === "admin" ? "#b45309" : "#0369a1";
+        }
       }
 
+      nuevoGenero.addEventListener("change", actualizarPreviewNuevoResidente);
+      nuevoRol.addEventListener("change", actualizarPreviewNuevoResidente);
+      if (nuevoTipoResidente) nuevoTipoResidente.addEventListener("change", actualizarPreviewNuevoResidente);
       nuevoNombres.addEventListener("input", actualizarPreviewNuevoResidente);
       nuevoApellidos.addEventListener("input", actualizarPreviewNuevoResidente);
       nuevoDni.addEventListener("input", actualizarPreviewNuevoResidente);
 
       btnAbrirModalNuevo.addEventListener("click", () => {
         formNuevoResidente.reset();
+        nuevoGenero.value = "Masculino";
+        if (nuevoRol) nuevoRol.value = "residente";
+        if (nuevoTipoResidente) nuevoTipoResidente.value = "rotante";
         actualizarPreviewNuevoResidente();
         modalNuevoResidente.classList.add("show");
         setTimeout(() => nuevoNombres.focus(), 80);
@@ -976,12 +1380,28 @@
       formNuevoResidente.addEventListener("submit", function (e) {
         e.preventDefault();
 
+        const genero = nuevoGenero.value;
         const nombres = nuevoNombres.value;
         const apellidos = nuevoApellidos.value;
         const dni = nuevoDni.value;
         const cmp = nuevoCmp.value;
+        const rne = nuevoRne ? nuevoRne.value : "";
+        const rol = nuevoRol ? nuevoRol.value : "residente";
+        const tipo_residente = (rol === "residente" && nuevoTipoResidente) ? nuevoTipoResidente.value : "";
+        const cargo = rol === "admin" ? "Administrador CIAT" : "Médico Residente CIAT";
 
-        const res = Autenticacion.crearUsuarioResidente({ nombres, apellidos, dni, cmp });
+        const res = Autenticacion.crearUsuarioResidente({
+          nombres,
+          apellidos,
+          dni,
+          cmp,
+          genero,
+          rne,
+          cargo,
+          rol,
+          role: rol,
+          tipo_residente
+        });
 
         if (!res.success) {
           alert("Error: " + res.error);
@@ -989,7 +1409,63 @@
         }
 
         modalNuevoResidente.classList.remove("show");
-        alert(`¡Médico Residente registrado con éxito!\n\nUsuario: ${res.user.username}\nContraseña inicial: ${res.user.dni}\n\nDeberá cambiar su clave en su primer acceso.`);
+        const rolTxt = rol === "admin" ? "Administrador" : "Médico Residente";
+        if (res.actualizado) {
+          alert(`¡Cuenta de Usuario sincronizada con éxito!\n\nProfesional: ${res.user.nombre}\nRol: ${rolTxt}\nUsuario existente: ${res.user.username}\nDNI asignado: ${res.user.dni}\nCMP: ${res.user.cmp || '—'}\nEstado: ACTIVO\n\nSe actualizaron los datos reales sin generar usuarios duplicados.`);
+        } else {
+          alert(`¡Usuario (${rolTxt}) registrado con éxito!\n\nProfesional: ${res.user.nombre}\nRol: ${rolTxt}\nUsuario: ${res.user.username}\nContraseña inicial: ${res.user.dni}\n\nDeberá cambiar su clave en su primer acceso.`);
+        }
+        renderizarListas();
+      });
+
+      // Vista previa de edición de médico
+      function actualizarPreviewEditMedico() {
+        const nom = (editMedicoNombres.value || "").trim();
+        const ape = (editMedicoApellidos.value || "").trim();
+        const gen = editMedicoGenero.value;
+        const prefijo = (gen === "Femenino") ? "Dra." : "Dr.";
+        previewEditNombreCompleto.textContent = `${prefijo} ${nom || '—'} ${ape || '—'}`;
+      }
+
+      editMedicoGenero.addEventListener("change", actualizarPreviewEditMedico);
+      editMedicoNombres.addEventListener("input", actualizarPreviewEditMedico);
+      editMedicoApellidos.addEventListener("input", actualizarPreviewEditMedico);
+
+      // Submit Formulario Modificar Datos Médico
+      formEditarMedicoModal.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const username = editMedicoUsername.value;
+        const genero = editMedicoGenero.value;
+        const nombres = editMedicoNombres.value;
+        const apellidos = editMedicoApellidos.value;
+        const dni = editMedicoDni.value;
+        const cmp = editMedicoCmp.value;
+        const rne = editMedicoRne.value;
+        const rol = editMedicoRol.value;
+        const tipo_residente = (rol === "residente" && editMedicoTipoResidente) ? editMedicoTipoResidente.value : "";
+        const cargo = rol === "admin" ? "Administrador CIAT" : "Médico Residente CIAT";
+
+        const res = Autenticacion.actualizarDatosMedico(username, {
+          nombres,
+          apellidos,
+          dni,
+          cmp,
+          genero,
+          rne,
+          cargo,
+          rol,
+          role: rol,
+          tipo_residente
+        });
+
+        if (!res.success) {
+          alert("Error: " + res.error);
+          return;
+        }
+
+        modalEditarMedico.classList.remove("show");
+        alert(res.mensaje);
         renderizarListas();
       });
 
@@ -1011,24 +1487,41 @@
         renderizarListas();
       });
 
-      // Submit Formulario Herramientas
+      // Submit Formulario Herramientas / Permisos
       formHerramientasModal.addEventListener("submit", function (e) {
         e.preventDefault();
         const username = toolTargetUsername.value;
-        const herramientas = {
-          exportar_excel: chkToolExcel.checked,
-          dashboard: chkToolDashboard.checked,
-          anular_casos: chkToolAnular.checked
+        const u = Autenticacion.obtenerUsuarios().find(x => x.username === username);
+        const esAdmin = u && (u.role === "admin" || u.username === "admin");
+
+        const permisos = esAdmin ? {
+          ...Autenticacion.PERMISOS_DEFAULT_ADMIN
+        } : {
+          // BLOQUE A: VISTAS DEL MENÚ SUPERIOR
+          dashboard: chkPermDashboard.checked,
+          ver_casos: chkPermVerCasos.checked,
+          ver_seguimiento: chkPermVerSeguimiento.checked,
+          ver_respaldo: chkPermVerRespaldo.checked,
+          ver_usuarios: chkPermVerUsuarios.checked,
+          ver_medicos: chkPermVerMedicos.checked,
+          // BLOQUE B: ACCESO A MÓDULOS CLÍNICOS
+          modulo_ce: chkPermModuloCe.checked,
+          modulo_ic: chkPermModuloIc.checked,
+          modulo_tic: chkPermModuloTic.checked,
+          // BLOQUE C: ACCIONES Y AUDITORÍA
+          exportar_excel: chkPermExportarExcel.checked,
+          anular_casos: chkPermAnularCasos.checked,
+          editar_casos: chkPermEditarCasos.checked
         };
 
-        const res = Autenticacion.actualizarHerramientas(username, herramientas);
+        const res = Autenticacion.actualizarHerramientas(username, permisos);
         if (!res.success) {
           alert("Error: " + res.error);
           return;
         }
 
         modalHerramientas.classList.remove("show");
-        alert(`Permisos actualizados para "${username}".`);
+        alert(`Matriz de permisos y herramientas actualizada exitosamente para "${username}".`);
         renderizarListas();
       });
 
@@ -1102,6 +1595,18 @@
       // Inicialización
       renderizarListas();
       cargarDatosJefatura();
+
+      // Auto-abrir modal si se solicita por parámetro URL
+      if (window.location.search.includes("abrir_nuevo=1")) {
+        setTimeout(() => {
+          btnAbrirModalNuevo.click();
+        }, 150);
+      } else if (window.location.search.includes("abrir_editar=1")) {
+        setTimeout(() => {
+          const btn = document.querySelector(".btn-modal-editar");
+          if (btn) btn.click();
+        }, 150);
+      }
 
     })();
   </script>

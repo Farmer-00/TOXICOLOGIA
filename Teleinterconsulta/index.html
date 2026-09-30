@@ -3202,26 +3202,48 @@
   <style>
     @page { size: A4; margin: 10mm 12mm 12mm; }
     * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 8.5pt; margin: 0; line-height: 1.35; background: #fff; }
-    .header-table { width: 100%; border-bottom: 2px solid #17365d; padding-bottom: 6px; margin-bottom: 8px; }
-    .header-table td { vertical-align: middle; }
+    html, body {
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #0f172a;
+      font-size: 8.5pt;
+      margin: 0;
+      line-height: 1.35;
+    }
+    .header-table { width: 100%; border-bottom: 2px solid #17365d; padding-bottom: 6px; margin-bottom: 8px; background-color: #ffffff !important; }
+    .header-table td { vertical-align: middle; background-color: #ffffff !important; }
     .inst-title h1 { font-size: 11pt; font-weight: bold; color: #17365d; margin: 0; }
     .inst-title h2 { font-size: 8.5pt; font-weight: bold; color: #17365d; margin: 2px 0 0; }
     .inst-title p.report-badge { font-weight: 800; font-size: 9pt; color: #17365d; margin: 3px 0 0; text-transform: uppercase; }
-    .badge-case { text-align: right; font-size: 7.5pt; color: #1e293b; }
+    .badge-case { text-align: right; font-size: 7.5pt; color: #1e293b; background-color: #ffffff !important; }
     .badge-case b { color: #17365d; font-size: 9.5pt; }
     .sec-title { font-size: 8pt; font-weight: bold; color: #17365d; border-bottom: 1.5px solid #17365d; padding-bottom: 2px; margin: 6px 0 4px; text-transform: uppercase; }
-    table.data-grid { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin-bottom: 6px; }
+    table.data-grid { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin-bottom: 6px; background-color: #ffffff !important; }
     table.data-grid th, table.data-grid td { border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top; }
-    table.data-grid th { background: #f0f4f8; color: #17365d; font-weight: bold; width: 18%; text-align: left; }
-    table.data-grid td { width: 32%; }
-    .narrative-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 5px 8px; font-size: 7.5pt; white-space: pre-wrap; line-height: 1.3; margin-bottom: 6px; }
+    table.data-grid th { background: #f0f4f8 !important; color: #17365d; font-weight: bold; width: 18%; text-align: left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    table.data-grid td { width: 32%; background-color: #ffffff !important; }
+    .narrative-box { background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 4px; padding: 5px 8px; font-size: 7.5pt; white-space: pre-wrap; line-height: 1.3; margin-bottom: 6px; }
     .status-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 7.5pt; }
-    .status-badge.transfer { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
-    .status-badge.local { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
-    .signature-grid { width: 100%; margin-top: 20px; page-break-inside: avoid; }
-    .signature-grid td { width: 50%; text-align: center; vertical-align: top; padding: 0 16px; }
+    .status-badge.transfer { background: #fee2e2 !important; color: #991b1b; border: 1px solid #f87171; }
+    .status-badge.local { background: #d1fae5 !important; color: #065f46; border: 1px solid #34d399; }
+    .signature-grid { width: 100%; margin-top: 36px; page-break-inside: avoid; background-color: #ffffff !important; }
+    .signature-grid td { width: 50%; text-align: center; vertical-align: top; padding: 0 16px; background-color: #ffffff !important; }
     .sig-line { border-top: 1px solid #334155; margin: 0 auto 3px; width: 75%; }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      table, td, tr, div {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3371,7 +3393,7 @@
   <table class="signature-grid">
     <tr>
       <td>
-        <div style="height: 40px;"></div>
+        <div style="height: 62px;"></div>
         <div class="sig-line"></div>
         <b>${escapeHtml(data.medico_solicitante)}</b><br>
         <span style="font-size: 7pt; color: #475569;">
@@ -3380,7 +3402,7 @@
         </span>
       </td>
       <td>
-        <div style="height: 40px;"></div>
+        <div style="height: 62px;"></div>
         <div class="sig-line"></div>
         <b>${escapeHtml(data.medico_consultor_ciat)}</b><br>
         <span style="font-size: 7pt; color: #475569;">
