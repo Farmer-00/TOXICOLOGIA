@@ -49,6 +49,20 @@
   4. Alta de residentes con usuario automático (1ª letra nombre + apellido) y clave inicial = DNI.
   5. Asignación granular de herramientas opcionales (Excel, Dashboard, etc.), reseteo de claves y eliminación con opción de preservar o purgar casos.
   6. Protección de acceso en `index.html` y barra superior de usuario conectado con botón de cierre de sesión.
-- **Estado:** 🚀 Despachado para ejecución autónoma.
+- **Estado:** ✅ Completado y verificado.
+
+---
+
+### [2026-09-30 19:25] - Simulación Clínica Manual y Generación de 6 PDFs Oficiales (Dr. Gerson Vilca)
+- **Emisor:** Centro de Control
+- **Destinatarios:** `02. CONSULTA EXTERNA`, `03. TELEINTERCONSULTA`, `04. INTERCONSULTA`.
+- **Objetivos Técnicos:**
+  1. Simulación médica real paso a paso bajo la sesión institucional del usuario `gvilca` (Dr. Gerson Vilca Alarcón, CMP: 74892).
+  2. Generación y auditoría de al menos 2 PDFs por módulo (6 PDFs oficiales en total):
+     - `Interconsulta`: `20260930_INFORME_IC_10849201_TORRES.pdf` y `20260930_INFORME_IC_46719283_CHAVEZ.pdf`.
+     - `Consultorio Externo`: `20260930_INFORME_CE_09841276_QUISPE.pdf` y `20260930_INFORME_CE_71940281_RODRIGUEZ.pdf`.
+     - `Teleinterconsulta`: `20260930_INFORME_TIC_74829103_HERRERA.pdf` y `20260930_INFORME_TIC_08492018_VARGAS.pdf`.
+  3. Verificación de diseño limpio A4 sin formulario web, fondos blancos puros (#ffffff), firmas institucionales calibradas y verificación automatizada de integridad con `pypdf`.
+- **Estado:** ✅ Completado y auditado con éxito.
 
 ---
