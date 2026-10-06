@@ -206,6 +206,12 @@
           <option value="leve">Leve (PSS 0-1 / POP Leve)</option>
         </select>
       </div>
+      <div class="filter-item" style="min-width:220px;max-width:270px;">
+        <label for="filtroDoctor">🩺 Médico / Evaluador</label>
+        <select id="filtroDoctor" class="form-control">
+          <option value="">Todos los Médicos</option>
+        </select>
+      </div>
       <div class="filter-item" style="min-width:auto;margin-top:auto;">
         <div class="btn-group">
           <button type="button" id="btnExportarCsv" class="btn btn-secondary btn-sm" title="Descargar matriz consolidada en CSV compatible con Microsoft Excel">
@@ -337,7 +343,12 @@
             if (btnLimpiar) btnLimpiar.style.display = "block";
           }
         }
-        if (qParam || modParam) {
+        const docParam = urlParams.get("doctor") || urlParams.get("medico");
+        if (docParam) {
+          const selDoc = document.getElementById("filtroDoctor");
+          if (selDoc) selDoc.value = normalizarBusqueda(docParam);
+        }
+        if (qParam || modParam || docParam) {
           aplicarFiltros();
         }
       } catch (e) {
@@ -345,8 +356,66 @@
       }
     });
 
+    function poblarSelectorDoctores() {
+      const select = document.getElementById("filtroDoctor");
+      if (!select) return;
+      const valorPrevio = select.value;
+      const doctoresMap = new Map();
+
+      // 1. Médicos registrados en las fichas
+      todosLosCasos.forEach(c => {
+        const candidatos = [
+          c.medico_unidad_evaluador,
+          c.medico_evaluador,
+          c.medico_consultor_ciat,
+          c.nombre_usuario_registro
+        ];
+        candidatos.forEach(n => {
+          if (n && typeof n === "string" && n.trim() && !n.includes("CIAT HNCH")) {
+            const nomLimpio = n.trim();
+            const key = normalizarBusqueda(nomLimpio);
+            if (!doctoresMap.has(key)) {
+              doctoresMap.set(key, nomLimpio);
+            }
+          }
+        });
+      });
+
+      // 2. Médicos del catálogo oficial de Autenticación
+      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerMedicosCatalogo === "function") {
+        const catalogo = Autenticacion.obtenerMedicosCatalogo();
+        if (Array.isArray(catalogo)) {
+          catalogo.forEach(m => {
+            const nom = m.nombreCompleto || `${m.prefijo || 'Dr(a).'} ${m.nombres || ''} ${m.apellidos || ''}`.trim();
+            if (nom) {
+              const key = normalizarBusqueda(nom);
+              if (!doctoresMap.has(key)) {
+                doctoresMap.set(key, nom);
+              }
+            }
+          });
+        }
+      }
+
+      // Ordenar alfabéticamente
+      const ordenados = Array.from(doctoresMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+
+      select.innerHTML = '<option value="">Todos los Médicos</option>';
+      ordenados.forEach(([key, nombreLegible]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = nombreLegible;
+        select.appendChild(opt);
+      });
+
+      if (valorPrevio && doctoresMap.has(valorPrevio)) {
+        select.value = valorPrevio;
+      }
+    }
+
     function cargarDatos() {
       todosLosCasos = MotorAlmacenamiento.obtenerCasos();
+      poblarSelectorDoctores();
       aplicarFiltros();
     }
 
@@ -418,8 +487,9 @@
         aplicarFiltros();
       });
 
-      // Filtro de severidad y actualización manual
+      // Filtro de severidad, filtro de doctor y actualización manual
       document.getElementById("filtroSeveridad").addEventListener("change", aplicarFiltros);
+      document.getElementById("filtroDoctor").addEventListener("change", aplicarFiltros);
       document.getElementById("btnActualizarTabla").addEventListener("click", cargarDatos);
 
       // Exportación avanzada
@@ -461,11 +531,13 @@
     }
 
     /**
-     * Aplica los filtros reactivos en vivo: pestaña de modalidad + texto + severidad
+     * Aplica los filtros reactivos en vivo: pestaña de modalidad + texto + severidad + médico evaluador
      */
     function aplicarFiltros() {
       const q = normalizarBusqueda(document.getElementById("filtroTexto").value);
       const sev = document.getElementById("filtroSeveridad").value;
+      const selectDoc = document.getElementById("filtroDoctor");
+      const docFiltro = selectDoc ? normalizarBusqueda(selectDoc.value) : "";
 
       casosFiltrados = todosLosCasos.filter(c => {
         const modClasif = clasificarModalidadRegistro(c.modalidad);
@@ -475,7 +547,30 @@
           return false;
         }
 
-        // 2. Buscador inmediato por: 1) DNI / Documento, 2) Nombres y Apellidos, 3) N° Historia Clínica (HC), Diagnóstico y Agente
+        // 2. Filtro específico por Médico / Doctor seleccionado
+        if (docFiltro) {
+          const med1 = normalizarBusqueda(c.medico_unidad_evaluador);
+          const med2 = normalizarBusqueda(c.medico_evaluador);
+          const med3 = normalizarBusqueda(c.medico_consultor_ciat);
+          const med4 = normalizarBusqueda(c.medico_solicitante);
+          const nomReg = normalizarBusqueda(c.nombre_usuario_registro);
+          const userReg = normalizarBusqueda(c.usuario_registro);
+
+          const coincideDoctor = med1.includes(docFiltro) ||
+                                 med2.includes(docFiltro) ||
+                                 med3.includes(docFiltro) ||
+                                 med4.includes(docFiltro) ||
+                                 nomReg.includes(docFiltro) ||
+                                 userReg.includes(docFiltro) ||
+                                 (med1 && docFiltro.includes(med1)) ||
+                                 (med2 && docFiltro.includes(med2)) ||
+                                 (med3 && docFiltro.includes(med3)) ||
+                                 (nomReg && docFiltro.includes(nomReg));
+
+          if (!coincideDoctor) return false;
+        }
+
+        // 3. Buscador inmediato por: DNI, Nombres, HC, Diagnóstico, Agente y Médico
         if (q) {
           const dni = normalizarBusqueda(c.dni_paciente || c.dni || c.numero_documento || c.documento_identidad || c.numero_doc);
           const nom = normalizarBusqueda(c.nombre_paciente || c.nombres_apellidos || c.paciente || c.apellidos_nombres);
@@ -487,6 +582,11 @@
           const cie2 = normalizarBusqueda(c.cie10_2);
           const tox = normalizarBusqueda(c.agente_principal);
           const id = normalizarBusqueda(c.case_id);
+          const med1 = normalizarBusqueda(c.medico_unidad_evaluador);
+          const med2 = normalizarBusqueda(c.medico_evaluador);
+          const med3 = normalizarBusqueda(c.medico_consultor_ciat);
+          const nomReg = normalizarBusqueda(c.nombre_usuario_registro);
+          const userReg = normalizarBusqueda(c.usuario_registro);
 
           const coincide = dni.includes(q) ||
                            nom.includes(q) ||
@@ -497,12 +597,17 @@
                            cie1.includes(q) ||
                            cie2.includes(q) ||
                            tox.includes(q) ||
-                           id.includes(q);
+                           id.includes(q) ||
+                           med1.includes(q) ||
+                           med2.includes(q) ||
+                           med3.includes(q) ||
+                           nomReg.includes(q) ||
+                           userReg.includes(q);
 
           if (!coincide) return false;
         }
 
-        // 3. Filtro de severidad clínica
+        // 4. Filtro de severidad clínica
         if (sev) {
           const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
           const pop = parseInt(String(c.pop_score || ""), 10);
@@ -638,7 +743,9 @@
         tbody.appendChild(tr);
       });
 
-      document.getElementById("labelConteoFiltrados").textContent = `Mostrando ${casosFiltrados.length} de ${todosLosCasos.length} caso(s)`;
+      const selDocEl = document.getElementById("filtroDoctor");
+      const textoDoc = (selDocEl && selDocEl.value && selDocEl.options[selDocEl.selectedIndex]) ? ` · 🩺 Filtrado por Médico: "${selDocEl.options[selDocEl.selectedIndex].text}"` : "";
+      document.getElementById("labelConteoFiltrados").textContent = `Mostrando ${casosFiltrados.length} de ${todosLosCasos.length} caso(s)${textoDoc}`;
     }
 
     /* ==========================================================================

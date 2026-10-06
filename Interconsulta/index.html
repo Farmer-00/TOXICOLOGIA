@@ -3587,7 +3587,11 @@ function loadCasesTable(){
       (c.nombre_paciente || "").toLowerCase().includes(filtroTexto) ||
       (c.numero_documento || "").toLowerCase().includes(filtroTexto) ||
       (c.cama_ubicacion || "").toLowerCase().includes(filtroTexto) ||
-      (c.case_id || "").toLowerCase().includes(filtroTexto);
+      (c.case_id || "").toLowerCase().includes(filtroTexto) ||
+      (c.medico_evaluador || "").toLowerCase().includes(filtroTexto) ||
+      (c.nombre_usuario_registro || "").toLowerCase().includes(filtroTexto) ||
+      (c.usuario_registro || "").toLowerCase().includes(filtroTexto) ||
+      (c.medico_solicitante || "").toLowerCase().includes(filtroTexto);
     const mSrv = !filtroSrv || (c.servicio_solicitante || "").toLowerCase().includes(filtroSrv);
     return mTxt && mSrv;
   });

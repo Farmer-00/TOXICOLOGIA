@@ -3495,7 +3495,11 @@
           (c.nombre_paciente && c.nombre_paciente.toLowerCase().includes(filtroTxt)) ||
           (c.ipress_nombre && c.ipress_nombre.toLowerCase().includes(filtroTxt)) ||
           (c.ipress_departamento && c.ipress_departamento.toLowerCase().includes(filtroTxt)) ||
-          (c.agente_principal && c.agente_principal.toLowerCase().includes(filtroTxt));
+          (c.agente_principal && c.agente_principal.toLowerCase().includes(filtroTxt)) ||
+          (c.medico_consultor_ciat && c.medico_consultor_ciat.toLowerCase().includes(filtroTxt)) ||
+          (c.nombre_usuario_registro && c.nombre_usuario_registro.toLowerCase().includes(filtroTxt)) ||
+          (c.usuario_registro && c.usuario_registro.toLowerCase().includes(filtroTxt)) ||
+          (c.medico_solicitante && c.medico_solicitante.toLowerCase().includes(filtroTxt));
 
         const matchDest = !filtroDest || (c.conclusion_destino && c.conclusion_destino.includes(filtroDest));
         return matchTxt && matchDest;
