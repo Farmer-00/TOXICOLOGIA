@@ -277,6 +277,7 @@
       cursor: pointer;
       display: none;
       align-items: center;
+      justify-content: center;
       gap: 4px;
     }
 
@@ -641,9 +642,6 @@
         <a href="Compartido/vistas/gestion_usuarios.html" class="btn-topbar" id="btnAdminUsuarios" style="display:none;" title="Administrar Personal Médico y Usuarios">
           👥 Gestión de Usuarios
         </a>
-        <button type="button" class="btn-topbar" id="btnGestionMedicos" title="Administrar catálogo de Médicos Evaluadores CIAT HNCH">
-          🩺 Médico Evaluador CIAT
-        </button>
       </nav>
     </div>
   </header>
@@ -1472,7 +1470,6 @@
         const navTopSeguimiento = document.getElementById("navTopSeguimiento") || document.querySelector("a[href*='seguimiento.html']");
         const navTopRespaldo = document.getElementById("navTopRespaldo") || document.querySelector("a[href*='respaldo_configuracion.html']");
         const btnAdminUsuarios = document.getElementById("btnAdminUsuarios");
-        const btnGestionMedicos = document.getElementById("btnGestionMedicos");
 
         if (navTopDashboard) {
           navTopDashboard.style.display = (esAdmin || Autenticacion.tienePermiso("dashboard")) ? "inline-flex" : "none";
@@ -1488,9 +1485,6 @@
         }
         if (btnAdminUsuarios) {
           btnAdminUsuarios.style.display = (esAdmin || Autenticacion.tienePermiso("ver_usuarios")) ? "inline-flex" : "none";
-        }
-        if (btnGestionMedicos) {
-          btnGestionMedicos.style.display = (esAdmin || Autenticacion.tienePermiso("ver_medicos")) ? "inline-flex" : "none";
         }
 
         // 2. CONTROL DE ACCESOS EN TARJETAS DE MODALIDADES CLÍNICAS

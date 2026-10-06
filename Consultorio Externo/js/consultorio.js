@@ -1634,31 +1634,6 @@ function getCommonPdfFooter(c) {
     medico = "Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)";
   }
 
-  const auditUser = caseObj.usuario_registro || caseObj.usuario || '';
-  const auditDate = caseObj.fecha_hora_generacion_pdf || caseObj.fecha_hora_registro || '';
-  let auditInfoHtml = '';
-  if (auditUser || auditDate) {
-    let dStr = '';
-    if (auditDate) {
-      try {
-        const d = new Date(auditDate);
-        if (!isNaN(d.getTime())) {
-          const pad = n => String(n).padStart(2, '0');
-          dStr = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-        } else {
-          dStr = String(auditDate).replace('T', ' ').slice(0, 16);
-        }
-      } catch (e) {
-        dStr = String(auditDate).replace('T', ' ').slice(0, 16);
-      }
-    }
-    auditInfoHtml = `
-      <div style="font-size: 6.5pt; color: #94a3b8; margin-top: 14px; text-align: right; border-top: 1px dotted #cbd5e1; padding-top: 3px;">
-        Trazabilidad CIAT: Generado por <b>${auditUser || 'admin'}</b> - ${dStr || new Date().toLocaleString('es-PE')} | Sistema V2.0 HNCH
-      </div>
-    `;
-  }
-
   return `
     <table style="width: 100%; border: none !important; margin-top: 36px; margin-bottom: 0; border-collapse: collapse;">
       <tr>
@@ -1675,7 +1650,6 @@ function getCommonPdfFooter(c) {
         </td>
       </tr>
     </table>
-    ${auditInfoHtml}
   `;
 }
 

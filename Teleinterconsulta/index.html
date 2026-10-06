@@ -3470,12 +3470,6 @@
       </td>
     </tr>
   </table>
-
-  <div style="margin-top: 15px; border-top: 1px dashed #cbd5e1; padding-top: 4px; font-size: 6.5pt; color: #64748b; display: flex; justify-content: space-between;">
-    <span>Registrado por: <b>${escapeHtml(data.nombre_usuario_registro || data.usuario_registro || 'Administrador')}</b></span>
-    <span>Emisión/PDF: <b>${escapeHtml(data.fecha_hora_generacion_pdf ? new Date(data.fecha_hora_generacion_pdf).toLocaleString('es-PE') : printDate)}</b></span>
-    <span>Sistema de Toxicovigilancia HNCH V2.0</span>
-  </div>
 </body>
 </html>`;
     }

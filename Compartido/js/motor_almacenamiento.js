@@ -952,10 +952,6 @@
       Hospital Nacional Cayetano Heredia
     </div>
   </div>
-
-  <div style="font-size:7.5pt;color:#94a3b8;margin-top:14px;border-top:1px dashed #cbd5e1;padding-top:4px;">
-    Documento emitido por el Sistema V2.0 HNCH · Destino de archivo: <code>${subcarpeta}/</code>
-  </div>
 </body>
 </html>`;
     },
