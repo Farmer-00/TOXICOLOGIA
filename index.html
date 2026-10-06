@@ -693,20 +693,6 @@
       </div>
     </section>
 
-    <!-- 2.1.5. Acceso Rápido Maestro: Gestión de Personal Médico (Exclusivo Administrador) -->
-    <div id="cardAdminShortcut" style="display:none;margin-bottom:26px;background:linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);border:1.5px solid #7dd3fc;border-radius:12px;padding:16px 22px;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(15, 23, 42, 0.05);gap:16px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:14px;">
-        <span style="font-size:32px;">🛡️</span>
-        <div>
-          <strong style="color:#0369a1;font-size:14.5px;display:block;">Jefatura CIAT: Gestión de Personal Médico y Usuarios</strong>
-          <span style="font-size:12px;color:#475569;">Alta y enrolamiento de residentes, reseteo de claves, control de permisos de Excel y Dashboard, y depuración asistencial.</span>
-        </div>
-      </div>
-      <a href="Compartido/vistas/gestion_usuarios.html" class="btn btn-primary" style="background:#17365d;color:#ffffff;text-decoration:none;padding:9px 18px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-radius:6px;box-shadow:0 2px 6px rgba(23,54,93,0.2);">
-        👥 Abrir Panel de Usuarios &rarr;
-      </a>
-    </div>
-
     <!-- 2.2. Selección de Modalidad Asistencial (3 Tarjetas Independientes) -->
     <div class="section-title-wrap">
       <h2>👥 Seleccione la Modalidad de Atención Clínica</h2>
@@ -1486,7 +1472,6 @@
         const navTopSeguimiento = document.getElementById("navTopSeguimiento") || document.querySelector("a[href*='seguimiento.html']");
         const navTopRespaldo = document.getElementById("navTopRespaldo") || document.querySelector("a[href*='respaldo_configuracion.html']");
         const btnAdminUsuarios = document.getElementById("btnAdminUsuarios");
-        const cardAdminShortcut = document.getElementById("cardAdminShortcut");
         const btnGestionMedicos = document.getElementById("btnGestionMedicos");
 
         if (navTopDashboard) {
@@ -1503,9 +1488,6 @@
         }
         if (btnAdminUsuarios) {
           btnAdminUsuarios.style.display = (esAdmin || Autenticacion.tienePermiso("ver_usuarios")) ? "inline-flex" : "none";
-        }
-        if (cardAdminShortcut) {
-          cardAdminShortcut.style.display = (esAdmin || Autenticacion.tienePermiso("ver_usuarios")) ? "flex" : "none";
         }
         if (btnGestionMedicos) {
           btnGestionMedicos.style.display = (esAdmin || Autenticacion.tienePermiso("ver_medicos")) ? "inline-flex" : "none";

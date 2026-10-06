@@ -1224,6 +1224,29 @@ function getFormData() {
 }
 
 // ==========================================================================
+// SESIÓN Y TRAZABILIDAD AUDITORÍA
+// ==========================================================================
+function obtenerSesionAuditoria() {
+  let sesion = null;
+  if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+    try {
+      sesion = Autenticacion.obtenerSesionActual();
+    } catch (e) {
+      console.warn("Error leyendo sesión desde Autenticacion:", e);
+    }
+  }
+  if (!sesion) {
+    try {
+      const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION") ||
+                  sessionStorage.getItem("HNCH_ACTIVE_SESSION") ||
+                  localStorage.getItem("HNCH_ACTIVE_SESSION");
+      if (raw) sesion = JSON.parse(raw);
+    } catch (e) {}
+  }
+  return sesion;
+}
+
+// ==========================================================================
 // GUARDADO DE CASOS EN LA CAPA UNIFICADA (MotorAlmacenamiento)
 // ==========================================================================
 function saveConsultationCase() {
@@ -1262,6 +1285,14 @@ function saveConsultationCase() {
   c.distrito_procedencia = c.distrito;
   c.fecha_hora_registro = c.fecha_hora_atencion || new Date().toISOString();
   c.fecha_ultima_modificacion = new Date().toISOString();
+
+  // Adjuntar trazabilidad y auditoría
+  const sesion = obtenerSesionAuditoria();
+  c.usuario_registro = (sesion && (sesion.username || sesion.usuario)) ? (sesion.username || sesion.usuario) : (c.usuario_registro || "admin");
+  c.nombre_usuario_registro = (sesion && (sesion.nombre || sesion.nombre_completo)) ? (sesion.nombre || sesion.nombre_completo) : (c.nombre_usuario_registro || "Administrador");
+  if (!c.fecha_hora_generacion_pdf) {
+    c.fecha_hora_generacion_pdf = new Date().toISOString();
+  }
 
   // Guardar en la capa unificada
   let guardadoOk = false;
@@ -1322,13 +1353,54 @@ function renderCasesTable() {
   tbody.innerHTML = "";
   const list = obtenerCasosConsultorio();
 
+  const sesion = obtenerSesionAuditoria();
+  const esAdmin = !sesion || (sesion.role === "admin" || sesion.username === "admin");
+
+  const thAuditoria = document.getElementById("th_auditoria_ce");
+  if (thAuditoria) {
+    thAuditoria.style.display = esAdmin ? "" : "none";
+  }
+
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No hay consultas externas registradas en la bandeja unificada.</td></tr>`;
+    const colSpan = esAdmin ? 8 : 7;
+    tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px; color:#64748b;">No hay consultas externas registradas en la bandeja unificada.</td></tr>`;
     return;
   }
 
   list.forEach(c => {
     const tr = document.createElement("tr");
+
+    const usuarioGen = c.usuario_registro || c.usuario || "admin";
+    const nombreGen = c.nombre_usuario_registro || c.nombre_usuario || "Administrador";
+    const rawFechaGen = c.fecha_hora_generacion_pdf || c.fecha_hora_registro || c.fecha_hora_atencion;
+    
+    let fechaGenFormateada = "--";
+    if (rawFechaGen) {
+      try {
+        const d = new Date(rawFechaGen);
+        if (!isNaN(d.getTime())) {
+          const pad = n => String(n).padStart(2, "0");
+          fechaGenFormateada = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        } else {
+          fechaGenFormateada = String(rawFechaGen).replace("T", " ").slice(0, 16);
+        }
+      } catch (e) {
+        fechaGenFormateada = String(rawFechaGen).replace("T", " ").slice(0, 16);
+      }
+    }
+
+    const celdaAuditoria = esAdmin ? `
+      <td>
+        <div style="font-size:11px; line-height:1.35; color:#1e293b;">
+          <b>Emitido Por:</b> <code style="font-weight:700; color:#17365d;">${usuarioGen}</code><br>
+          <span style="color:#64748b;">(${nombreGen})</span><br>
+          <span style="font-size:10.5px; color:#0f172a; background:#e2e8f0; padding:2px 6px; border-radius:4px; display:inline-block; margin-top:3px;">
+            🕒 el ${fechaGenFormateada}
+          </span>
+        </div>
+      </td>
+    ` : "";
+
     tr.innerHTML = `
       <td><b>${c.numero_cita || '1'}</b><br><small style="color:#17365d;">${c.tipo_atencion_ce || 'Consulta'}</small></td>
       <td>${(c.fecha_hora_atencion || c.fecha_hora_registro || '').replace('T', ' ')}</td>
@@ -1336,6 +1408,7 @@ function renderCasesTable() {
       <td>${c.nombre_paciente || 'Sin nombre'}</td>
       <td><span style="color:#17365d; font-weight:700;">${c.agente_principal || ''}</span></td>
       <td>${c.dx_principal || c.diagnostico_1 || ''} (${c.cie10_principal || c.cie10_1 || ''})</td>
+      ${celdaAuditoria}
       <td>
         <button class="btn-import-record" style="padding:4px 8px;" onclick="loadCaseFromTable('${c.case_id || c.id}')">Editar / Ver</button>
         <button class="btn-import-record" style="padding:4px 8px; background:#f0f4f9;" onclick="printCaseDirect('${c.case_id || c.id}')">📄 PDF</button>
@@ -1439,6 +1512,45 @@ function generatePdfDocument(docType) {
     return;
   }
 
+  // Trazabilidad y auditoría al emitir documento
+  const sesion = obtenerSesionAuditoria();
+  c.usuario_registro = (sesion && (sesion.username || sesion.usuario)) ? (sesion.username || sesion.usuario) : (c.usuario_registro || "admin");
+  c.nombre_usuario_registro = (sesion && (sesion.nombre || sesion.nombre_completo)) ? (sesion.nombre || sesion.nombre_completo) : (c.nombre_usuario_registro || "Administrador");
+  c.fecha_hora_generacion_pdf = new Date().toISOString();
+
+  if (!c.case_id && !c.id) {
+    c.case_id = "HNCH-CE-" + Date.now();
+    c.id = c.case_id;
+  } else if (!c.case_id && c.id) {
+    c.case_id = c.id;
+  } else if (c.case_id && !c.id) {
+    c.id = c.case_id;
+  }
+
+  currentCase.usuario_registro = c.usuario_registro;
+  currentCase.nombre_usuario_registro = c.nombre_usuario_registro;
+  currentCase.fecha_hora_generacion_pdf = c.fecha_hora_generacion_pdf;
+  currentCase.case_id = c.case_id;
+  currentCase.id = c.id;
+
+  try {
+    if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.guardarCaso === "function") {
+      MotorAlmacenamiento.guardarCaso(c);
+    } else {
+      const todos = obtenerTodosLosCasosUnificados();
+      const idx = todos.findIndex(x => (x.case_id || x.id) === (c.case_id || c.id));
+      if (idx >= 0) {
+        todos[idx] = { ...todos[idx], ...c };
+      } else {
+        todos.unshift(c);
+      }
+      localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(todos));
+    }
+    renderCasesTable();
+  } catch (e) {
+    console.warn("No se pudo actualizar trazabilidad en almacenamiento:", e);
+  }
+
   let htmlContent = "";
   let filePrefix = "";
 
@@ -1472,9 +1584,11 @@ function sendToLocalPdfService(html, filename) {
   openModalPreview(html, filename);
 }
 
-// Exposición global para botones de PDF y Guardado
+// Exposición global para botones de PDF, Guardado y Auditoría
 window.generatePdfDocument = generatePdfDocument;
 window.saveConsultationCase = saveConsultationCase;
+window.guardarCaso = saveConsultationCase;
+window.emitirDocumento = generatePdfDocument;
 
 function openModalPreview(html, filename) {
   const modal = document.getElementById("preview_modal");
@@ -1520,6 +1634,31 @@ function getCommonPdfFooter(c) {
     medico = "Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)";
   }
 
+  const auditUser = caseObj.usuario_registro || caseObj.usuario || '';
+  const auditDate = caseObj.fecha_hora_generacion_pdf || caseObj.fecha_hora_registro || '';
+  let auditInfoHtml = '';
+  if (auditUser || auditDate) {
+    let dStr = '';
+    if (auditDate) {
+      try {
+        const d = new Date(auditDate);
+        if (!isNaN(d.getTime())) {
+          const pad = n => String(n).padStart(2, '0');
+          dStr = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        } else {
+          dStr = String(auditDate).replace('T', ' ').slice(0, 16);
+        }
+      } catch (e) {
+        dStr = String(auditDate).replace('T', ' ').slice(0, 16);
+      }
+    }
+    auditInfoHtml = `
+      <div style="font-size: 6.5pt; color: #94a3b8; margin-top: 14px; text-align: right; border-top: 1px dotted #cbd5e1; padding-top: 3px;">
+        Trazabilidad CIAT: Generado por <b>${auditUser || 'admin'}</b> - ${dStr || new Date().toLocaleString('es-PE')} | Sistema V2.0 HNCH
+      </div>
+    `;
+  }
+
   return `
     <table style="width: 100%; border: none !important; margin-top: 36px; margin-bottom: 0; border-collapse: collapse;">
       <tr>
@@ -1536,6 +1675,7 @@ function getCommonPdfFooter(c) {
         </td>
       </tr>
     </table>
+    ${auditInfoHtml}
   `;
 }
 

@@ -14,6 +14,7 @@
   <script src="../Compartido/js/calculadoras_clinicas.js"></script>
   <script src="../Compartido/js/motor_almacenamiento.js"></script>
   <script src="../Compartido/js/buscador_dni.js"></script>
+  <script src="../Compartido/js/autenticacion.js"></script>
 
   <!-- 3. ESTILOS ESPECIALIZADOS DE TELEMEDICINA Y PESTAÑAS CLÍNICAS (INSPIRADOS EN CONSULTORIO EXTERNO) -->
   <style>
@@ -1070,7 +1071,7 @@
         ⚖️ 6. Escala PSS & Severidad
       </button>
       <button type="button" class="clinical-tab" data-tab="tab-diagnostico" onclick="intentarCambiarTab('tab-diagnostico')">
-        📖 7. Diagnóstico CIE-10
+        📖 7. Diagnósticos CIE-10
       </button>
       <button type="button" class="clinical-tab" data-tab="tab-plan" onclick="intentarCambiarTab('tab-plan')">
         📋 8. Plan & Transferencia
@@ -1179,7 +1180,7 @@
 
             <!-- Médico Consultante a Distancia (Nombre, CMP, Tel/WhatsApp) -->
             <div class="form-field required col-span-2">
-              <label for="medico_solicitante">Médico Consultante a Distancia (Nombre completo)</label>
+              <label for="medico_solicitante">Médico Solicitante IPRESS (Nombre completo)</label>
               <input type="text" id="medico_solicitante" placeholder="Ej. Dr. Juan Mendoza Sánchez" required>
             </div>
 
@@ -1469,7 +1470,7 @@
             </div>
 
             <div class="form-field required col-span-3">
-              <label for="relato_diferido">Relato Clínico Transmitido por la IPRESS (Anamnesis Remota)</label>
+              <label for="relato_diferido">Descripción del Cuadro Tóxico Transmitido (Relato Clínico IPRESS)</label>
               <textarea id="relato_diferido" rows="4" placeholder="Describa cómo ocurrieron los hechos, sintomatología inicial, progresión del cuadro, hora exacta del evento y tratamientos previos instaurados..." required></textarea>
             </div>
           </div>
@@ -1855,7 +1856,7 @@
 
           <div class="form-grid grid-3">
             <div class="form-field required">
-              <label for="medico_consultor_ciat">Médico Toxicólogo Interconsultor (CIAT - HNCH)</label>
+              <label for="medico_consultor_ciat">Médico Especialista Consultor CIAT — HNCH</label>
               <select id="medico_consultor_ciat" class="form-control" required></select>
             </div>
 
@@ -1957,6 +1958,7 @@
                 <th>Agente Tóxico</th>
                 <th>Severidad</th>
                 <th>Destino Determinante</th>
+                <th>Auditoría / Registro</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -2973,6 +2975,22 @@
       data.modalidad = MODALIDAD_EXACTA;
       data.fecha_ultima_modificacion = new Date().toISOString();
 
+      // Capturar la sesión activa para auditoría y trazabilidad
+      let sesion = null;
+      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+        sesion = Autenticacion.obtenerSesionActual();
+      }
+      if (!sesion) {
+        try {
+          const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          if (raw) sesion = JSON.parse(raw);
+        } catch (e) {}
+      }
+
+      data.usuario_registro = sesion?.username || "admin";
+      data.nombre_usuario_registro = sesion?.nombre || "Administrador";
+      data.fecha_hora_generacion_pdf = new Date().toISOString();
+
       let guardadoOk = false;
       if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.guardarCaso === "function") {
         guardadoOk = MotorAlmacenamiento.guardarCaso(data);
@@ -3139,12 +3157,26 @@
     }
 
     function guardarYGenerarPdfOficial() {
-      // 1. Guardar primero en la base de datos unificada
+      // 1. Guardar primero en la base de datos unificada (con auditoría completa)
       const ok = guardarTeleinterconsulta(false);
       if (!ok) return;
 
-      // 2. Generar documento HTML oficial
+      // 2. Generar documento HTML oficial con metadatos de auditoría
       const data = recopilarDatosFormulario();
+      let sesion = null;
+      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+        sesion = Autenticacion.obtenerSesionActual();
+      }
+      if (!sesion) {
+        try {
+          const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          if (raw) sesion = JSON.parse(raw);
+        } catch (e) {}
+      }
+      data.usuario_registro = sesion?.username || "admin";
+      data.nombre_usuario_registro = sesion?.nombre || "Administrador";
+      data.fecha_hora_generacion_pdf = new Date().toISOString();
+
       const htmlDoc = construirHtmlDocumentoImprimible(data);
 
       // 3. Imprimir directamente mediante window.print()
@@ -3223,7 +3255,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>INFORME DE TELEINTERCONSULTA TOXICOLÓGICA A DISTANCIA - HNCH — ${escapeHtml(data.case_id)}</title>
+  <title>INFORME OFICIAL DE TELEINTERCONSULTA TOXICOLÓGICA - HNCH — ${escapeHtml(data.case_id)}</title>
   <style>
     @page { size: A4; margin: 10mm 12mm 12mm; }
     * { box-sizing: border-box; }
@@ -3280,7 +3312,7 @@
       <td class="inst-title">
         <h1>HOSPITAL NACIONAL CAYETANO HEREDIA</h1>
         <h2>CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</h2>
-        <p class="report-badge">INFORME DE TELEINTERCONSULTA TOXICOLÓGICA A DISTANCIA - HNCH</p>
+        <p class="report-badge">INFORME OFICIAL DE TELEINTERCONSULTA TOXICOLÓGICA</p>
       </td>
       <td class="badge-case">
         <b>${escapeHtml(data.case_id)}</b><br>
@@ -3290,7 +3322,7 @@
     </tr>
   </table>
 
-  <div class="sec-title">I. IPRESS REMITENTE Y CONECTIVIDAD REGIONAL</div>
+  <div class="sec-title">I. DATOS DE LA IPRESS SOLICITANTE Y ENLACE</div>
   <table class="data-grid">
     <tr>
       <th>IPRESS REMITENTE</th>
@@ -3299,7 +3331,7 @@
       <td>${escapeHtml(data.ipress_departamento)} · Prov. ${escapeHtml(data.ipress_provincia)} · Dist. ${escapeHtml(data.ipress_distrito)}</td>
     </tr>
     <tr>
-      <th>MÉDICO CONSULTANTE</th>
+      <th>MÉDICO SOLICITANTE</th>
       <td>${escapeHtml(data.medico_solicitante)} (CMP: ${escapeHtml(data.medico_cmp)})</td>
       <th>CONTACTO DIRECTO</th>
       <td>Tel/WhatsApp: <b>${escapeHtml(data.contacto_telefono)}</b> ${data.contacto_whatsapp ? `/ ${escapeHtml(data.contacto_whatsapp)}` : ""}</td>
@@ -3307,7 +3339,7 @@
     <tr>
       <th>CANAL TELEINTERCONSULTA</th>
       <td><b>${escapeHtml(data.canal_comunicacion)}</b></td>
-      <th>CONECTIVIDAD</th>
+      <th>CONDICIÓN ENLACE</th>
       <td>${escapeHtml(data.condicion_conectividad || "Estable")}</td>
     </tr>
     <tr>
@@ -3318,7 +3350,7 @@
     </tr>
   </table>
 
-  <div class="sec-title">II. DATOS DEL PACIENTE Y FILIACIÓN</div>
+  <div class="sec-title">II. DATOS DEL PACIENTE EVALUADO A DISTANCIA</div>
   <table class="data-grid">
     <tr>
       <th>PACIENTE</th>
@@ -3340,7 +3372,7 @@
     </tr>
   </table>
 
-  <div class="sec-title">III. HISTORIA DE EXPOSICIÓN Y RELATO DIFERIDO DE LA IPRESS</div>
+  <div class="sec-title">III. DESCRIPCIÓN DEL CUADRO TÓXICO TRANSMITIDO</div>
   <table class="data-grid">
     <tr>
       <th>AGENTE SOSPECHOSO</th>
@@ -3359,7 +3391,7 @@
       <td colspan="3">${escapeHtml(data.primeros_auxilios || "No consignados / Ninguno previo")}</td>
     </tr>
   </table>
-  <div class="narrative-box"><b>Relato Clínico Transmitido por la IPRESS:</b><br>${escapeHtml(data.relato_diferido)}</div>
+  <div class="narrative-box"><b>Descripción del Cuadro Clínico Transmitido:</b><br>${escapeHtml(data.relato_diferido)}</div>
 
   ${anexosHtml}
 
@@ -3383,7 +3415,7 @@
     </tr>
   </table>
 
-  <div class="sec-title">V. IMPRESIÓN DIAGNÓSTICA (CIE-10 TOXICOLOGÍA CIAT)</div>
+  <div class="sec-title">V. DIAGNÓSTICO TOXICOLÓGICO Y TELEORIENTACIÓN TERAPÉUTICA</div>
   <table class="data-grid">
     <tr>
       <th style="width: 60%;">DIAGNÓSTICO</th>
@@ -3403,7 +3435,7 @@
     </tr>` : ""}
   </table>
 
-  <div class="sec-title">VI. PLAN DE TELEORIENTACIÓN Y RECOMENDACIÓN DE DESTINO</div>
+  <div class="sec-title">VI. RECOMENDACIONES TERAPÉUTICAS URGENTES Y DESTINO</div>
   <div style="margin-bottom: 6px;">
     <b>RECOMENDACIÓN DE DESTINO DETERMINANTE:</b>
     <span class="status-badge ${esTransfer ? 'transfer' : 'local'}">
@@ -3413,7 +3445,7 @@
 
   ${transferSectionHtml}
 
-  <div class="narrative-box">${escapeHtml(data.plan_recomendaciones_texto)}</div>
+  <div class="narrative-box"><b>RECOMENDACIONES TERAPÉUTICAS URGENTES:</b><br>${escapeHtml(data.plan_recomendaciones_texto)}</div>
 
   <table class="signature-grid">
     <tr>
@@ -3422,7 +3454,7 @@
         <div class="sig-line"></div>
         <b>${escapeHtml(data.medico_solicitante)}</b><br>
         <span style="font-size: 7pt; color: #475569;">
-          Médico Consultante a Distancia<br>
+          Médico Solicitante IPRESS<br>
           CMP: ${escapeHtml(data.medico_cmp)} · ${escapeHtml(data.ipress_nombre)}
         </span>
       </td>
@@ -3431,13 +3463,19 @@
         <div class="sig-line"></div>
         <b>${escapeHtml(data.medico_consultor_ciat)}</b><br>
         <span style="font-size: 7pt; color: #475569;">
-          Médico Toxicólogo Interconsultor<br>
+          Médico Especialista Consultor CIAT — HNCH<br>
           ${escapeHtml(data.cmp_consultor_ciat)}<br>
           Centro de Información y Asistencia Toxicológica (CIAT) — HNCH
         </span>
       </td>
     </tr>
   </table>
+
+  <div style="margin-top: 15px; border-top: 1px dashed #cbd5e1; padding-top: 4px; font-size: 6.5pt; color: #64748b; display: flex; justify-content: space-between;">
+    <span>Registrado por: <b>${escapeHtml(data.nombre_usuario_registro || data.usuario_registro || 'Administrador')}</b></span>
+    <span>Emisión/PDF: <b>${escapeHtml(data.fecha_hora_generacion_pdf ? new Date(data.fecha_hora_generacion_pdf).toLocaleString('es-PE') : printDate)}</b></span>
+    <span>Sistema de Toxicovigilancia HNCH V2.0</span>
+  </div>
 </body>
 </html>`;
     }
@@ -3453,7 +3491,7 @@
       const filtroDest = document.getElementById("filterRecordsDestino")?.value || "";
 
       if (!casosTele.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748b; padding: 24px;">No hay casos de teleinterconsulta registrados en la base unificada aún.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #64748b; padding: 24px;">No hay casos de teleinterconsulta registrados en la base unificada aún.</td></tr>`;
         return;
       }
 
@@ -3470,7 +3508,7 @@
       });
 
       if (!filtrados.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748b; padding: 18px;">No se encontraron registros con los filtros aplicados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #64748b; padding: 18px;">No se encontraron registros con los filtros aplicados.</td></tr>`;
         return;
       }
 
@@ -3478,6 +3516,9 @@
         const isTransfer = (c.conclusion_destino || "").includes("TRANSFERENCIA URGENTE");
         const chipClass = isTransfer ? "red" : (c.conclusion_destino || "").includes("Observación") ? "amber" : "green";
         const dateStr = c.fecha_hora_registro || c.created_at ? new Date(c.fecha_hora_registro || c.created_at).toLocaleDateString("es-PE", { hour: "2-digit", minute: "2-digit" }) : "—";
+        const fechaGenPdf = c.fecha_hora_generacion_pdf 
+          ? new Date(c.fecha_hora_generacion_pdf).toLocaleString("es-PE")
+          : (c.fecha_ultima_modificacion ? new Date(c.fecha_ultima_modificacion).toLocaleString("es-PE") : "—");
 
         return `
           <tr>
@@ -3488,6 +3529,12 @@
             <td>${escapeHtml(c.agente_principal || "—")}</td>
             <td><span class="badge-chip teal">${escapeHtml(c.pss_nivel || "PSS " + (c.pss_puntaje || "0"))}</span></td>
             <td><span class="badge-chip ${chipClass}">${escapeHtml(c.conclusion_destino || "—")}</span></td>
+            <td>
+              <div style="font-size: 11px; line-height: 1.25;">
+                <span style="color: #17365d; font-weight: 700;">👤 ${escapeHtml(c.nombre_usuario_registro || c.usuario_registro || "Administrador")}</span><br>
+                <span style="color: #64748b; font-size: 10px;" title="Fecha/Hora de Registro y Generación PDF">🕒 ${fechaGenPdf}</span>
+              </div>
+            </td>
             <td>
               <div style="display: flex; gap: 6px;">
                 <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px;" onclick="cargarCasoEnFormulario('${c.case_id}')" title="Editar / Ver caso">✏️</button>

@@ -835,6 +835,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <div id="barraSesionUsuario"></div>
       <a href="../index.html" class="btn-portal-back-ic" id="btnVolverPortal">
         ← Volver al Portal Principal
       </a>
@@ -941,6 +942,9 @@
   <form id="formInterconsulta" autocomplete="off" novalidate>
     <input type="hidden" id="case_id">
     <input type="hidden" id="fecha_hora_registro">
+    <input type="hidden" id="usuario_registro">
+    <input type="hidden" id="nombre_usuario_registro">
+    <input type="hidden" id="fecha_hora_generacion_pdf">
 
     <!-- TAB 1: SOLICITUD Y CAMA -->
     <div class="tab-content active" id="tab-solicitud">
@@ -1789,6 +1793,7 @@
                   <th>PSS</th>
                   <th>POP</th>
                   <th>Médico CIAT</th>
+                  <th id="thAuditoriaAdmin" style="display:none;background:#f1f5f9;color:#1e293b;">Auditoría / Emisión</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -1853,6 +1858,7 @@
 <!-- ========================================================================= -->
 <!-- 2. ENLACE FORMAL A SCRIPTS COMPARTIDOS (ANTES DE LA LÓGICA ESPECÍFICA)   -->
 <!-- ========================================================================= -->
+<script src="../Compartido/js/autenticacion.js"></script>
 <script src="../Compartido/js/catalogo_cie10.js"></script>
 <script src="../Compartido/js/calculadoras_clinicas.js"></script>
 <script src="../Compartido/js/motor_almacenamiento.js"></script>
@@ -1885,6 +1891,9 @@ let seccionActivaIndice = 0;
 
 /* Inicialización */
 document.addEventListener("DOMContentLoaded", () => {
+  if (typeof Autenticacion !== "undefined" && typeof Autenticacion.renderizarBarraSesion === "function") {
+    Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+  }
   if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
     MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
   }
@@ -3086,6 +3095,9 @@ function compilarRegistroDesdeFormulario(){
     // MODALIDAD UNIFICADA FORMAL:
     modalidad: "INTERCONSULTA",
     fecha_hora_registro: regDate,
+    usuario_registro: document.getElementById("usuario_registro")?.value || "",
+    nombre_usuario_registro: document.getElementById("nombre_usuario_registro")?.value || "",
+    fecha_hora_generacion_pdf: document.getElementById("fecha_hora_generacion_pdf")?.value || "",
     servicio_solicitante: document.getElementById("servicio_solicitante")?.value || "",
     cama_ubicacion: document.getElementById("cama_ubicacion")?.value || "",
     medico_solicitante: document.getElementById("medico_solicitante")?.value || "",
@@ -3217,6 +3229,25 @@ function guardarInterconsulta(generarPdf = false){
 
   const record = compilarRegistroDesdeFormulario();
   if(!record) return;
+
+  // Capturar sesión activa para trazabilidad y auditoría
+  let sesion = null;
+  if(typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function"){
+    sesion = Autenticacion.obtenerSesionActual();
+  }
+  if(!sesion){
+    try {
+      sesion = JSON.parse(localStorage.getItem('HNCH_TOX_ACTIVE_SESSION') || localStorage.getItem('HNCH_ACTIVE_SESSION') || 'null');
+    } catch(e) { sesion = null; }
+  }
+
+  record.usuario_registro = (sesion && sesion.username) ? sesion.username : 'admin';
+  record.nombre_usuario_registro = (sesion && (sesion.nombre || sesion.nombreCompleto)) ? (sesion.nombre || sesion.nombreCompleto) : 'Administrador';
+  record.fecha_hora_generacion_pdf = new Date().toISOString();
+
+  if(document.getElementById("usuario_registro")) document.getElementById("usuario_registro").value = record.usuario_registro;
+  if(document.getElementById("nombre_usuario_registro")) document.getElementById("nombre_usuario_registro").value = record.nombre_usuario_registro;
+  if(document.getElementById("fecha_hora_generacion_pdf")) document.getElementById("fecha_hora_generacion_pdf").value = record.fecha_hora_generacion_pdf;
 
   // Persistir mediante MotorAlmacenamiento en localStorage
   let guardado = false;
@@ -3445,7 +3476,7 @@ function generarDocumentoHtmlImprimible(r){
   </div>
 
   <div class="sec-box">
-    <div class="sec-h">VI. LABORATORIO CLÍNICO Y EXÁMENES AUXILIARES</div>
+    <div class="sec-h">VI. EXÁMENES DE LABORATORIO Y TOXICOLÓGICOS</div>
     <div class="sec-b">
       <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
         <tr style="background:#f1f5f9;">
@@ -3492,8 +3523,8 @@ function generarDocumentoHtmlImprimible(r){
     <div>
       <div style="height: 60px;"></div>
       <div class="sig-line">
-        <b>${r.medico_evaluador || 'Médico Evaluador'}</b><br>
-        Unidad Funcional de Toxicología CIAT — HNCH
+        <b>${r.medico_evaluador || 'Médico Evaluador Especialista'}</b><br>
+        Médico Evaluador Especialista CIAT — HNCH
       </div>
     </div>
     <div>
@@ -3531,6 +3562,14 @@ function loadCasesTable(){
   const tbody = document.getElementById("tablaCasosBody");
   if(!tbody) return;
 
+  const sesion = (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function")
+    ? Autenticacion.obtenerSesionActual()
+    : JSON.parse(localStorage.getItem('HNCH_TOX_ACTIVE_SESSION') || localStorage.getItem('HNCH_ACTIVE_SESSION') || 'null');
+  const esAdmin = !!(sesion && (sesion.role === "admin" || sesion.username === "admin"));
+
+  const thAuditoria = document.getElementById("thAuditoriaAdmin");
+  if(thAuditoria) thAuditoria.style.display = esAdmin ? "" : "none";
+
   const casos = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerCasos === "function")
     ? MotorAlmacenamiento.obtenerCasos()
     : (JSON.parse(localStorage.getItem("HNCH_TOX_OPERATIONAL_DB") || "[]"));
@@ -3554,7 +3593,7 @@ function loadCasesTable(){
   });
 
   if(!filtrados.length){
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#64748b">No hay interconsultas registradas con los filtros actuales.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${esAdmin ? 11 : 10}" style="text-align:center;padding:24px;color:#64748b">No hay interconsultas registradas con los filtros actuales.</td></tr>`;
     return;
   }
 
@@ -3569,6 +3608,15 @@ function loadCasesTable(){
       <td><span class="sem ${c.pss_score>=3?'rojo':c.pss_score>=2?'amarillo':'verde'}">PSS ${c.pss_score || 0}</span></td>
       <td><b style="color:#b45309">POP ${c.pop_score || 0}</b></td>
       <td><small>${c.medico_evaluador || '—'}</small></td>
+      ${esAdmin ? `
+      <td style="font-size:11px;color:#334155;background:rgba(241,245,249,0.5)">
+        <div style="font-weight:700;display:flex;align-items:center;gap:4px">
+          <span>👤</span> ${c.nombre_usuario_registro || c.usuario_registro || 'admin'}
+        </div>
+        <div style="font-size:10px;color:#64748b;margin-top:2px">
+          🕒 ${c.fecha_hora_generacion_pdf ? c.fecha_hora_generacion_pdf.slice(0,19).replace("T"," ") : (c.fecha_hora_registro ? c.fecha_hora_registro.slice(0,19).replace("T"," ") : '—')}
+        </div>
+      </td>` : ''}
       <td>
         <button type="button" class="btn btn-outline" onclick="cargarCasoParaEditar('${c.case_id}')" style="font-size:11px;padding:3px 7px">Editar</button>
         <button type="button" class="btn btn-primary" onclick="reimprimirPdf('${c.case_id}')" style="font-size:11px;padding:3px 7px">PDF</button>
@@ -3587,6 +3635,9 @@ window.cargarCasoParaEditar = function(caseId){
 
   document.getElementById("case_id").value = r.case_id || "";
   document.getElementById("fecha_hora_registro").value = r.fecha_hora_registro || "";
+  if(document.getElementById("usuario_registro")) document.getElementById("usuario_registro").value = r.usuario_registro || "";
+  if(document.getElementById("nombre_usuario_registro")) document.getElementById("nombre_usuario_registro").value = r.nombre_usuario_registro || "";
+  if(document.getElementById("fecha_hora_generacion_pdf")) document.getElementById("fecha_hora_generacion_pdf").value = r.fecha_hora_generacion_pdf || "";
   document.getElementById("servicio_solicitante").value = r.servicio_solicitante || "";
   document.getElementById("cama_ubicacion").value = r.cama_ubicacion || "";
   document.getElementById("medico_solicitante").value = r.medico_solicitante || "";
@@ -3756,6 +3807,9 @@ function resetForm(){
   document.getElementById("case_id").value = "HNCH-IC-" + Date.now();
   const now = new Date();
   document.getElementById("fecha_hora_registro").value = now.toISOString();
+  if(document.getElementById("usuario_registro")) document.getElementById("usuario_registro").value = "";
+  if(document.getElementById("nombre_usuario_registro")) document.getElementById("nombre_usuario_registro").value = "";
+  if(document.getElementById("fecha_hora_generacion_pdf")) document.getElementById("fecha_hora_generacion_pdf").value = "";
   document.getElementById("fecha_hora_solicitud").value = now.toISOString().slice(0, 16);
   document.getElementById("fecha_hora_interconsulta").value = now.toISOString().slice(0, 16);
   document.getElementById("tiempo_respuesta_min").value = "0 min (Inmediata)";

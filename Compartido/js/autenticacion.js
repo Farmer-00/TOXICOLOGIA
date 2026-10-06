@@ -346,7 +346,8 @@
           { id: "MED-002", genero: "Femenino", prefijo: "Dra.", nombres: "Elvia Ximena", apellidos: "Tapia Ibañez", nombreCompleto: "Dra. Elvia Ximena Tapia Ibañez", cmp: "", cargo: "Médico Evaluador CIAT", activo: true },
           { id: "MED-003", genero: "Masculino", prefijo: "Dr.", nombres: "Joel", apellidos: "Llerena Flores", nombreCompleto: "Dr. Joel Llerena Flores", cmp: "", cargo: "Médico Evaluador CIAT", activo: true },
           { id: "MED-004", genero: "Masculino", prefijo: "Dr.", nombres: "Igor Lludbick Thomas", apellidos: "Vega Cornejo", nombreCompleto: "Dr. Igor Lludbick Thomas Vega Cornejo", cmp: "", cargo: "Médico Evaluador CIAT", activo: true },
-          { id: "MED-005", genero: "Masculino", prefijo: "Dr.", nombres: "David Roman", apellidos: "Espinoza Colonia", nombreCompleto: "Dr. David Roman Espinoza Colonia", cmp: "", cargo: "Médico Evaluador CIAT", activo: true }
+          { id: "MED-005", genero: "Masculino", prefijo: "Dr.", nombres: "David Roman", apellidos: "Espinoza Colonia", nombreCompleto: "Dr. David Roman Espinoza Colonia", cmp: "", cargo: "Médico Evaluador CIAT", activo: true },
+          { id: "MED-006", genero: "Masculino", prefijo: "Dr.", nombres: "Gerson", apellidos: "Vilca Ayllon", nombreCompleto: "Dr. Gerson Vilca Ayllon", dni: "46997151", cmp: "78491", rne: "35120", cargo: "Médico Evaluador CIAT", activo: true }
         ];
 
         if (!Array.isArray(medicos) || medicos.length === 0) {
