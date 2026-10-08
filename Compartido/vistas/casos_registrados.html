@@ -664,9 +664,31 @@
       tbody.innerHTML = "";
 
       if (casosFiltrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:#64748b;">No se encontraron registros de atención con los filtros actuales.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:#64748b;">No se encontraron registros de atención con los filtros actuales.</td></tr>`;
         document.getElementById("labelConteoFiltrados").textContent = "Mostrando 0 casos";
         return;
+      }
+
+      // Validar si el usuario en sesión activa tiene privilegios de administrador para anular/eliminar casos
+      let esAdminAutorizado = false;
+      try {
+        let sesion = null;
+        if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+          sesion = Autenticacion.obtenerSesionActual();
+        }
+        if (!sesion) {
+          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION") || localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          if (raw) sesion = JSON.parse(raw);
+        }
+        if (sesion) {
+          if (sesion.role === "admin" || sesion.username === "admin") {
+            esAdminAutorizado = true;
+          } else if (typeof Autenticacion !== "undefined" && typeof Autenticacion.tienePermiso === "function") {
+            esAdminAutorizado = Autenticacion.tienePermiso("anular_casos");
+          }
+        }
+      } catch (e) {
+        console.warn("No se pudo evaluar sesión activa para permisos de anulación:", e);
       }
 
       casosFiltrados.forEach(c => {
@@ -696,6 +718,12 @@
         const fechaCorta = c.fecha_hora_registro ? new Date(c.fecha_hora_registro).toLocaleDateString("es-PE") : "—";
         const idCorto = String(c.case_id || "ID").split("-").slice(-2).join("-");
         const docPrincipal = c.dni_paciente || c.dni || c.historia_clinica || "—";
+
+        // Botón de eliminación exclusivo para administradores
+        const btnEliminarHtml = esAdminAutorizado ? `
+              <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626; border-color:#fca5a5; padding: 4px 8px; font-weight:700;" onclick="event.stopPropagation(); confirmarEliminarCasoAdmin('${c.case_id}')" title="Eliminar definitivamente esta ficha clínica (Solo Administrador)">
+                🗑️ Eliminar
+              </button>` : '';
 
         tr.innerHTML = `
           <td>
@@ -734,6 +762,7 @@
               <button type="button" class="btn btn-primary btn-sm btn-action-pdf" onclick="event.stopPropagation(); verPdfCaso('${c.case_id}')" title="Abrir o solicitar reimpresión del PDF en su carpeta de origen">
                 📄 Ver PDF
               </button>
+              ${btnEliminarHtml}
             </div>
           </td>
         `;
@@ -928,6 +957,51 @@
         }
       } else {
         alert(`No se pudo generar el documento PDF:\n${res?.error || "Error al procesar el archivo"}`);
+      }
+    };
+
+    /**
+     * Confirmación detallada y eliminación definitiva de una ficha clínica (Exclusivo Administrador)
+     */
+    window.confirmarEliminarCasoAdmin = function (caseId) {
+      if (!caseId) return;
+
+      const caso = todosLosCasos.find(c => String(c.case_id || c.id) === String(caseId));
+      if (!caso) {
+        alert("No se encontró el registro seleccionado en la base de datos operativa.");
+        return;
+      }
+
+      const nombrePac = caso.nombre_paciente || "Sin nombre registrado";
+      const docPac = caso.dni_paciente || caso.dni || caso.historia_clinica || "Sin documento";
+      const mod = caso.modalidad || "Interconsulta Hospitalaria";
+      const regPor = caso.nombre_usuario_registro
+        ? `${caso.nombre_usuario_registro} (${caso.usuario_registro || "admin"})`
+        : (caso.usuario_registro || "Administrador");
+      const idCaso = caso.case_id || caso.id || caseId;
+
+      const mensajeConfirmacion =
+        `⚠️ ADVERTENCIA DE ELIMINACIÓN DEFINITIVA (SOLO ADMINISTRADOR)\n\n` +
+        `¿Está seguro de que desea eliminar permanentemente esta ficha clínica?\n\n` +
+        `• Paciente: ${nombrePac} (${docPac})\n` +
+        `• Código de caso: ${idCaso}\n` +
+        `• Modalidad de atención: ${mod}\n` +
+        `• Registrado por: ${regPor}\n\n` +
+        `ADVERTENCIA: Esta acción es DEFINITIVA e IRREVERSIBLE. La ficha será eliminada permanentemente de la base de datos operativa.`;
+
+      if (!confirm(mensajeConfirmacion)) {
+        return;
+      }
+
+      const exito = MotorAlmacenamiento.eliminarCaso(idCaso);
+      if (exito) {
+        // Actualizar KPIs, contadores de pestañas y filas visibles sin recargar
+        cargarDatos();
+
+        // Notificación visual confirmando eliminación exitosa
+        mostrarToast(`🗑️ Ficha "${idCaso}" (${nombrePac}) eliminada exitosamente.`, "success");
+      } else {
+        alert("No se pudo eliminar el caso de la base de datos operativa. Intente nuevamente.");
       }
     };
 

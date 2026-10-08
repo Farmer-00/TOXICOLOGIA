@@ -984,7 +984,8 @@
 
               <div class="form-group">
                 <label class="required">Médico Solicitante (Tratante)</label>
-                <input type="text" id="medico_solicitante" class="form-control" placeholder="Nombre completo y CMP del médico tratante" required>
+                <input type="text" id="medico_solicitante" list="lista_medicos_solicitantes" class="form-control" placeholder="Nombre completo y CMP del médico tratante" required>
+                <datalist id="lista_medicos_solicitantes"></datalist>
               </div>
             </div>
 
@@ -1005,6 +1006,7 @@
                 <label class="required">Médico Evaluador CIAT</label>
                 <select id="medico_evaluador" class="form-control" required>
                   <option value="Dr. Moisés Torres Maure">Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)</option>
+                  <option value="Dr. Gerson Vilca Ayllon">Dr. Gerson Vilca Ayllon (CMP: 78491 — RNE: 35120)</option>
                   <option value="Dra. Elvia Ximena Tapia Ibañez">Dra. Elvia Ximena Tapia Ibañez</option>
                   <option value="Dr. Joel Llerena Flores">Dr. Joel Llerena Flores</option>
                   <option value="Dr. Igor Lludbick Thomas Vega Cornejo">Dr. Igor Lludbick Thomas Vega Cornejo</option>
@@ -1889,14 +1891,65 @@ const SECCIONES_CLINICAS = [
 ];
 let seccionActivaIndice = 0;
 
+/* Sincronización Reactiva de Médicos Tratantes e Interconsultores */
+function sincronizarMedicosReactivo() {
+  if (typeof MotorAlmacenamiento !== "undefined") {
+    // Garantizar que Dr. Gerson Vilca esté presente en el catálogo
+    try {
+      if (typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function" && typeof MotorAlmacenamiento.guardarMedicosEvaluadores === "function") {
+        const meds = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+        const tieneGerson = meds.some(m => String(m.nombreCompleto || m.nombres || "").toLowerCase().includes("gerson"));
+        if (!tieneGerson) {
+          meds.push({
+            id: "MED-006",
+            genero: "Masculino",
+            prefijo: "Dr.",
+            nombres: "Gerson",
+            apellidos: "Vilca Ayllon",
+            nombreCompleto: "Dr. Gerson Vilca Ayllon",
+            dni: "46997151",
+            cmp: "78491",
+            rne: "35120",
+            cargo: "Médico Evaluador CIAT",
+            activo: true
+          });
+          MotorAlmacenamiento.guardarMedicosEvaluadores(meds);
+        }
+      }
+    } catch(err) {
+      console.warn("Error al sincronizar Dr. Gerson Vilca:", err);
+    }
+
+    // Actualizar selector de médico evaluador / interconsultor
+    if (typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+      MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+      if (document.getElementById("medico_interconsultor")) {
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_interconsultor");
+      }
+      if (document.getElementById("medico_tratante") && document.getElementById("medico_tratante").tagName === "SELECT") {
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_tratante");
+      }
+    }
+
+    // Actualizar datalist para médicos solicitantes (tratantes)
+    const dlTratantes = document.getElementById("lista_medicos_solicitantes");
+    if (dlTratantes && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+      dlTratantes.innerHTML = medicos.map(m => {
+        const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
+        const label = cmpRne ? `${m.nombreCompleto} (${cmpRne})` : m.nombreCompleto;
+        return `<option value="${label}">${label}</option>`;
+      }).join("");
+    }
+  }
+}
+
 /* Inicialización */
 document.addEventListener("DOMContentLoaded", () => {
   if (typeof Autenticacion !== "undefined" && typeof Autenticacion.renderizarBarraSesion === "function") {
     Autenticacion.renderizarBarraSesion("barraSesionUsuario");
   }
-  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
-  }
+  sincronizarMedicosReactivo();
   initNavigation();
   initPssCalculator();
   initPopCalculator();
@@ -1912,10 +1965,23 @@ document.addEventListener("DOMContentLoaded", () => {
   resetForm();
 });
 
-// Sincronización en tiempo real si se actualizan médicos evaluadores
+// Sincronización reactiva de médicos ante altas y modificaciones
+window.addEventListener("hnch_usuarios_updated", () => {
+  sincronizarMedicosReactivo();
+});
+
+window.addEventListener("HNCH_TOX_USERS_LAST_UPDATE", () => {
+  sincronizarMedicosReactivo();
+});
+
 window.addEventListener("storage", (e) => {
-  if (e.key === "HNCH_TOX_MEDICOS_EVALUADORES" && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+  if (
+    e.key === "HNCH_TOX_USERS_LAST_UPDATE" ||
+    e.key === "hnch_usuarios_updated" ||
+    e.key === "HNCH_TOX_MEDICOS_EVALUADORES" ||
+    e.key === "HNCH_TOX_USERS"
+  ) {
+    sincronizarMedicosReactivo();
   }
 });
 
@@ -3621,9 +3687,10 @@ function loadCasesTable(){
           🕒 ${c.fecha_hora_generacion_pdf ? c.fecha_hora_generacion_pdf.slice(0,19).replace("T"," ") : (c.fecha_hora_registro ? c.fecha_hora_registro.slice(0,19).replace("T"," ") : '—')}
         </div>
       </td>` : ''}
-      <td>
-        <button type="button" class="btn btn-outline" onclick="cargarCasoParaEditar('${c.case_id}')" style="font-size:11px;padding:3px 7px">Editar</button>
-        <button type="button" class="btn btn-primary" onclick="reimprimirPdf('${c.case_id}')" style="font-size:11px;padding:3px 7px">PDF</button>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-outline" onclick="cargarCasoParaEditar('${c.case_id}')" style="font-size:11px;padding:3px 7px" title="Editar">Editar</button>
+        <button type="button" class="btn btn-primary" onclick="reimprimirPdf('${c.case_id}')" style="font-size:11px;padding:3px 7px" title="Imprimir PDF">PDF</button>
+        ${esAdmin ? `<button type="button" class="btn btn-outline" onclick="eliminarCasoInterconsulta('${c.case_id}')" style="font-size:11px;padding:3px 7px;color:#dc2626;border-color:#fca5a5;margin-left:2px" title="Eliminar registro">🗑️</button>` : ''}
       </td>
     </tr>
   `).join("");
@@ -3760,6 +3827,63 @@ window.reimprimirPdf = function(caseId){
   const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
   const r = casos.find(c => c.case_id === caseId);
   if(r) archivarPdfEnServicio(r);
+};
+
+window.eliminarCasoInterconsulta = function(caseId){
+  const sesion = (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function")
+    ? Autenticacion.obtenerSesionActual()
+    : JSON.parse(localStorage.getItem('HNCH_TOX_ACTIVE_SESSION') || localStorage.getItem('HNCH_ACTIVE_SESSION') || 'null');
+  const esAdmin = !!(sesion && (sesion.role === "admin" || sesion.username === "admin"));
+  if (!esAdmin) {
+    alert("Acceso denegado: Únicamente los usuarios administradores pueden eliminar registros.");
+    return;
+  }
+
+  const casos = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerCasos === "function")
+    ? MotorAlmacenamiento.obtenerCasos()
+    : (JSON.parse(localStorage.getItem("HNCH_TOX_OPERATIONAL_DB") || "[]"));
+
+  const caso = casos.find(c => c.case_id === caseId || c.id === caseId);
+  if (!caso) {
+    alert("Caso no encontrado: " + caseId);
+    return;
+  }
+
+  const paciente = caso.nombre_paciente || "Sin nombre registrado";
+  const dni = caso.numero_documento || caso.dni_paciente || caso.dni || "—";
+  const codigo = caso.case_id || caseId;
+  const registradoPor = caso.nombre_usuario_registro || caso.usuario_registro || "Administrador";
+
+  const confirmacion = confirm(
+    `¿Confirma la eliminación definitiva de esta interconsulta hospitalaria?\n\n` +
+    `• Paciente: ${paciente}\n` +
+    `• DNI: ${dni}\n` +
+    `• Código: ${codigo}\n` +
+    `• Registrado por: ${registradoPor}\n\n` +
+    `Esta acción retirará el registro del sistema de forma irreversible.`
+  );
+
+  if (!confirmacion) return;
+
+  let eliminado = false;
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.eliminarCaso === "function") {
+    eliminado = MotorAlmacenamiento.eliminarCaso(codigo);
+  } else {
+    const restantes = casos.filter(c => c.case_id !== codigo && c.id !== codigo);
+    localStorage.setItem("HNCH_TOX_OPERATIONAL_DB", JSON.stringify(restantes));
+    eliminado = true;
+  }
+
+  if (eliminado) {
+    loadCasesTable();
+    updateMetrics();
+    const status = document.getElementById("footerStatusText");
+    if (status) {
+      status.innerHTML = `<span style="color:var(--red)">🗑️ Caso ${codigo} eliminado exitosamente</span>`;
+    }
+  } else {
+    alert("No se pudo eliminar el caso del almacenamiento.");
+  }
 };
 
 /* 15. Métricas del Panel */

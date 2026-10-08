@@ -2056,6 +2056,39 @@
     </div>
   </div>
 
+  <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN DE FICHA (SOLO ADMINISTRADOR) -->
+  <div class="modal-overlay" id="modalEliminarCasoOverlay" style="display: none;" onclick="cerrarModalEliminarCaso()">
+    <div class="modal-content" style="max-width: 520px;" onclick="event.stopPropagation()">
+      <div class="modal-header" style="background: #fef2f2; border-bottom: 2px solid #ef4444;">
+        <h3 style="color: #991b1b; display: flex; align-items: center; gap: 8px;">
+          <span>🗑️</span> Confirmar Eliminación de Ficha Clínica
+        </h3>
+        <button type="button" class="modal-close" onclick="cerrarModalEliminarCaso()">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 18px 22px;">
+        <p style="margin-top: 0; color: #374151; font-size: 13px;">
+          ¿Está seguro de eliminar de manera permanente la siguiente ficha de teleinterconsulta?
+        </p>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin: 12px 0; font-size: 12px; line-height: 1.6;">
+          <div><b>• Paciente:</b> <span id="delModalPaciente">—</span></div>
+          <div><b>• Código:</b> <span id="delModalCodigo" style="font-family: monospace; font-weight: 700; color: #17365d;">—</span></div>
+          <div><b>• Registrado por:</b> <span id="delModalUsuario">—</span></div>
+        </div>
+        <p style="margin-bottom: 0; color: #dc2626; font-size: 11.5px; font-weight: 600;">
+          ⚠️ Esta acción eliminará el registro de la base operativa y actualizará los reportes de inmediato.
+        </p>
+      </div>
+      <div class="modal-footer" style="background: #f8fafc;">
+        <button type="button" class="btn-clear-form" onclick="cerrarModalEliminarCaso()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-action-del-caso" style="background: #dc2626; color: #fff; border: 1px solid #b91c1c; border-radius: 6px; padding: 8px 16px; font-weight: 700; cursor: pointer;" onclick="ejecutarEliminacionDefinitiva()">
+          🗑️ Eliminar definitivamente
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- =========================================================================
        CONTROLADOR JAVASCRIPT DEL MÓDULO DE TELEINTERCONSULTA
        ========================================================================= -->
@@ -2114,7 +2147,66 @@
           }
         });
       }
+
+      // Sincronización reactiva de médicos evaluadores ante cambios en Usuarios / localStorage
+      window.addEventListener("hnch_usuarios_updated", () => {
+        sincronizarSelectorMedicosReactivo();
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "HNCH_TOX_USERS_LAST_UPDATE" || e.key === "HNCH_TOX_MEDICOS_EVALUADORES" || e.key === "HNCH_TOX_USERS_DB") {
+          sincronizarSelectorMedicosReactivo();
+        }
+      });
     });
+
+    /**
+     * Sincroniza dinámicamente el selector de médicos CIAT sin necesidad de recargar la página.
+     */
+    function sincronizarSelectorMedicosReactivo() {
+      const selMed = document.getElementById("medico_consultor_ciat");
+      if (!selMed) return;
+
+      const valorPrevio = selMed.value;
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", valorPrevio);
+      }
+
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+        const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+        const m = medicos.find(item => item.nombreCompleto === selMed.value);
+        if (m) {
+          const cmpRne = [
+            m.cmp ? ("CMP: " + m.cmp) : "",
+            m.rne ? ("RNE: " + m.rne) : ""
+          ].filter(Boolean).join(" — ");
+          const cmpInput = document.getElementById("cmp_consultor_ciat");
+          if (cmpInput && cmpRne) cmpInput.value = cmpRne;
+        }
+      }
+    }
+
+    /**
+     * Determina si la sesión activa cuenta con rol de Administrador o permisos de anulación.
+     */
+    function esUsuarioAdministrador() {
+      let sesion = null;
+      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+        sesion = Autenticacion.obtenerSesionActual();
+      }
+      if (!sesion) {
+        try {
+          const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          if (raw) sesion = JSON.parse(raw);
+        } catch (e) {}
+      }
+      if (!sesion) return false;
+      if (sesion.role === "admin" || sesion.username === "admin") return true;
+      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.tienePermiso === "function") {
+        return Autenticacion.tienePermiso("anular_casos");
+      }
+      return false;
+    }
 
     /**
      * Sincronización bidireccional entre la barra superior de búsqueda y la pestaña de filiación.
@@ -3510,6 +3602,8 @@
         return;
       }
 
+      const esAdmin = esUsuarioAdministrador();
+
       tbody.innerHTML = filtrados.map(c => {
         const isTransfer = (c.conclusion_destino || "").includes("TRANSFERENCIA URGENTE");
         const chipClass = isTransfer ? "red" : (c.conclusion_destino || "").includes("Observación") ? "amber" : "green";
@@ -3517,6 +3611,10 @@
         const fechaGenPdf = c.fecha_hora_generacion_pdf 
           ? new Date(c.fecha_hora_generacion_pdf).toLocaleString("es-PE")
           : (c.fecha_ultima_modificacion ? new Date(c.fecha_ultima_modificacion).toLocaleString("es-PE") : "—");
+
+        const btnEliminarHtml = esAdmin ? `
+          <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px; color: #dc2626; background: #fee2e2; border: 1px solid #fca5a5;" onclick="confirmarEliminarFicha('${c.case_id}')" title="Eliminar definitivamente esta ficha">🗑️</button>
+        ` : "";
 
         return `
           <tr>
@@ -3537,7 +3635,7 @@
               <div style="display: flex; gap: 6px;">
                 <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px;" onclick="cargarCasoEnFormulario('${c.case_id}')" title="Editar / Ver caso">✏️</button>
                 <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px;" onclick="reimprimirCasoPorId('${c.case_id}')" title="Imprimir PDF">📄</button>
-                <button type="button" class="btn-clear-form" style="padding: 4px 8px; font-size: 11px; color: #dc2626;" onclick="eliminarCasoPorId('${c.case_id}')" title="Eliminar">🗑️</button>
+                ${btnEliminarHtml}
               </div>
             </td>
           </tr>
@@ -3643,19 +3741,103 @@
       ejecutarImpresionDirecta(htmlDoc);
     }
 
-    function eliminarCasoPorId(caseId) {
-      if (!confirm(`¿Está seguro de eliminar el caso ${caseId} de la base unificada?`)) return;
+    let casoIdParaEliminar = null;
+
+    function confirmarEliminarFicha(caseId) {
+      if (!esUsuarioAdministrador()) {
+        alert("Acceso denegado: Solo el Administrador puede eliminar registros clínicos.");
+        return;
+      }
+
+      const casos = obtenerCasosTeleinterconsulta();
+      const caso = casos.find(c => c.case_id === caseId || c.id === caseId);
+      if (!caso) {
+        alert("No se encontró la ficha solicitada.");
+        return;
+      }
+
+      casoIdParaEliminar = caso.case_id;
+
+      const pacienteTxt = `${caso.nombre_paciente || "Sin nombre"} (DNI: ${caso.numero_documento || caso.dni || "—"})`;
+      const usuarioTxt = caso.nombre_usuario_registro || caso.usuario_registro || "Administrador";
+
+      const elPac = document.getElementById("delModalPaciente");
+      const elCod = document.getElementById("delModalCodigo");
+      const elUsu = document.getElementById("delModalUsuario");
+
+      if (elPac) elPac.textContent = pacienteTxt;
+      if (elCod) elCod.textContent = caso.case_id;
+      if (elUsu) elUsu.textContent = usuarioTxt;
+
+      const modalOverlay = document.getElementById("modalEliminarCasoOverlay");
+      if (modalOverlay) {
+        modalOverlay.style.display = "flex";
+      }
+    }
+
+    function cerrarModalEliminarCaso() {
+      casoIdParaEliminar = null;
+      const modalOverlay = document.getElementById("modalEliminarCasoOverlay");
+      if (modalOverlay) {
+        modalOverlay.style.display = "none";
+      }
+    }
+
+    function ejecutarEliminacionDefinitiva() {
+      if (!casoIdParaEliminar) return;
+
+      const targetId = casoIdParaEliminar;
+      cerrarModalEliminarCaso();
 
       if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.eliminarCaso === "function") {
-        MotorAlmacenamiento.eliminarCaso(caseId);
+        MotorAlmacenamiento.eliminarCaso(targetId);
       } else {
         let casos = obtenerCasosUnificados();
-        casos = casos.filter(c => c.case_id !== caseId && c.id !== caseId);
+        casos = casos.filter(c => c.case_id !== targetId && c.id !== targetId);
         localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(casos));
       }
 
       actualizarContadorCasos();
       renderizarTablaCasos();
+      if (typeof renderizarMetricas === "function") {
+        renderizarMetricas();
+      }
+      mostrarToastNotificacion(`Ficha ${targetId} eliminada exitosamente del sistema`);
+    }
+
+    function eliminarCasoPorId(caseId) {
+      confirmarEliminarFicha(caseId);
+    }
+
+    function mostrarToastNotificacion(mensaje) {
+      let toast = document.getElementById("toastTeleinterconsulta");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toastTeleinterconsulta";
+        toast.style.position = "fixed";
+        toast.style.bottom = "24px";
+        toast.style.right = "24px";
+        toast.style.background = "#17365d";
+        toast.style.color = "#ffffff";
+        toast.style.padding = "12px 20px";
+        toast.style.borderRadius = "8px";
+        toast.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+        toast.style.zIndex = "9999";
+        toast.style.fontSize = "13px";
+        toast.style.fontWeight = "600";
+        toast.style.display = "flex";
+        toast.style.alignItems = "center";
+        toast.style.gap = "8px";
+        toast.style.transition = "opacity 0.3s ease";
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = `<span>🗑️</span> ${escapeHtml(mensaje)}`;
+      toast.style.opacity = "1";
+      toast.style.display = "flex";
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => { toast.style.display = "none"; }, 300);
+      }, 3500);
     }
 
     function renderizarMetricas() {

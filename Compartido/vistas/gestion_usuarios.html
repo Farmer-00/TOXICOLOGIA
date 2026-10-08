@@ -532,6 +532,7 @@
               <select id="nuevoRol" class="form-control" required>
                 <option value="residente" selected>Médico Residente</option>
                 <option value="admin">Administrador</option>
+                <option value="asistente">Asistente (Apoyo Administrativo / Exportación)</option>
               </select>
             </div>
           </div>
@@ -876,6 +877,7 @@
               <select id="editMedicoRol" class="form-control" required>
                 <option value="residente">Médico Residente</option>
                 <option value="admin">Administrador</option>
+                <option value="asistente">Asistente (Apoyo Administrativo / Exportación)</option>
               </select>
             </div>
           </div>
@@ -905,6 +907,7 @@
   </div>
 
   <!-- Scripts -->
+  <script src="../js/motor_almacenamiento.js"></script>
   <script src="../js/autenticacion.js"></script>
   <script>
     (function () {
@@ -1011,6 +1014,17 @@
       const adminUsername = document.getElementById("adminUsername");
       const adminPassword = document.getElementById("adminPassword");
 
+      // Notificación reactiva global de cambios de usuarios / catálogo
+      function emitirActualizacionUsuarios() {
+        try {
+          const ahora = Date.now().toString();
+          localStorage.setItem("HNCH_TOX_USERS_LAST_UPDATE", ahora);
+          if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+            window.dispatchEvent(new CustomEvent("hnch_usuarios_updated", { detail: { timestamp: Date.now() } }));
+          }
+        } catch (e) {}
+      }
+
       // Control de Pestañas
       tabBtns.forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1063,7 +1077,17 @@
 
             const esMasterAdmin = String(u.username || "").toLowerCase() === "admin";
             const esAdmin = u.role === "admin";
+            const esAsistente = u.role === "asistente";
             const esActivo = u.estado === "activo";
+
+            let badgeRol = "";
+            if (esAdmin) {
+              badgeRol = `<span class="badge sem-amarillo" style="font-size:10px;">ADMIN</span>`;
+            } else if (esAsistente) {
+              badgeRol = `<span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:700;">Asistente</span>`;
+            } else {
+              badgeRol = `<span class="badge sem-verde" style="font-size:10px;">RESIDENTE</span>`;
+            }
 
             const p = u.permisos || u.herramientas || {};
             const badgeExcel = p.exportar_excel ? '<span class="tool-badge active" title="Exportación a Excel habilitada">Excel</span>' : '<span class="tool-badge inactive" title="Exportación a Excel denegada">Excel</span>';
@@ -1080,10 +1104,8 @@
               <td>${u.cmp || "—"}</td>
               <td><code>${u.username}</code></td>
               <td>
-                <span class="badge ${esAdmin ? 'sem-amarillo' : 'sem-verde'}" style="font-size:10px;">
-                  ${esAdmin ? 'ADMIN' : 'RESIDENTE'}
-                </span>
-                ${(!esAdmin && u.tipo_residente) ? `<br><small style="font-size:10px;color:#64748b;font-weight:600;">${u.tipo_residente === 'adjunto' ? '📋 Adjunto' : '🔄 Rotante'}</small>` : ''}
+                ${badgeRol}
+                ${(!esAdmin && !esAsistente && u.tipo_residente) ? `<br><small style="font-size:10px;color:#64748b;font-weight:600;">${u.tipo_residente === 'adjunto' ? '📋 Adjunto' : '🔄 Rotante'}</small>` : ''}
               </td>
               <td>
                 <span class="badge ${esActivo ? 'sem-verde' : 'sem-rojo'}" style="font-size:10px;">
@@ -1202,14 +1224,14 @@
             editMedicoRne.value = u.rne || "";
 
             const esMaster = String(u.username || "").toLowerCase() === "admin";
-            const esAdminUser = (u.role || "residente").toLowerCase() === "admin";
-            editMedicoRol.value = esAdminUser ? "admin" : "residente";
+            const userRole = (u.role || "residente").toLowerCase();
+            editMedicoRol.value = (userRole === "admin" || userRole === "asistente") ? userRole : "residente";
             editMedicoRol.disabled = esMaster;
 
-            // Tipo de residente (rotante/adjunto)
+            // Tipo de residente (rotante/adjunto) - solo para residentes
             if (editMedicoTipoResidente && editCampoTipoResidente) {
               editMedicoTipoResidente.value = u.tipo_residente || "rotante";
-              editCampoTipoResidente.style.display = esAdminUser ? "none" : "";
+              editCampoTipoResidente.style.display = (editMedicoRol.value === "residente") ? "" : "none";
             }
             // Actualizar visibilidad al cambiar rol
             if (editMedicoRol && !esMaster) {
@@ -1240,9 +1262,24 @@
             if (lblToolTargetCmp) lblToolTargetCmp.textContent = u.cmp || "—";
 
             const esAdmin = (u.role === "admin" || u.username === "admin");
+            const esAsistente = (u.role === "asistente");
             if (lblToolTargetRolBadge) {
-              lblToolTargetRolBadge.textContent = esAdmin ? "JEFATURA / ADMIN" : "MÉDICO RESIDENTE";
-              lblToolTargetRolBadge.className = `badge ${esAdmin ? 'sem-amarillo' : 'sem-verde'}`;
+              if (esAdmin) {
+                lblToolTargetRolBadge.textContent = "JEFATURA / ADMIN";
+                lblToolTargetRolBadge.className = "badge sem-amarillo";
+                lblToolTargetRolBadge.style.background = "";
+                lblToolTargetRolBadge.style.color = "";
+              } else if (esAsistente) {
+                lblToolTargetRolBadge.textContent = "ASISTENTE CIAT";
+                lblToolTargetRolBadge.className = "badge";
+                lblToolTargetRolBadge.style.background = "#e0f2fe";
+                lblToolTargetRolBadge.style.color = "#0369a1";
+              } else {
+                lblToolTargetRolBadge.textContent = "MÉDICO RESIDENTE";
+                lblToolTargetRolBadge.className = "badge sem-verde";
+                lblToolTargetRolBadge.style.background = "";
+                lblToolTargetRolBadge.style.color = "";
+              }
             }
 
             if (lblAdminInfoNotice) {
@@ -1290,6 +1327,7 @@
             const accion = nuevoEstado === "activo" ? "reactivar" : "pausar";
             if (confirm(`¿Desea ${accion} el acceso del usuario "${username}"?`)) {
               Autenticacion.cambiarEstado(username, nuevoEstado);
+              emitirActualizacionUsuarios();
               renderizarListas();
             }
           });
@@ -1301,6 +1339,7 @@
             const username = btn.getAttribute("data-user");
             if (confirm(`¿Desea archivar al usuario "${username}"? Pasará al histórico de archivados sin acceso activo.`)) {
               Autenticacion.cambiarEstado(username, "archivado");
+              emitirActualizacionUsuarios();
               renderizarListas();
             }
           });
@@ -1312,6 +1351,7 @@
             const username = btn.getAttribute("data-user");
             if (confirm(`¿Desea restaurar a activo al usuario "${username}"?`)) {
               Autenticacion.cambiarEstado(username, "activo");
+              emitirActualizacionUsuarios();
               renderizarListas();
             }
           });
@@ -1354,8 +1394,16 @@
         previewPassGenerado.textContent = dniVal ? dniVal : "(Su propio DNI)";
         if (previewRolGenerado) {
           const tipoTxt = (rol === "residente" && nuevoTipoResidente) ? ` (${nuevoTipoResidente.value === "adjunto" ? "Adjunto" : "Rotante"})` : "";
-          previewRolGenerado.textContent = rol === "admin" ? "Administrador (Acceso Total)" : `Médico Residente${tipoTxt}`;
-          previewRolGenerado.style.color = rol === "admin" ? "#b45309" : "#0369a1";
+          if (rol === "admin") {
+            previewRolGenerado.textContent = "Administrador (Acceso Total)";
+            previewRolGenerado.style.color = "#b45309";
+          } else if (rol === "asistente") {
+            previewRolGenerado.textContent = "Asistente CIAT (Apoyo Administrativo / Exportación)";
+            previewRolGenerado.style.color = "#0369a1";
+          } else {
+            previewRolGenerado.textContent = `Médico Residente${tipoTxt}`;
+            previewRolGenerado.style.color = "#0369a1";
+          }
         }
       }
 
@@ -1388,7 +1436,9 @@
         const rne = nuevoRne ? nuevoRne.value : "";
         const rol = nuevoRol ? nuevoRol.value : "residente";
         const tipo_residente = (rol === "residente" && nuevoTipoResidente) ? nuevoTipoResidente.value : "";
-        const cargo = rol === "admin" ? "Administrador CIAT" : "Médico Residente CIAT";
+        const cargo = rol === "admin"
+          ? "Administrador CIAT"
+          : (rol === "asistente" ? "Asistente CIAT" : "Médico Residente CIAT");
 
         const res = Autenticacion.crearUsuarioResidente({
           nombres,
@@ -1409,7 +1459,8 @@
         }
 
         modalNuevoResidente.classList.remove("show");
-        const rolTxt = rol === "admin" ? "Administrador" : "Médico Residente";
+        emitirActualizacionUsuarios();
+        const rolTxt = rol === "admin" ? "Administrador" : (rol === "asistente" ? "Asistente" : "Médico Residente");
         if (res.actualizado) {
           alert(`¡Cuenta de Usuario sincronizada con éxito!\n\nProfesional: ${res.user.nombre}\nRol: ${rolTxt}\nUsuario existente: ${res.user.username}\nDNI asignado: ${res.user.dni}\nCMP: ${res.user.cmp || '—'}\nEstado: ACTIVO\n\nSe actualizaron los datos reales sin generar usuarios duplicados.`);
         } else {
@@ -1444,7 +1495,9 @@
         const rne = editMedicoRne.value;
         const rol = editMedicoRol.value;
         const tipo_residente = (rol === "residente" && editMedicoTipoResidente) ? editMedicoTipoResidente.value : "";
-        const cargo = rol === "admin" ? "Administrador CIAT" : "Médico Residente CIAT";
+        const cargo = rol === "admin"
+          ? "Administrador CIAT"
+          : (rol === "asistente" ? "Asistente CIAT" : "Médico Residente CIAT");
 
         const res = Autenticacion.actualizarDatosMedico(username, {
           nombres,
@@ -1465,6 +1518,7 @@
         }
 
         modalEditarMedico.classList.remove("show");
+        emitirActualizacionUsuarios();
         alert(res.mensaje);
         renderizarListas();
       });
@@ -1483,6 +1537,7 @@
         }
 
         modalCambiarClave.classList.remove("show");
+        emitirActualizacionUsuarios();
         alert(`Contraseña actualizada correctamente para "${username}".`);
         renderizarListas();
       });
@@ -1501,7 +1556,7 @@
           dashboard: chkPermDashboard.checked,
           ver_casos: chkPermVerCasos.checked,
           ver_seguimiento: chkPermVerSeguimiento.checked,
-          ver_respaldo: chkPermVerRespaldo.checked,
+          ver_respaldo: chkPermRespaldo ? chkPermRespaldo.checked : chkPermVerRespaldo.checked,
           ver_usuarios: chkPermVerUsuarios.checked,
           ver_medicos: chkPermVerMedicos.checked,
           // BLOQUE B: ACCESO A MÓDULOS CLÍNICOS
@@ -1521,6 +1576,7 @@
         }
 
         modalHerramientas.classList.remove("show");
+        emitirActualizacionUsuarios();
         alert(`Matriz de permisos y herramientas actualizada exitosamente para "${username}".`);
         renderizarListas();
       });
@@ -1538,6 +1594,7 @@
         }
 
         modalEliminarUsuario.classList.remove("show");
+        emitirActualizacionUsuarios();
         alert(res.mensaje);
         renderizarListas();
       });
@@ -1576,6 +1633,7 @@
           return;
         }
 
+        emitirActualizacionUsuarios();
         alert("Credenciales y datos de Jefatura actualizados exitosamente.");
         cargarDatosJefatura();
         renderizarListas();
@@ -1587,6 +1645,7 @@
       if (btnSincronizarMedicos) {
         btnSincronizarMedicos.addEventListener("click", () => {
           Autenticacion.sincronizarColeccionConMedicos(Autenticacion.obtenerUsuarios());
+          emitirActualizacionUsuarios();
           renderizarListas();
           alert("¡Sincronización exitosa! Los médicos evaluadores han sido integrados a la nómina de usuarios.");
         });

@@ -185,11 +185,63 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCasesTable();
   updateKpiSummary();
   setupBackButton();
+  setupMedicosSincronizacion();
 
   if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
     MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
   }
 });
+
+// ==========================================================================
+// SINCRONIZACIÓN REACTIVA DE MÉDICOS EVALUADORES CIAT
+// ==========================================================================
+function setupMedicosSincronizacion() {
+  const repoblarMedicos = () => {
+    if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+      const select = document.getElementById("medico_evaluador");
+      const valorSeleccionado = select ? select.value : (currentCase ? currentCase.medico_evaluador : "");
+      MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador", valorSeleccionado);
+      if (select && select.value) {
+        currentCase.medico_evaluador = select.value;
+      }
+    }
+  };
+
+  // 1. Listener para evento personalizado 'hnch_usuarios_updated'
+  window.addEventListener("hnch_usuarios_updated", () => {
+    repoblarMedicos();
+  });
+
+  // 2. Listener para cambios en 'HNCH_TOX_USERS_LAST_UPDATE' vía evento 'storage' (cross-window)
+  window.addEventListener("storage", (e) => {
+    if (
+      e.key === "HNCH_TOX_USERS_LAST_UPDATE" ||
+      e.key === "HNCH_TOX_MEDICOS_EVALUADORES" ||
+      e.key === "HNCH_TOX_USUARIOS"
+    ) {
+      repoblarMedicos();
+    }
+  });
+
+  // 3. Al reenfocar la ventana de Consultorio Externo
+  let ultimoTimestamp = localStorage.getItem("HNCH_TOX_USERS_LAST_UPDATE") || "";
+  window.addEventListener("focus", () => {
+    const actualTimestamp = localStorage.getItem("HNCH_TOX_USERS_LAST_UPDATE") || "";
+    if (actualTimestamp && actualTimestamp !== ultimoTimestamp) {
+      ultimoTimestamp = actualTimestamp;
+      repoblarMedicos();
+    }
+  });
+
+  // 4. Verificación reactiva ligera en segundo plano
+  setInterval(() => {
+    const actualTimestamp = localStorage.getItem("HNCH_TOX_USERS_LAST_UPDATE") || "";
+    if (actualTimestamp && actualTimestamp !== ultimoTimestamp) {
+      ultimoTimestamp = actualTimestamp;
+      repoblarMedicos();
+    }
+  }, 2500);
+}
 
 function initDateTime() {
   const now = new Date();
@@ -1246,6 +1298,14 @@ function obtenerSesionAuditoria() {
   return sesion;
 }
 
+function esUsuarioAdmin() {
+  const sesion = obtenerSesionAuditoria();
+  if (!sesion) return false;
+  const rol = String(sesion.role || sesion.rol || "").toLowerCase();
+  const usr = String(sesion.username || sesion.usuario || "").toLowerCase();
+  return rol === "admin" || usr === "admin";
+}
+
 // ==========================================================================
 // GUARDADO DE CASOS EN LA CAPA UNIFICADA (MotorAlmacenamiento)
 // ==========================================================================
@@ -1354,7 +1414,7 @@ function renderCasesTable() {
   const list = obtenerCasosConsultorio();
 
   const sesion = obtenerSesionAuditoria();
-  const esAdmin = !sesion || (sesion.role === "admin" || sesion.username === "admin");
+  const esAdmin = esUsuarioAdmin();
 
   const thAuditoria = document.getElementById("th_auditoria_ce");
   if (thAuditoria) {
@@ -1401,6 +1461,10 @@ function renderCasesTable() {
       </td>
     ` : "";
 
+    const btnEliminar = esAdmin ? `
+      <button class="btn-import-record" style="padding:4px 8px; background:#fef2f2; color:#dc2626; border-color:#fecaca;" onclick="eliminarAtencionConsultorio('${c.case_id || c.id}')" title="Eliminar registro clínico (Solo Administrador)">🗑️</button>
+    ` : "";
+
     tr.innerHTML = `
       <td><b>${c.numero_cita || '1'}</b><br><small style="color:#17365d;">${c.tipo_atencion_ce || 'Consulta'}</small></td>
       <td>${(c.fecha_hora_atencion || c.fecha_hora_registro || '').replace('T', ' ')}</td>
@@ -1412,11 +1476,70 @@ function renderCasesTable() {
       <td>
         <button class="btn-import-record" style="padding:4px 8px;" onclick="loadCaseFromTable('${c.case_id || c.id}')">Editar / Ver</button>
         <button class="btn-import-record" style="padding:4px 8px; background:#f0f4f9;" onclick="printCaseDirect('${c.case_id || c.id}')">📄 PDF</button>
+        ${btnEliminar}
       </td>
     `;
     tbody.appendChild(tr);
   });
 }
+
+function eliminarAtencionConsultorio(caseId) {
+  if (!esUsuarioAdmin()) {
+    alert("Acceso denegado: Solo los usuarios con rol de Administrador institucional tienen autorización para eliminar atenciones registradas.");
+    return;
+  }
+
+  const list = obtenerCasosConsultorio();
+  const caso = list.find(x => (x.case_id || x.id) === caseId);
+  if (!caso) {
+    alert("No se encontró el registro seleccionado para eliminación.");
+    return;
+  }
+
+  const codigo = caso.case_id || caso.id || caseId;
+  const paciente = caso.nombre_paciente || "PACIENTE NO ESPECIFICADO";
+  const dni = caso.dni || caso.dni_paciente || "S/D";
+  const creador = caso.nombre_usuario_registro
+    ? `${caso.nombre_usuario_registro} (${caso.usuario_registro || "admin"})`
+    : (caso.usuario_registro || "admin");
+  const fecha = (caso.fecha_hora_atencion || caso.fecha_hora_registro || "").replace("T", " ");
+
+  const mensaje = `⚠️ CONFIRMACIÓN DETALLADA DE ELIMINACIÓN DE REGISTRO
+
+¿Está seguro de que desea eliminar permanentemente esta atención de Consultorio Externo?
+
+• Código de Atención: ${codigo}
+• Paciente: ${paciente} (DNI: ${dni})
+• Usuario Creador: ${creador}
+• Fecha / Hora: ${fecha}
+
+ADVERTENCIA: Esta acción es irreversible y removerá el registro de la base operativa unificada.`;
+
+  if (!confirm(mensaje)) return;
+
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.eliminarCaso === "function") {
+    MotorAlmacenamiento.eliminarCaso(codigo);
+  } else {
+    try {
+      const todos = obtenerTodosLosCasosUnificados();
+      const filtrados = todos.filter(x => (x.case_id || x.id) !== codigo);
+      localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(filtrados));
+    } catch (e) {
+      console.error("Error eliminando caso de la base unificada:", e);
+    }
+  }
+
+  // Si el formulario actual tiene cargado este caso, limpiarlo
+  if (currentCase && (currentCase.case_id === codigo || currentCase.id === codigo)) {
+    resetConsultationForm();
+  }
+
+  renderCasesTable();
+  updateKpiSummary();
+}
+
+window.eliminarAtencionConsultorio = eliminarAtencionConsultorio;
+window.eliminarCasoPorId = eliminarAtencionConsultorio;
 
 window.loadCaseFromTable = function(caseId) {
   const list = obtenerCasosConsultorio();

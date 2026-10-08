@@ -16,6 +16,41 @@
   const META_KEY = STORAGE_KEY + "_META";
   const CUSTOM_KEY = STORAGE_KEY + "_CUSTOM_FIELDS";
   const MEDICOS_KEY = "HNCH_TOX_MEDICOS_EVALUADORES";
+  const DELETED_CASES_KEY = "HNCH_TOX_CASOS_ELIMINADOS";
+
+  /**
+   * Obtiene la lista definitiva de identificadores de casos eliminados
+   * @returns {Array<string>} Lista de case_id / id excluidos
+   */
+  function obtenerCasosEliminados() {
+    try {
+      const raw = localStorage.getItem(DELETED_CASES_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(x => String(x).trim()).filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Registra un ID de caso en la lista de exclusión definitiva
+   * @param {string} caseId ID del caso a excluir
+   */
+  function registrarCasoEliminado(caseId) {
+    if (!caseId) return;
+    try {
+      const idStr = String(caseId).trim();
+      if (!idStr) return;
+      const eliminados = obtenerCasosEliminados();
+      if (!eliminados.includes(idStr)) {
+        eliminados.push(idStr);
+        localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(eliminados));
+      }
+    } catch (e) {
+      console.error("Error registrando caso eliminado:", e);
+    }
+  }
 
   const MEDICOS_PREDETERMINADOS = [
     {
@@ -532,29 +567,58 @@
     DRAFT_KEY,
     META_KEY,
     CUSTOM_KEY,
+    MEDICOS_KEY,
+    DELETED_CASES_KEY,
+    obtenerCasosEliminados,
+    registrarCasoEliminado,
     MICROSERVICE_URL,
     MICROSERVICE_TOKEN,
     APP_VERSION,
     CASOS_BASE_OPERATIVOS,
 
     /**
-     * Obtiene todos los casos guardados en el almacenamiento local
+     * Obtiene todos los casos guardados en el almacenamiento local.
+     * Solo inicializa con CASOS_BASE_OPERATIVOS si la clave no existe en absoluto (es null).
+     * Excluye obligatoriamente cualquier caso cuyo case_id o id esté registrado en DELETED_CASES_KEY.
      * @returns {Array} Colección de registros de pacientes
      */
     obtenerCasos: function () {
       try {
+        const eliminados = new Set(obtenerCasosEliminados());
         const raw = localStorage.getItem(STORAGE_KEY);
-        let guardados = [];
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) guardados = parsed.map(normalizarRegistro).filter(Boolean);
-          else if (Array.isArray(parsed?.records)) guardados = parsed.records.map(normalizarRegistro).filter(Boolean);
-          else if (Array.isArray(parsed?.registros)) guardados = parsed.registros.map(normalizarRegistro).filter(Boolean);
+        let lista = [];
+
+        if (raw === null) {
+          // Primera inicialización del sistema: la clave no existe en absoluto en localStorage
+          lista = CASOS_BASE_OPERATIVOS.map(normalizarRegistro).filter(Boolean);
+          const filtrados = lista.filter(c => {
+            const cId = String(c.case_id || "").trim();
+            const id = String(c.id || "").trim();
+            return (!cId || !eliminados.has(cId)) && (!id || !eliminados.has(id));
+          });
+          this.guardarCasos(filtrados, { motivo: "inicializacion_base", sincronizarMicroservicio: false });
+          return filtrados;
         }
-        return fusionarColecciones(CASOS_BASE_OPERATIVOS, guardados);
+
+        // Si la clave ya existe (incluso array vacío [] o con registros), NO volver a fusionar CASOS_BASE_OPERATIVOS
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          lista = parsed.map(normalizarRegistro).filter(Boolean);
+        } else if (Array.isArray(parsed?.records)) {
+          lista = parsed.records.map(normalizarRegistro).filter(Boolean);
+        } else if (Array.isArray(parsed?.registros)) {
+          lista = parsed.registros.map(normalizarRegistro).filter(Boolean);
+        }
+
+        // Excluir obligatoriamente cualquier caso cuyo case_id o id esté registrado en DELETED_CASES_KEY
+        return lista.filter(c => {
+          const cId = String(c.case_id || "").trim();
+          const id = String(c.id || "").trim();
+          return (!cId || !eliminados.has(cId)) && (!id || !eliminados.has(id));
+        });
       } catch (err) {
         console.error("Error al leer casos de localStorage:", err);
-        return CASOS_BASE_OPERATIVOS.map(normalizarRegistro);
+        return [];
       }
     },
 
@@ -631,13 +695,57 @@
     },
 
     /**
-     * Elimina un caso por su ID
+     * Elimina definitivamente un caso por su ID de la base operativa
+     * y lo registra en la lista de exclusión definitiva.
+     * @param {string} caseId ID del caso a eliminar
+     * @returns {boolean} True si se eliminó exitosamente
      */
     eliminarCaso: function (caseId) {
       if (!caseId) return false;
       const idBuscado = String(caseId).trim();
-      const casos = this.obtenerCasos().filter(c => c.case_id !== idBuscado && c.id !== idBuscado);
-      return this.guardarCasos(casos, { motivo: "eliminacion_caso" });
+      if (!idBuscado) return false;
+
+      // 1. Agregar caseId a la lista en localStorage[DELETED_CASES_KEY]
+      registrarCasoEliminado(idBuscado);
+
+      // Obtener casos actuales sin volver a fusionar
+      let casosActuales = [];
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) casosActuales = parsed.map(normalizarRegistro).filter(Boolean);
+          else if (Array.isArray(parsed?.records)) casosActuales = parsed.records.map(normalizarRegistro).filter(Boolean);
+          else if (Array.isArray(parsed?.registros)) casosActuales = parsed.registros.map(normalizarRegistro).filter(Boolean);
+        } catch {
+          casosActuales = this.obtenerCasos();
+        }
+      } else {
+        casosActuales = CASOS_BASE_OPERATIVOS.map(normalizarRegistro).filter(Boolean);
+      }
+
+      const casoEncontrado = casosActuales.find(c => {
+        const cId = String(c.case_id || "").trim();
+        const id = String(c.id || "").trim();
+        return cId === idBuscado || id === idBuscado;
+      });
+
+      if (casoEncontrado) {
+        if (casoEncontrado.case_id) registrarCasoEliminado(String(casoEncontrado.case_id).trim());
+        if (casoEncontrado.id) registrarCasoEliminado(String(casoEncontrado.id).trim());
+      }
+
+      // 2. Filtrar y remover el caso tanto de localStorage["HNCH_TOX_OPERATIONAL_DB"] como de la memoria
+      const eliminadosSet = new Set(obtenerCasosEliminados());
+      const filtrados = casosActuales.filter(c => {
+        const cId = String(c.case_id || "").trim();
+        const id = String(c.id || "").trim();
+        return cId !== idBuscado && id !== idBuscado && (!cId || !eliminadosSet.has(cId)) && (!id || !eliminadosSet.has(id));
+      });
+
+      // 3. Guardar la lista filtrada y retornar true
+      this.guardarCasos(filtrados, { motivo: "eliminacion_caso" });
+      return true;
     },
 
     /**

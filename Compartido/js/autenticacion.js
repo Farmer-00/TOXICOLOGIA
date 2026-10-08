@@ -54,13 +54,34 @@
     editar_casos: true
   };
 
+  const PERMISOS_DEFAULT_ASISTENTE = {
+    // BLOQUE A: VISTAS DEL MENÚ SUPERIOR
+    dashboard: true,
+    ver_casos: true,
+    ver_seguimiento: true,
+    ver_respaldo: false,
+    ver_usuarios: false,
+    ver_medicos: false,
+    // BLOQUE B: ACCESO A MÓDULOS CLÍNICOS
+    modulo_ce: true,
+    modulo_ic: true,
+    modulo_tic: true,
+    // BLOQUE C: ACCIONES Y AUDITORÍA
+    exportar_excel: true,
+    anular_casos: false,
+    editar_casos: false
+  };
+
   /**
    * Asegura que el usuario cuente con una matriz completa y uniforme de permisos y herramientas
    */
   function normalizarPermisosUsuario(user) {
     if (!user) return user;
     const esAdmin = (user.role === "admin" || user.username === "admin");
-    const baseDefault = esAdmin ? PERMISOS_DEFAULT_ADMIN : PERMISOS_DEFAULT_RESIDENTE;
+    const esAsistente = (user.role === "asistente");
+    const baseDefault = esAdmin
+      ? PERMISOS_DEFAULT_ADMIN
+      : (esAsistente ? PERMISOS_DEFAULT_ASISTENTE : PERMISOS_DEFAULT_RESIDENTE);
 
     // Unificar permisos existentes (tanto de u.permisos como de u.herramientas)
     const existentes = {
@@ -114,6 +135,12 @@
   function guardarMedicosCatalogo(lista) {
     try {
       localStorage.setItem(MEDICOS_STORAGE_KEY, JSON.stringify(lista || []));
+      try {
+        localStorage.setItem("HNCH_TOX_USERS_LAST_UPDATE", Date.now().toString());
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent("hnch_usuarios_updated", { detail: { timestamp: Date.now() } }));
+        }
+      } catch (e) {}
     } catch (e) {}
   }
 
@@ -174,6 +201,21 @@
     SESSION_STORAGE_KEY,
     PERMISOS_DEFAULT_RESIDENTE,
     PERMISOS_DEFAULT_ADMIN,
+    PERMISOS_DEFAULT_ASISTENTE,
+
+    /**
+     * Emite un evento reactivo global y actualiza el timestamp en localStorage
+     * para que todos los módulos y ventanas sincronizados refresquen sus listas.
+     */
+    notificarActualizacionUsuarios: function () {
+      try {
+        const ahora = Date.now().toString();
+        localStorage.setItem("HNCH_TOX_USERS_LAST_UPDATE", ahora);
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent("hnch_usuarios_updated", { detail: { timestamp: Date.now() } }));
+        }
+      } catch (e) {}
+    },
 
     /**
      * Normaliza y depura sufijos numéricos espurios en usernames (ej. jllerena2 -> jllerena)
@@ -350,12 +392,88 @@
           { id: "MED-006", genero: "Masculino", prefijo: "Dr.", nombres: "Gerson", apellidos: "Vilca Ayllon", nombreCompleto: "Dr. Gerson Vilca Ayllon", dni: "46997151", cmp: "78491", rne: "35120", cargo: "Médico Evaluador CIAT", activo: true }
         ];
 
-        if (!Array.isArray(medicos) || medicos.length === 0) {
-          medicos = MEDICOS_PRED;
+        if (!Array.isArray(medicos)) {
+          medicos = [];
+        }
+
+        let excluidos = obtenerExcluidos();
+
+        // Merge inteligente de MEDICOS_PRED con el catálogo existente en localStorage
+        let catalogoModificado = false;
+        MEDICOS_PRED.forEach(pred => {
+          const predNomLimpio = limpiarCadena(pred.nombreCompleto || `${pred.nombres} ${pred.apellidos}`).toLowerCase();
+          const predDni = pred.dni ? String(pred.dni).trim() : "";
+          const idx = medicos.findIndex(m => {
+            if (pred.id && m.id && pred.id === m.id) return true;
+            if (predDni && m.dni && predDni === String(m.dni).trim()) return true;
+            const mNomLimpio = limpiarCadena(m.nombreCompleto || `${m.nombres || ''} ${m.apellidos || ''}`).toLowerCase();
+            return mNomLimpio && (mNomLimpio === predNomLimpio || (predNomLimpio.includes("gerson vilca") && mNomLimpio.includes("gerson vilca")));
+          });
+
+          // Verificar si el médico está registrado en la lista de exclusión (HNCH_AUTH_USUARIOS_ELIMINADOS)
+          const estaEnExcluidos = excluidos.some(e => {
+            if (e.id_medico && pred.id && e.id_medico === pred.id) return true;
+            if (predDni && !predDni.startsWith("1000000") && e.dni && String(e.dni).trim() === predDni) return true;
+            const eNomLimpio = String(e.nomLimpio || "").toLowerCase();
+            const eUser = String(e.username || "").toLowerCase();
+            if (eNomLimpio && (eNomLimpio === predNomLimpio || (predNomLimpio.includes("gerson vilca") && eNomLimpio.includes("gerson vilca")))) return true;
+            if (eUser === "gvilca" && pred.id === "MED-006") return true;
+            return false;
+          });
+
+          if (idx === -1) {
+            // Solo agregar si NO está en la lista de eliminados
+            if (!estaEnExcluidos) {
+              medicos.push({ ...pred });
+              catalogoModificado = true;
+            }
+          } else {
+            // Si el médico tiene activo === false en el catálogo O está registrado en HNCH_AUTH_USUARIOS_ELIMINADOS,
+            // RESPETAR la eliminación: NO cambiarlo a activo: true, NO removerlo de HNCH_AUTH_USUARIOS_ELIMINADOS y NO volver a crear su usuario.
+            const m = medicos[idx];
+            if (m.activo === false || estaEnExcluidos) {
+              if (m.activo !== false) {
+                m.activo = false;
+                catalogoModificado = true;
+              }
+            } else {
+              // Médico activo y legítimo: sincronizar campos si faltan
+              if (predDni && (!m.dni || String(m.dni).startsWith("1000000"))) {
+                m.dni = predDni;
+                catalogoModificado = true;
+              }
+              if (pred.cmp && !m.cmp) {
+                m.cmp = pred.cmp;
+                catalogoModificado = true;
+              }
+              if (pred.rne && !m.rne) {
+                m.rne = pred.rne;
+                catalogoModificado = true;
+              }
+            }
+          }
+        });
+
+        if (catalogoModificado) {
           guardarMedicosCatalogo(medicos);
         }
 
-        const excluidos = obtenerExcluidos();
+        // Purgar de la colección de usuarios en memoria cualquier cuenta que coincida con la lista de exclusión
+        usuarios = usuarios.filter(u => {
+          if (u.role === "admin") return true;
+          const uNomLimpio = limpiarCadena(u.nombre || "").toLowerCase();
+          const uUser = String(u.username || "").toLowerCase();
+          const uDni = u.dni ? String(u.dni).trim() : "";
+          const esExcluido = excluidos.some(e => {
+            if (e.username && String(e.username).toLowerCase() === uUser) return true;
+            if (uDni && uDni !== "00000000" && !uDni.startsWith("1000000") && e.dni && String(e.dni).trim() === uDni) return true;
+            if (uNomLimpio && e.nomLimpio && String(e.nomLimpio).toLowerCase() === uNomLimpio) return true;
+            if (u.id_medico && e.id_medico && u.id_medico === e.id_medico) return true;
+            return false;
+          });
+          return !esExcluido;
+        });
+
         let huboCambios = false;
         let huboCambiosCatalogo = false;
 
@@ -527,6 +645,7 @@
         const dataStr = JSON.stringify(usuarios);
         localStorage.setItem(USERS_STORAGE_KEY, dataStr);
         localStorage.setItem(AUTH_USERS_V33_STORAGE_KEY, dataStr);
+        this.notificarActualizacionUsuarios();
         return true;
       } catch (err) {
         console.error("Error al guardar usuarios en localStorage:", err);
@@ -778,7 +897,8 @@
       const c = String(cmp || "").trim();
       const r = String(rne || "").trim();
       const car = String(cargo || "").trim();
-      const rolFinal = String(role || rol || "residente").trim().toLowerCase() === "admin" ? "admin" : "residente";
+      const rolRaw = String(role || rol || "residente").trim().toLowerCase();
+      const rolFinal = (rolRaw === "admin" || rolRaw === "asistente") ? rolRaw : "residente";
 
       if (!nom) {
         return { success: false, error: "El campo Nombres es obligatorio." };
@@ -792,8 +912,17 @@
 
       const genLimpio = String(genero || "").trim().toLowerCase();
       const esFem = genLimpio === "femenino" || genLimpio === "dra." || genLimpio === "dra";
-      const prefijo = esFem ? "Dra." : "Dr.";
+      let prefijo = esFem ? "Dra." : "Dr.";
+      if (rolFinal === "asistente" && (genLimpio === "ninguno" || genLimpio === "sin_prefijo" || !genero)) {
+        prefijo = "";
+      }
       const generoAsignado = esFem ? "Femenino" : "Masculino";
+      const nombreCompleto = prefijo ? `${prefijo} ${nom} ${ape}` : `${nom} ${ape}`;
+      const cargoAsignado = car || (
+        rolFinal === "admin"
+          ? "Administrador CIAT"
+          : (rolFinal === "asistente" ? "Asistente CIAT" : "Médico Residente CIAT")
+      );
 
       const usuarios = this.obtenerUsuarios();
 
@@ -829,21 +958,26 @@
         cuentaExistente.rne = r || cuentaExistente.rne || "";
         cuentaExistente.genero = generoAsignado;
         cuentaExistente.prefijo = prefijo;
-        cuentaExistente.nombre = `${prefijo} ${nom} ${ape}`;
+        cuentaExistente.nombre = nombreCompleto;
         cuentaExistente.nombres = nom;
         cuentaExistente.apellidos = ape;
         cuentaExistente.role = rolFinal;
-        cuentaExistente.cargo = car || (rolFinal === "admin" ? "Administrador CIAT" : "Médico Residente CIAT");
+        cuentaExistente.cargo = cargoAsignado;
         cuentaExistente.password = d; // Actualizar contraseña provisional con el DNI real
         cuentaExistente.estado = "activo";
         cuentaExistente.debe_cambiar_password = true;
         if (rolFinal === "residente" && tipo_residente) {
           cuentaExistente.tipo_residente = tipo_residente;
+        } else if (rolFinal !== "residente") {
+          cuentaExistente.tipo_residente = "";
         }
 
         if (rolFinal === "admin") {
           cuentaExistente.permisos = { ...PERMISOS_DEFAULT_ADMIN };
           cuentaExistente.herramientas = { ...PERMISOS_DEFAULT_ADMIN };
+        } else if (rolFinal === "asistente") {
+          cuentaExistente.permisos = { ...PERMISOS_DEFAULT_ASISTENTE };
+          cuentaExistente.herramientas = { ...PERMISOS_DEFAULT_ASISTENTE };
         } else if (!cuentaExistente.permisos) {
           cuentaExistente.permisos = { ...PERMISOS_DEFAULT_RESIDENTE };
           cuentaExistente.herramientas = { ...PERMISOS_DEFAULT_RESIDENTE };
@@ -854,6 +988,10 @@
       } else {
         // No existe: generar nuevo usuario
         const usernameGenerado = this.generarUsernameResidente(nom, ape, null, usuarios);
+        const permisosIniciales = rolFinal === "admin"
+          ? { ...PERMISOS_DEFAULT_ADMIN }
+          : (rolFinal === "asistente" ? { ...PERMISOS_DEFAULT_ASISTENTE } : { ...PERMISOS_DEFAULT_RESIDENTE });
+
         const nuevoResidente = {
           id: "usr-" + Date.now() + "-" + Math.floor(1000 + Math.random() * 9000),
           username: usernameGenerado,
@@ -861,18 +999,18 @@
           role: rolFinal,
           genero: generoAsignado,
           prefijo: prefijo,
-          nombre: `${prefijo} ${nom} ${ape}`,
+          nombre: nombreCompleto,
           nombres: nom,
           apellidos: ape,
           dni: d,
           cmp: c,
           rne: r,
-          cargo: car || (rolFinal === "admin" ? "Administrador CIAT" : "Médico Residente CIAT"),
+          cargo: cargoAsignado,
           tipo_residente: rolFinal === "residente" ? (tipo_residente || "rotante") : "",
           estado: "activo",
           debe_cambiar_password: true,
-          permisos: rolFinal === "admin" ? { ...PERMISOS_DEFAULT_ADMIN } : { ...PERMISOS_DEFAULT_RESIDENTE },
-          herramientas: rolFinal === "admin" ? { ...PERMISOS_DEFAULT_ADMIN } : { ...PERMISOS_DEFAULT_RESIDENTE },
+          permisos: permisosIniciales,
+          herramientas: permisosIniciales,
           fecha_creacion: new Date().toISOString()
         };
 
@@ -1012,27 +1150,37 @@
       const dniAnterior = userTarget.dni;
       const genLimpio = String(genero || "").trim().toLowerCase();
       const esFem = genLimpio === "femenino" || genLimpio === "dra." || genLimpio === "dra";
-      const prefijo = esFem ? "Dra." : "Dr.";
+      let prefijo = esFem ? "Dra." : "Dr.";
+      const rolRaw = String(role || rol || userTarget.role || "residente").trim().toLowerCase();
+      const rolFinal = (rolRaw === "admin" || rolRaw === "asistente") ? rolRaw : "residente";
+      if (rolFinal === "asistente" && (genLimpio === "ninguno" || genLimpio === "sin_prefijo" || !genero)) {
+        prefijo = "";
+      }
       const generoAsignado = esFem ? "Femenino" : "Masculino";
 
       userTarget.genero = generoAsignado;
       userTarget.prefijo = prefijo;
       userTarget.nombres = nom;
       userTarget.apellidos = ape;
-      userTarget.nombre = `${prefijo} ${nom} ${ape}`;
+      userTarget.nombre = prefijo ? `${prefijo} ${nom} ${ape}` : `${nom} ${ape}`;
       userTarget.dni = d;
       userTarget.cmp = c;
       if (r !== undefined) userTarget.rne = r;
 
       // Actualización de rol si aplica (protegiendo jefatura maestra)
       if (rol !== undefined || role !== undefined) {
-        const rolFinal = String(role || rol || "residente").trim().toLowerCase() === "admin" ? "admin" : "residente";
         if (userTarget.username.toLowerCase() !== "admin") {
           userTarget.role = rolFinal;
           if (rolFinal === "admin") {
             userTarget.cargo = car || "Administrador CIAT";
             userTarget.permisos = { ...PERMISOS_DEFAULT_ADMIN };
             userTarget.herramientas = { ...PERMISOS_DEFAULT_ADMIN };
+            userTarget.tipo_residente = "";
+          } else if (rolFinal === "asistente") {
+            userTarget.cargo = car || "Asistente CIAT";
+            userTarget.permisos = { ...PERMISOS_DEFAULT_ASISTENTE };
+            userTarget.herramientas = { ...PERMISOS_DEFAULT_ASISTENTE };
+            userTarget.tipo_residente = "";
           } else {
             userTarget.cargo = car || "Médico Residente CIAT";
             if (!userTarget.permisos) {
@@ -1053,7 +1201,7 @@
       // Actualizar tipo de residente si aplica
       if (userTarget.role === "residente" && tipo_residente) {
         userTarget.tipo_residente = tipo_residente;
-      } else if (userTarget.role === "admin") {
+      } else if (userTarget.role !== "residente") {
         userTarget.tipo_residente = "";
       }
 
@@ -1238,64 +1386,20 @@
 
       const targetDni = userTarget.dni ? String(userTarget.dni).trim() : "";
       const targetNombre = userTarget.nombre || "";
-      const targetNomLimpio = limpiarCadena(targetNombre);
+      const targetNomLimpio = limpiarCadena(targetNombre).toLowerCase();
       const targetIdMedico = userTarget.id_medico || null;
 
-      // 1. Purgar casos asociados si eliminarCasos === true
-      let casosBorrados = 0;
-      if (eliminarCasos) {
-        try {
-          const rawCasos = localStorage.getItem(CASES_STORAGE_KEY);
-          if (rawCasos) {
-            const casos = JSON.parse(rawCasos);
-            if (Array.isArray(casos)) {
-              const inicialCount = casos.length;
-              const filtrados = casos.filter(c => {
-                const autorMatch =
-                  String(c.usuario_registro || "").toLowerCase() === uLimpio ||
-                  String(c.registrado_por || "").toLowerCase() === uLimpio ||
-                  String(c.creado_por || "").toLowerCase() === uLimpio ||
-                  String(c.usuario_creador || "").toLowerCase() === uLimpio ||
-                  (targetDni && targetDni !== "00000000" && String(c.dni_usuario || "") === targetDni) ||
-                  (targetDni && targetDni !== "00000000" && String(c.medico_dni || "") === targetDni) ||
-                  (targetNombre && String(c.medico_unidad_evaluador || "").toLowerCase() === targetNombre.toLowerCase()) ||
-                  (targetNombre && String(c.medico_evaluador || "").toLowerCase() === targetNombre.toLowerCase());
-                return !autorMatch;
-              });
-
-              casosBorrados = inicialCount - filtrados.length;
-              localStorage.setItem(CASES_STORAGE_KEY, JSON.stringify(filtrados));
-            }
-          }
-        } catch (errCasos) {
-          console.error("Error al purgar casos asociados al usuario:", errCasos);
-        }
-      }
-
-      // 2. Purgar de la lista de usuarios no solo a username, sino a cualquier cuenta clon asociada al mismo DNI o al mismo nombre completo
-      const usuariosRestantes = usuarios.filter(u => {
-        if (u.role === "admin") return true;
-        if (String(u.username || "").toLowerCase() === uLimpio) return false;
-        if (targetIdMedico && u.id_medico && u.id_medico === targetIdMedico) return false;
-        if (targetDni && targetDni !== "00000000" && !targetDni.startsWith("1000000") && String(u.dni || "").trim() === targetDni) return false;
-        const uNomLimpio = limpiarCadena(u.nombre);
-        if (targetNomLimpio && uNomLimpio && uNomLimpio === targetNomLimpio) return false;
-        return true;
-      });
-
-      this.guardarUsuarios(usuariosRestantes);
-
-      // 3. Purgar o marcar activo: false al profesional en HNCH_TOX_MEDICOS_EVALUADORES
+      // 1. Marcar activo: false al profesional en el catálogo de médicos (HNCH_TOX_MEDICOS_EVALUADORES)
       try {
         let medicos = obtenerMedicosCatalogo();
         let huboCambioMed = false;
 
         medicos = medicos.map(m => {
-          const mNomLimpio = limpiarCadena(m.nombreCompleto || `${m.nombres || ''} ${m.apellidos || ''}`);
+          const mNomLimpio = limpiarCadena(m.nombreCompleto || `${m.nombres || ''} ${m.apellidos || ''}`).toLowerCase();
           const matchMedico =
             (targetIdMedico && m.id === targetIdMedico) ||
             (targetDni && !targetDni.startsWith("1000000") && m.dni && String(m.dni).trim() === targetDni) ||
-            (targetNomLimpio && (mNomLimpio === targetNomLimpio || (targetNomLimpio.includes(limpiarCadena(m.apellidos)) && targetNomLimpio.includes(limpiarCadena(m.nombres)))));
+            (targetNomLimpio && (mNomLimpio === targetNomLimpio || (targetNomLimpio.includes(limpiarCadena(m.apellidos || "").toLowerCase()) && targetNomLimpio.includes(limpiarCadena(m.nombres || "").toLowerCase()))));
 
           if (matchMedico) {
             huboCambioMed = true;
@@ -1311,13 +1415,14 @@
         console.error("Error al actualizar médico en catálogo al eliminar:", errMed);
       }
 
-      // 4. Agregar a la lista de exclusión en localStorage: HNCH_AUTH_USUARIOS_ELIMINADOS
+      // 2. Registrar en HNCH_AUTH_USUARIOS_ELIMINADOS
       try {
         const excluidos = obtenerExcluidos();
         const yaExcluido = excluidos.some(e =>
           (e.username && e.username.toLowerCase() === uLimpio) ||
-          (targetDni && targetDni !== "00000000" && !targetDni.startsWith("1000000") && e.dni === targetDni) ||
-          (targetNomLimpio && e.nomLimpio && e.nomLimpio === targetNomLimpio)
+          (targetDni && targetDni !== "00000000" && !targetDni.startsWith("1000000") && String(e.dni || "").trim() === targetDni) ||
+          (targetNomLimpio && e.nomLimpio && String(e.nomLimpio).toLowerCase() === targetNomLimpio) ||
+          (targetIdMedico && e.id_medico && e.id_medico === targetIdMedico)
         );
 
         if (!yaExcluido) {
@@ -1335,10 +1440,108 @@
         console.error("Error al registrar en HNCH_AUTH_USUARIOS_ELIMINADOS:", errExc);
       }
 
+      // 3. Purgar de la lista de usuarios no solo a username, sino a cualquier cuenta clon asociada al mismo DNI o nombre completo
+      const usuariosRestantes = usuarios.filter(u => {
+        if (u.role === "admin") return true;
+        if (String(u.username || "").toLowerCase() === uLimpio) return false;
+        if (targetIdMedico && u.id_medico && u.id_medico === targetIdMedico) return false;
+        if (targetDni && targetDni !== "00000000" && !targetDni.startsWith("1000000") && String(u.dni || "").trim() === targetDni) return false;
+        const uNomLimpio = limpiarCadena(u.nombre || "").toLowerCase();
+        if (targetNomLimpio && uNomLimpio && uNomLimpio === targetNomLimpio) return false;
+        return true;
+      });
+
+      this.guardarUsuarios(usuariosRestantes);
+
+      // 4. Si eliminarCasos === true:
+      //    1. Obtener todos los casos mediante MotorAlmacenamiento.obtenerCasos().
+      //    2. Identificar casos donde el usuario sea autor o médico evaluador.
+      //    3. Eliminar cada caso encontrado invocando MotorAlmacenamiento.eliminarCaso(caso.case_id).
+      //    4. Contabilizar cuántos casos fueron eliminados realmente.
+      let casosBorrados = 0;
+      if (eliminarCasos) {
+        try {
+          const motor = (typeof MotorAlmacenamiento !== "undefined" && MotorAlmacenamiento)
+            ? MotorAlmacenamiento
+            : (typeof global !== "undefined" && global.MotorAlmacenamiento ? global.MotorAlmacenamiento : (typeof window !== "undefined" && window.MotorAlmacenamiento ? window.MotorAlmacenamiento : null));
+
+          if (motor && typeof motor.obtenerCasos === "function" && typeof motor.eliminarCaso === "function") {
+            const todosCasos = motor.obtenerCasos();
+            todosCasos.forEach(c => {
+              const uReg = String(c.usuario_registro || c.registrado_por || c.creado_por || c.usuario_creador || "").trim().toLowerCase();
+              const cDni = String(c.dni_usuario || c.medico_dni || "").trim();
+              const medEval = String(c.medico_evaluador || "").trim();
+              const medUnidad = String(c.medico_unidad_evaluador || "").trim();
+              const medEvalLimpio = limpiarCadena(medEval).toLowerCase();
+              const medUnidadLimpio = limpiarCadena(medUnidad).toLowerCase();
+
+              const matchUser = uReg && (uReg === uLimpio || uReg === String(userTarget.username || "").toLowerCase());
+              const matchDni = targetDni && targetDni !== "00000000" && !targetDni.startsWith("1000000") && cDni && cDni === targetDni;
+              const matchNombre = targetNomLimpio && (
+                (medEvalLimpio && (medEvalLimpio === targetNomLimpio || medEvalLimpio.includes(targetNomLimpio) || targetNomLimpio.includes(medEvalLimpio))) ||
+                (medUnidadLimpio && (medUnidadLimpio === targetNomLimpio || medUnidadLimpio.includes(targetNomLimpio) || targetNomLimpio.includes(medUnidadLimpio)))
+              );
+
+              if (matchUser || matchDni || matchNombre) {
+                const idCaso = c.case_id || c.id;
+                if (idCaso) {
+                  const borradoOk = motor.eliminarCaso(idCaso);
+                  if (borradoOk) {
+                    casosBorrados++;
+                  }
+                }
+              }
+            });
+          } else {
+            // Respaldo de seguridad en localStorage si MotorAlmacenamiento no estuviese cargado en la misma página
+            const rawCasos = localStorage.getItem(CASES_STORAGE_KEY);
+            const DELETED_KEY = "HNCH_TOX_CASOS_ELIMINADOS";
+            if (rawCasos) {
+              const casos = JSON.parse(rawCasos);
+              if (Array.isArray(casos)) {
+                let rawDel = [];
+                try { rawDel = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]"); } catch {}
+                const setEliminados = new Set(Array.isArray(rawDel) ? rawDel.map(String) : []);
+
+                const restantes = [];
+                casos.forEach(c => {
+                  const uReg = String(c.usuario_registro || c.registrado_por || c.creado_por || c.usuario_creador || "").trim().toLowerCase();
+                  const cDni = String(c.dni_usuario || c.medico_dni || "").trim();
+                  const medEval = String(c.medico_evaluador || "").trim();
+                  const medUnidad = String(c.medico_unidad_evaluador || "").trim();
+                  const medEvalLimpio = limpiarCadena(medEval).toLowerCase();
+                  const medUnidadLimpio = limpiarCadena(medUnidad).toLowerCase();
+
+                  const matchUser = uReg && (uReg === uLimpio || uReg === String(userTarget.username || "").toLowerCase());
+                  const matchDni = targetDni && targetDni !== "00000000" && !targetDni.startsWith("1000000") && cDni && cDni === targetDni;
+                  const matchNombre = targetNomLimpio && (
+                    (medEvalLimpio && (medEvalLimpio === targetNomLimpio || medEvalLimpio.includes(targetNomLimpio) || targetNomLimpio.includes(medEvalLimpio))) ||
+                    (medUnidadLimpio && (medUnidadLimpio === targetNomLimpio || medUnidadLimpio.includes(targetNomLimpio) || targetNomLimpio.includes(medUnidadLimpio)))
+                  );
+
+                  if (matchUser || matchDni || matchNombre) {
+                    casosBorrados++;
+                    if (c.case_id) setEliminados.add(String(c.case_id).trim());
+                    if (c.id) setEliminados.add(String(c.id).trim());
+                  } else {
+                    restantes.push(c);
+                  }
+                });
+
+                localStorage.setItem(CASES_STORAGE_KEY, JSON.stringify(restantes));
+                localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(setEliminados)));
+              }
+            }
+          }
+        } catch (errCasos) {
+          console.error("Error al purgar casos asociados al usuario:", errCasos);
+        }
+      }
+
       return {
         success: true,
         casosBorrados,
-        mensaje: `Usuario "${username}" eliminado correctamente.${eliminarCasos ? ` Se depuraron ${casosBorrados} casos asociados.` : " Los casos clínicos permanecen en el historial."}`
+        mensaje: `Usuario "${userTarget.nombre || username}" eliminado correctamente.${eliminarCasos ? ` Se eliminaron definitivamente ${casosBorrados} caso(s) asociado(s).` : " Sus registros clínicos se conservaron en el sistema."}`
       };
     },
 
@@ -1406,7 +1609,8 @@
       if (sesion.herramientas && typeof sesion.herramientas[permiso] !== "undefined") {
         return !!sesion.herramientas[permiso];
       }
-      return PERMISOS_DEFAULT_RESIDENTE[permiso] !== undefined ? !!PERMISOS_DEFAULT_RESIDENTE[permiso] : false;
+      const fallbackDefaults = sesion.role === "asistente" ? PERMISOS_DEFAULT_ASISTENTE : PERMISOS_DEFAULT_RESIDENTE;
+      return fallbackDefaults[permiso] !== undefined ? !!fallbackDefaults[permiso] : false;
     },
 
     /**
@@ -1419,9 +1623,12 @@
       const cont = document.getElementById(contenedorId);
       if (!cont) return;
 
-      const badgeRoleClass = sesion.role === "admin" ? "badge-admin" : "badge-residente";
-      const roleLabel = sesion.role === "admin" ? "JEFATURA / ADMIN" : "MÉDICO RESIDENTE";
-      const nombreVisible = (sesion.role === "admin" || sesion.username === "admin")
+      const esAdmin = sesion.role === "admin" || sesion.username === "admin";
+      const esAsistente = sesion.role === "asistente";
+      const roleLabel = esAdmin ? "JEFATURA / ADMIN" : (esAsistente ? "ASISTENTE CIAT" : "MÉDICO RESIDENTE");
+      const badgeBg = esAdmin ? '#f59e0b' : (esAsistente ? '#e0f2fe' : '#38bdf8');
+      const badgeColor = esAdmin ? '#78350f' : (esAsistente ? '#0369a1' : '#0c4a6e');
+      const nombreVisible = esAdmin
         ? "Administrador"
         : (sesion.nombre || sesion.username);
 
@@ -1430,7 +1637,7 @@
           <span style="font-weight:700;display:flex;align-items:center;gap:5px;">
             👤 ${nombreVisible}
           </span>
-          <span style="font-size:10px;font-weight:800;background:${sesion.role === 'admin' ? '#f59e0b' : '#38bdf8'};color:${sesion.role === 'admin' ? '#78350f' : '#0c4a6e'};padding:2px 6px;border-radius:999px;text-transform:uppercase;">
+          <span style="font-size:10px;font-weight:800;background:${badgeBg};color:${badgeColor};padding:2px 6px;border-radius:999px;text-transform:uppercase;">
             ${roleLabel}
           </span>
           <button type="button" id="btnCerrarSesionGlobal" style="background:#ef4444;border:none;color:#ffffff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;cursor:pointer;margin-left:4px;" title="Cerrar sesión institucional">
