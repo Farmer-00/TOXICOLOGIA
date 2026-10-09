@@ -213,12 +213,19 @@
         </select>
       </div>
       <div class="filter-item" style="min-width:auto;margin-top:auto;">
-        <div class="btn-group">
+        <div class="btn-group" style="align-items:center;flex-wrap:wrap;gap:6px;">
           <button type="button" id="btnExportarCsv" class="btn btn-secondary btn-sm" title="Descargar matriz consolidada en CSV compatible con Microsoft Excel">
             📊 Exportar a Excel (CSV)
           </button>
           <button type="button" id="btnExportarJson" class="btn btn-secondary btn-sm" title="Descargar base estructurada completa en JSON">
             📦 Descargar Respaldo JSON
+          </button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;font-weight:700;display:inline-flex;align-items:center;margin:0;" title="Subir un archivo de respaldo JSON para restaurar todas las atenciones">
+            📥 Cargar Respaldo JSON
+            <input type="file" id="inputImportarRespaldoJson" accept=".json" style="display:none;">
+          </label>
+          <button type="button" id="btnSincronizarCarpetasPdf" class="btn btn-outline btn-sm" style="font-weight:700;display:none;" title="Escanear carpetas de PDFs físicos e importar reportes sueltos que no estén en la base de datos">
+            🔄 Escanear Carpetas de PDFs
           </button>
           <button type="button" id="btnActualizarTabla" class="btn btn-secondary btn-sm" title="Refrescar lista desde la base de datos">
             🔄
@@ -313,10 +320,42 @@
     let modalidadActiva = ""; // "" = Todos, "interconsulta", "teleinterconsulta", "consultorio"
     let casoSeleccionado = null;
 
+    /**
+     * Evalúa si la sesión activa cuenta con privilegios de Administrador
+     */
+    function verificarSiEsAdmin() {
+      try {
+        let sesion = null;
+        if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+          sesion = Autenticacion.obtenerSesionActual();
+        }
+        if (!sesion) {
+          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION") || localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          if (raw) sesion = JSON.parse(raw);
+        }
+        if (sesion) {
+          if (sesion.role === "admin" || sesion.username === "admin") return true;
+          if (typeof Autenticacion !== "undefined" && typeof Autenticacion.tienePermiso === "function") {
+            return Autenticacion.tienePermiso("anular_casos") || Autenticacion.tienePermiso("ver_respaldo");
+          }
+        }
+      } catch (e) {
+        console.warn("Error evaluando rol de administrador:", e);
+      }
+      return false;
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
       cargarDatos();
       verificarServicioLocal();
       configurarEventos();
+
+      // Control de visibilidad de herramientas exclusivas para Administrador
+      const esAdmin = verificarSiEsAdmin();
+      const btnSyncPdfs = document.getElementById("btnSincronizarCarpetasPdf");
+      if (btnSyncPdfs) {
+        btnSyncPdfs.style.display = esAdmin ? "inline-flex" : "none";
+      }
 
       // Suscripción reactiva ante cambios en almacenamiento
       MotorAlmacenamiento.suscribirCambios(function (nuevosCasos) {
@@ -496,6 +535,78 @@
       document.getElementById("btnExportarCsv").addEventListener("click", () => MotorAlmacenamiento.descargarMatrizCsv());
       document.getElementById("btnExportarJson").addEventListener("click", () => MotorAlmacenamiento.descargarRespaldoJson());
 
+      // Sincronización y Escaneo de Carpetas Físicas de PDFs (Solo Administrador)
+      const btnSyncPdfs = document.getElementById("btnSincronizarCarpetasPdf");
+      if (btnSyncPdfs) {
+        btnSyncPdfs.addEventListener("click", async function () {
+          if (!verificarSiEsAdmin()) {
+            alert("Acceso denegado: Esta herramienta es exclusiva para el rol Administrador.");
+            return;
+          }
+
+          const btn = this;
+          const textoOriginal = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = "🔄 Escaneando...";
+
+          try {
+            const res = await MotorAlmacenamiento.escanearEImportarPdfsFisicos();
+            if (res && res.ok) {
+              cargarDatos();
+              if (res.importados > 0) {
+                mostrarToast(`✅ Se importaron ${res.importados} reportes físicos desde las carpetas.`, "success");
+              } else {
+                mostrarToast("ℹ️ No se encontraron nuevos reportes físicos pendientes de importar.", "info");
+              }
+            } else {
+              alert(`No se pudo completar el escaneo de carpetas físicas:\n${res?.error || "Error al conectar con el microservicio local (:8765)"}`);
+            }
+          } catch (err) {
+            alert(`Error inesperado al escanear carpetas:\n${err.message}`);
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = textoOriginal;
+          }
+        });
+      }
+
+      // Carga y Restauración directa de Respaldo JSON
+      const inputImportarJson = document.getElementById("inputImportarRespaldoJson");
+      if (inputImportarJson) {
+        inputImportarJson.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          if (!confirm(`¿Desea restaurar la base de datos a partir del archivo "${file.name}"?\nLos registros importados se fusionarán con la base operativa actual.`)) {
+            inputImportarJson.value = "";
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const contenido = evt.target.result;
+              const res = MotorAlmacenamiento.importarJson(contenido);
+              if (res && res.ok) {
+                cargarDatos();
+                mostrarToast(`✅ Respaldo restaurado con éxito: ${res.importados} caso(s) importados. Total en base: ${res.total}.`, "success");
+              } else {
+                alert(`Error al procesar el archivo JSON:\n${res?.error || "Estructura no válida"}`);
+              }
+            } catch (err) {
+              alert(`Error al leer el archivo de respaldo:\n${err.message}`);
+            } finally {
+              inputImportarJson.value = "";
+            }
+          };
+          reader.onerror = function () {
+            alert("Error al leer el archivo en el navegador.");
+            inputImportarJson.value = "";
+          };
+          reader.readAsText(file, "UTF-8");
+        });
+      }
+
       // Botón imprimir/ver PDF dentro de la Ficha Clínica
       document.getElementById("btnFichaEmitirPdf").addEventListener("click", async function () {
         if (!casoSeleccionado) return;
@@ -670,26 +781,7 @@
       }
 
       // Validar si el usuario en sesión activa tiene privilegios de administrador para anular/eliminar casos
-      let esAdminAutorizado = false;
-      try {
-        let sesion = null;
-        if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
-          sesion = Autenticacion.obtenerSesionActual();
-        }
-        if (!sesion) {
-          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION") || localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
-          if (raw) sesion = JSON.parse(raw);
-        }
-        if (sesion) {
-          if (sesion.role === "admin" || sesion.username === "admin") {
-            esAdminAutorizado = true;
-          } else if (typeof Autenticacion !== "undefined" && typeof Autenticacion.tienePermiso === "function") {
-            esAdminAutorizado = Autenticacion.tienePermiso("anular_casos");
-          }
-        }
-      } catch (e) {
-        console.warn("No se pudo evaluar sesión activa para permisos de anulación:", e);
-      }
+      const esAdminAutorizado = verificarSiEsAdmin();
 
       casosFiltrados.forEach(c => {
         const tr = document.createElement("tr");

@@ -205,7 +205,21 @@ function setupMedicosSincronizacion() {
         currentCase.medico_evaluador = select.value;
       }
     }
+
+    const selSolicitante = document.getElementById("medico_solicitante");
+    if (selSolicitante && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+      const valPrev = selSolicitante.value;
+      selSolicitante.innerHTML = '<option value="">Seleccione...</option>' + medicos.map(m => {
+        const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
+        const txt = cmpRne ? (m.nombreCompleto + " (" + cmpRne + ")") : m.nombreCompleto;
+        return '<option value="' + txt + '">' + txt + '</option>';
+      }).join("");
+      if (valPrev) selSolicitante.value = valPrev;
+    }
   };
+
+  repoblarMedicos();
 
   // 1. Listener para evento personalizado 'hnch_usuarios_updated'
   window.addEventListener("hnch_usuarios_updated", () => {
@@ -996,62 +1010,89 @@ function calculateSadPersons() {
 // AUTOCOMPLETADO CIE-10 MEDIANTE EL CATÁLOGO COMPARTIDO (catalogo_cie10.js)
 // ==========================================================================
 function setupCie10Autocomplete() {
-  setupSingleAutocomplete("dx_principal", "cie10_principal", "dx_principal_dropdown");
-  setupSingleAutocomplete("dx_secundario", "cie10_secundario", "dx_secundario_dropdown");
+  setupCieBidirectionalCE("dx_principal", "cie10_principal", "dx_principal_dropdown", "cie10_principal_dropdown");
+  setupCieBidirectionalCE("dx_secundario", "cie10_secundario", "dx_secundario_dropdown", "cie10_secundario_dropdown");
 }
 
-function setupSingleAutocomplete(inputDxId, inputCieId, dropdownId) {
-  const dxInput = document.getElementById(inputDxId);
-  const cieInput = document.getElementById(inputCieId);
-  const dropdown = document.getElementById(dropdownId);
+function setupCieBidirectionalCE(titleId, codeId, dropTitleId, dropCodeId) {
+  const titleInput = document.getElementById(titleId);
+  const codeInput = document.getElementById(codeId);
+  const dropTitle = document.getElementById(dropTitleId);
+  const dropCode = document.getElementById(dropCodeId);
+  if (!titleInput || !codeInput) return;
 
-  if (!dxInput || !cieInput || !dropdown) return;
-
-  dxInput.addEventListener("input", () => {
-    const query = dxInput.value.trim();
-    if (query.length < 2) {
-      dropdown.style.display = "none";
+  function renderDropdown(dropEl, hits) {
+    if (!dropEl) return;
+    if (!hits || !hits.length) {
+      dropEl.style.display = "none";
+      dropEl.innerHTML = "";
       return;
     }
+    dropEl.innerHTML = hits.map(h => {
+      const nom = h.title || h.name || "";
+      return '<div class="cie-autocomplete-item" data-code="' + h.code + '" data-title="' + nom + '">' +
+        '<span class="cie-autocomplete-code">' + h.code + '</span>' +
+        '<span class="cie-autocomplete-desc">' + nom + '</span>' +
+      '</div>';
+    }).join("");
+    dropEl.style.display = "block";
+  }
 
-    let matches = [];
-    if (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function") {
-      matches = CatalogoCIE10.buscar(query, 8);
-    }
-
-    if (!matches || matches.length === 0) {
-      dropdown.style.display = "none";
+  titleInput.addEventListener("input", () => {
+    const val = titleInput.value.trim();
+    if (val.length < 1) {
+      if (dropTitle) dropTitle.style.display = "none";
       return;
     }
-
-    dropdown.innerHTML = "";
-    matches.forEach(m => {
-      const div = document.createElement("div");
-      div.className = "autocomplete-item";
-      div.innerHTML = `<b>${m.code}</b> — ${m.title} <span style="font-size:10px; color:#17365d; margin-left:6px;">[${m.categoria || 'Tox'}]</span>`;
-      div.addEventListener("click", () => {
-        dxInput.value = m.title;
-        cieInput.value = m.code;
-        dropdown.style.display = "none";
-        currentCase[inputDxId] = m.title;
-        currentCase[inputCieId] = m.code;
-        if (inputDxId === "dx_principal") {
-          currentCase.diagnostico_1 = m.title;
-          currentCase.cie10_1 = m.code;
-        } else {
-          currentCase.diagnostico_2 = m.title;
-          currentCase.cie10_2 = m.code;
-        }
-      });
-      dropdown.appendChild(div);
-    });
-
-    dropdown.style.display = "block";
+    const hits = (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function")
+      ? CatalogoCIE10.buscar(val, 12)
+      : [];
+    renderDropdown(dropTitle, hits);
   });
 
-  document.addEventListener("click", (e) => {
-    if (!dxInput.contains(e.target) && !dropdown.contains(e.target)) {
-      dropdown.style.display = "none";
+  if (dropTitle) {
+    dropTitle.addEventListener("click", e => {
+      const item = e.target.closest(".cie-autocomplete-item");
+      if (!item) return;
+      titleInput.value = item.dataset.title;
+      codeInput.value = item.dataset.code;
+      dropTitle.style.display = "none";
+    });
+  }
+
+  codeInput.addEventListener("input", () => {
+    const val = codeInput.value.trim();
+    if (val.length < 1) {
+      if (dropCode) dropCode.style.display = "none";
+      return;
+    }
+    const hits = (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function")
+      ? CatalogoCIE10.buscar(val, 12)
+      : [];
+    renderDropdown(dropCode, hits);
+
+    if (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.obtenerPorCodigo === "function") {
+      const exact = CatalogoCIE10.obtenerPorCodigo(val);
+      if (exact) titleInput.value = exact.title || exact.name;
+    }
+  });
+
+  if (dropCode) {
+    dropCode.addEventListener("click", e => {
+      const item = e.target.closest(".cie-autocomplete-item");
+      if (!item) return;
+      codeInput.value = item.dataset.code;
+      titleInput.value = item.dataset.title;
+      dropCode.style.display = "none";
+    });
+  }
+
+  document.addEventListener("click", e => {
+    if (!titleInput.contains(e.target) && (!dropTitle || !dropTitle.contains(e.target))) {
+      if (dropTitle) dropTitle.style.display = "none";
+    }
+    if (!codeInput.contains(e.target) && (!dropCode || !dropCode.contains(e.target))) {
+      if (dropCode) dropCode.style.display = "none";
     }
   });
 }
@@ -1271,6 +1312,8 @@ function getFormData() {
     const cb = document.getElementById(f.id);
     currentCase[f.id] = cb && cb.checked ? 1 : 0;
   });
+
+  currentCase.medico_solicitante = document.getElementById("medico_solicitante")?.value || "";
 
   return currentCase;
 }
@@ -1650,9 +1693,34 @@ function generatePdfDocument(docType) {
     c.id = c.case_id;
   }
 
+  let htmlContent = "";
+  let filePrefix = "";
+
+  if (docType === "informe") {
+    htmlContent = buildInformeHtml(c);
+    filePrefix = `CE_INFORME_${(c.numero_cita || '1').replace(/\s+/g, '_')}_${c.dni}`;
+  } else if (docType === "receta") {
+    htmlContent = buildRecetaHtml(c);
+    filePrefix = `CE_RECETA_ORDEN_${c.dni}`;
+  } else if (docType === "contrareferencia") {
+    htmlContent = buildContrareferenciaHtml(c);
+    filePrefix = `CE_CONTRAREFERENCIA_${c.dni}`;
+  }
+
+  const cleanSurname = (c.nombre_paciente.split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "");
+  const dateTag = (c.fecha_hora_atencion || "").slice(0, 10).replace(/-/g, "");
+  const filename = `${filePrefix}_${cleanSurname}_${dateTag}.pdf`;
+
+  // Metadatos de PDF adjuntados antes de guardar en almacenamiento
+  c.nombre_archivo_pdf = filename;
+  c.subcarpeta_pdf = "Consultorio Externo/Generacion PDF Consultorio Externo/";
+  c.fecha_hora_generacion_pdf = new Date().toISOString();
+
   currentCase.usuario_registro = c.usuario_registro;
   currentCase.nombre_usuario_registro = c.nombre_usuario_registro;
   currentCase.fecha_hora_generacion_pdf = c.fecha_hora_generacion_pdf;
+  currentCase.nombre_archivo_pdf = c.nombre_archivo_pdf;
+  currentCase.subcarpeta_pdf = c.subcarpeta_pdf;
   currentCase.case_id = c.case_id;
   currentCase.id = c.id;
 
@@ -1674,36 +1742,42 @@ function generatePdfDocument(docType) {
     console.warn("No se pudo actualizar trazabilidad en almacenamiento:", e);
   }
 
-  let htmlContent = "";
-  let filePrefix = "";
-
-  if (docType === "informe") {
-    htmlContent = buildInformeHtml(c);
-    filePrefix = `CE_INFORME_${(c.numero_cita || '1').replace(/\s+/g, '_')}_${c.dni}`;
-  } else if (docType === "receta") {
-    htmlContent = buildRecetaHtml(c);
-    filePrefix = `CE_RECETA_ORDEN_${c.dni}`;
-  } else if (docType === "contrareferencia") {
-    htmlContent = buildContrareferenciaHtml(c);
-    filePrefix = `CE_CONTRAREFERENCIA_${c.dni}`;
-  }
-
-  const cleanSurname = (c.nombre_paciente.split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "");
-  const dateTag = (c.fecha_hora_atencion || "").slice(0, 10).replace(/-/g, "");
-  const filename = `${filePrefix}_${cleanSurname}_${dateTag}.pdf`;
-
   sendToLocalPdfService(htmlContent, filename);
 }
 
 function sendToLocalPdfService(html, filename) {
   const statusEl = document.getElementById("service_status_banner");
   if (statusEl) {
-    statusEl.innerHTML = `ℹ️ <b>Modo Nativo Autónomo:</b> Documento oficial preparado (<u>${filename}</u>). Previsualización lista para imprimir o Guardar como PDF (A4).`;
+    statusEl.innerHTML = "ℹ️ <b>Modo Nativo Autónomo:</b> Documento oficial preparado (<u>" + filename + "</u>). Previsualización lista para imprimir o Guardar como PDF (A4).";
     statusEl.style.background = "#f0f4f9";
     statusEl.style.borderColor = "#d7dfeb";
     statusEl.style.borderLeft = "4px solid #17365d";
     statusEl.style.color = "#17365d";
   }
+
+  // Guardado físico silencioso en disco mediante microservicio local
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarPdfMicroservicio === "function") {
+    MotorAlmacenamiento.generarPdfMicroservicio(
+      html,
+      filename,
+      "Consultorio Externo/Generacion PDF Consultorio Externo/",
+      false
+    ).then(function(res) {
+      if (res && res.ok) {
+        console.log("PDF físico guardado en disco:", res.ruta);
+        if (statusEl) {
+          statusEl.innerHTML = "✅ <b>PDF Físico Guardado:</b> " + filename + " en carpeta <u>Generacion PDF Consultorio Externo</u>.";
+          statusEl.style.background = "#e6f4ea";
+          statusEl.style.borderColor = "#ceead6";
+          statusEl.style.borderLeft = "4px solid #137333";
+          statusEl.style.color = "#137333";
+        }
+      }
+    }).catch(function(err) {
+      console.warn("Microservicio local no disponible para guardado automático:", err);
+    });
+  }
+
   openModalPreview(html, filename);
 }
 
@@ -1760,16 +1834,18 @@ function getCommonPdfFooter(c) {
   return `
     <table style="width: 100%; border: none !important; margin-top: 36px; margin-bottom: 0; border-collapse: collapse;">
       <tr>
-        <td style="width: 48%; text-align: center; vertical-align: bottom; border: none !important; padding: 0 15px;">
-          <div style="border-bottom: 1px dashed #475569; height: 60px; margin-bottom: 4px;"></div>
-          <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b;">${paciente}</div>
-          <div style="font-size: 7.5pt; color: #64748b;">Paciente / Firma de Conformidad</div>
+        <td style="width: 48%; text-align: center; vertical-align: top; border: none !important; padding: 0 15px;">
+          <div style="border-bottom: 1px dashed #475569; height: 60px; margin-bottom: 6px;"></div>
+          <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b; min-height: 14px;">${paciente}</div>
+          <div style="font-size: 7.5pt; color: #64748b; line-height: 1.3;">Paciente / Firma de Conformidad</div>
+          <div style="font-size: 7.5pt; color: transparent; line-height: 1.3;">&nbsp;</div>
         </td>
         <td style="width: 4%; border: none !important; padding: 0;"></td>
-        <td style="width: 48%; text-align: center; vertical-align: bottom; border: none !important; padding: 0 15px;">
-          <div style="border-bottom: 1px dashed #475569; height: 60px; margin-bottom: 4px;"></div>
-          <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b;">${medico}</div>
-          <div style="font-size: 7.5pt; color: #64748b;">Médico Evaluador Especialista CIAT — HNCH</div>
+        <td style="width: 48%; text-align: center; vertical-align: top; border: none !important; padding: 0 15px;">
+          <div style="border-bottom: 1px dashed #475569; height: 60px; margin-bottom: 6px;"></div>
+          <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b; min-height: 14px;">${medico}</div>
+          <div style="font-size: 7.5pt; color: #64748b; line-height: 1.3;">Médico Evaluador Especialista</div>
+          <div style="font-size: 7.5pt; color: #64748b; line-height: 1.3;">Unidad de Toxicología CIAT — HNCH</div>
         </td>
       </tr>
     </table>
@@ -1827,6 +1903,11 @@ function buildInformeHtml(c) {
         <td>${c.tipo_consulta_ce || ''}</td>
         <th>PROCEDENCIA:</th>
         <td>${c.departamento || 'LIMA'} - ${c.provincia || 'LIMA'} - ${c.distrito || ''}</td>
+      </tr>
+      <tr>
+        <td colspan="4" style="background:#f8fafc; padding:6px 10px;">
+          <div><b>Médico Solicitante / Remitente:</b> <span>${c.medico_solicitante || "Atención espontánea / Sin derivación"}</span></div>
+        </td>
       </tr>
     </table>
 
@@ -2058,6 +2139,11 @@ function buildContrareferenciaHtml(c) {
         <td>${c.tipo_atencion_ce || 'Consulta Externa'} (${c.numero_cita || 'Control'})</td>
         <th>MOTIVO CONTRA-REF:</th>
         <td>${c.contraref_motivo || 'Vigilancia ambulatoria compartida'}</td>
+      </tr>
+      <tr>
+        <td colspan="4" style="background:#f8fafc; padding:6px 10px;">
+          <div><b>Médico Solicitante / Remitente:</b> <span>${c.medico_solicitante || "Atención espontánea / Sin derivación"}</span></div>
+        </td>
       </tr>
     </table>
 

@@ -64,15 +64,15 @@
     { code: "T61.2", title: "Otras intoxicaciones por pescados y mariscos", keywords: "mariscos pescado escombroide histamina toxina paralizante", categoria: "Biotoxinas y Animales" },
     { code: "T62.0", title: "Efecto tóxico de hongos ingeridos", keywords: "setas hongos amanita phalloides fallo hepatico muscarina", categoria: "Plantas y Hongos" },
     { code: "T62.2", title: "Efecto tóxico de otras plantas ingeridas", keywords: "plantas toxicas floripondio brugmansia datura ricino estramonio", categoria: "Plantas y Hongos" },
-    { code: "T63.0", title: "Efecto tóxico del veneno de serpiente", keywords: "ofidismo mordedura serpiente bothrops jergon lachesis suero antiofidico", categoria: "Animales ponzoñosos" },
+    { code: "T63.0", title: "Efecto tóxico del veneno de serpiente", keywords: "mordedura serpiente ofidismo bothrops jergon cascabel lachesis shushupe colubrido suero antiofidico accidente ofidico", categoria: "Animales ponzoñosos" },
     { code: "T63.1", title: "Efecto tóxico del veneno de otros reptiles", keywords: "reptiles lagartos venenosos", categoria: "Animales ponzoñosos" },
     { code: "T63.2", title: "Efecto tóxico del veneno de escorpión", keywords: "escorpionismo alacran dolor parestesias hadruroides", categoria: "Animales ponzoñosos" },
-    { code: "T63.3", title: "Efecto tóxico del veneno de arañas", keywords: "loxoscelismo araña loxosceles casera cutaneo viscerohemolitico latrodectismo viuda negra", categoria: "Animales ponzoñosos" },
-    { code: "T63.4", title: "Efecto tóxico del veneno de otros artrópodos", keywords: "abeja avispa insecto artropodo anafilaxia picadura himenoptero", categoria: "Animales ponzoñosos" },
+    { code: "T63.3", title: "Efecto tóxico del veneno de arañas", keywords: "mordedura picadura aracnido arácnido araña loxosceles loxoscelismo cutaneo viscerohemolitico latrodectus latrodectismo viuda negra casera", categoria: "Animales ponzoñosos" },
+    { code: "T63.4", title: "Efecto tóxico del veneno de otros artrópodos", keywords: "picadura abeja avispa insecto artropodo himenoptero oruga lonomia escolopendra ciempes anafilaxia", categoria: "Animales ponzoñosos" },
     { code: "T63.6", title: "Efecto tóxico por contacto con animal marino", keywords: "medusa malagua raya animal marino nematocisto", categoria: "Animales ponzoñosos" },
     { code: "T65.9", title: "Efecto tóxico de sustancia no especificada", keywords: "toxico desconocido sustancia no identificada intoxicacion indeterminada", categoria: "Sustancias no especificadas" },
     { code: "X20", title: "Contacto traumático con serpientes y lagartos venenosos", keywords: "causa externa ofidismo accidente ofidico", categoria: "Causas externas" },
-    { code: "X21", title: "Contacto traumático con arañas venenosas", keywords: "causa externa araña loxosceles mordedura", categoria: "Causas externas" },
+    { code: "X21", title: "Contacto traumático con arañas venenosas", keywords: "mordedura picadura aracnido arácnido araña loxosceles accidente loxoscelico causa externa", categoria: "Causas externas" },
     { code: "X22", title: "Contacto traumático con escorpiones", keywords: "causa externa escorpion picadura alacran", categoria: "Causas externas" },
     { code: "X23", title: "Contacto traumático con avispones, avispas y abejas", keywords: "causa externa himenopteros picaduras multiples", categoria: "Causas externas" },
     { code: "X40", title: "Envenenamiento accidental por analgésicos no narcóticos, antipiréticos y antirreumáticos", keywords: "accidental paracetamol salicilatos ninos dosis errada", categoria: "Causas externas - Accidental" },
@@ -118,6 +118,7 @@
 
     /**
      * Búsqueda predictiva tokenizada sobre código, título y palabras clave
+     * Normaliza tildes, mayúsculas y filtra conectores menores
      * @param {string} query Término o código a buscar
      * @param {number} limite Máximo de resultados a devolver (por defecto 15)
      * @returns {Array} Diagnósticos coincidentes ordenados por relevancia
@@ -127,7 +128,11 @@
       const termNorm = normalizar(query);
       if (termNorm.length === 0) return [];
 
-      const tokens = termNorm.split(/\s+/).filter(Boolean);
+      // Conectores que se filtran si la búsqueda tiene más de un término
+      const CONECTORES = new Set(["de", "del", "por", "con", "en", "y", "a", "los", "las", "el", "la"]);
+      const todosTokens = termNorm.split(/\s+/).filter(Boolean);
+      const tokensFiltrados = todosTokens.filter(t => !CONECTORES.has(t));
+      const tokens = (tokensFiltrados.length > 0) ? tokensFiltrados : todosTokens;
       const resultados = [];
 
       for (let i = 0; i < CATALOGO_CIE10_DATOS.length; i++) {
@@ -147,22 +152,45 @@
           puntuacion += 40;
         }
 
-        // 2. Coincidencia en título
+        // 2. Coincidencia de frase completa en título o keywords
         if (titleNorm.startsWith(termNorm)) {
           puntuacion += 50;
         } else if (titleNorm.includes(termNorm)) {
+          puntuacion += 35;
+        }
+        if (keywNorm.includes(termNorm)) {
           puntuacion += 30;
         }
 
         // 3. Verificación de tokens múltiples
         let todosTokensCoinciden = true;
+        let coincidenciasTokens = 0;
         for (let t = 0; t < tokens.length; t++) {
           const tok = tokens[t];
-          if (codeNorm.includes(tok) || titleNorm.includes(tok) || keywNorm.includes(tok)) {
+          let tokenEncontrado = false;
+          if (codeNorm.includes(tok)) {
+            puntuacion += 25;
+            tokenEncontrado = true;
+          }
+          if (titleNorm.includes(tok)) {
+            puntuacion += 20;
+            tokenEncontrado = true;
+          }
+          if (keywNorm.includes(tok)) {
             puntuacion += 15;
+            tokenEncontrado = true;
+          }
+
+          if (tokenEncontrado) {
+            coincidenciasTokens++;
           } else {
             todosTokensCoinciden = false;
           }
+        }
+
+        // Prioridad clínica: Efectos tóxicos directos (T63.x) sobre códigos de causa externa (X)
+        if (item.code.startsWith("T63")) {
+          puntuacion += 10;
         }
 
         if (todosTokensCoinciden && puntuacion > 0) {

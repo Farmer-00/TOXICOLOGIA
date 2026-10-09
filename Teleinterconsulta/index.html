@@ -531,37 +531,58 @@
       color: var(--teal-darker);
     }
 
-    /* DROPDOWN CIE-10 */
+    /* DROPDOWN CIE-10 (OFICIAL BIDIRECCIONAL) */
     .cie-autocomplete-wrap {
       position: relative;
     }
+    .cie-autocomplete-dropdown,
     .cie-dropdown {
       position: absolute;
       top: 100%;
       left: 0;
       right: 0;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
-      max-height: 250px;
+      background: #ffffff;
+      border: 1px solid #17365d;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      max-height: 260px;
       overflow-y: auto;
-      z-index: 1000;
-      display: none;
+      z-index: 1050;
       margin-top: 3px;
+      padding: 4px 0;
+      display: none;
     }
+    .cie-autocomplete-item,
     .cie-item {
-      padding: 9px 12px;
+      padding: 8px 12px;
       font-size: 12px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #f1f5f9;
+      transition: background-color 0.1s ease;
     }
+    .cie-autocomplete-item:hover,
+    .cie-autocomplete-item.active,
     .cie-item:hover {
-      background: #f0fdfa;
-      color: var(--teal-darker);
+      background: #f0f4f8;
+      color: #17365d;
+    }
+    .cie-autocomplete-code {
+      font-weight: 700;
+      color: #17365d;
+      font-family: monospace, Consolas, sans-serif;
+      background: #eef4fb;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 8px;
+      font-size: 11.5px;
+    }
+    .cie-autocomplete-desc {
+      color: #1e293b;
+      font-weight: 500;
+      flex: 1;
     }
 
     /* IMÁGENES Y ANEXOS */
@@ -1178,10 +1199,21 @@
               <input type="text" id="ipress_distrito" placeholder="Ej. Mazamari / Nauta / Ayna" required>
             </div>
 
+            <!-- Médico Evaluador / Consultor CIAT (Paso 1) -->
+            <div class="form-field required col-span-2" style="background:#f0f4f9; border:1px solid #d7dfeb; border-left:4px solid #17365d; padding:10px; border-radius:6px; margin-bottom:12px;">
+              <label for="medico_consultor_ciat" style="color:#17365d; font-weight:700;">Médico Evaluador / Consultor CIAT — HNCH *</label>
+              <select id="medico_consultor_ciat" class="form-control" required style="font-weight:700; color:#17365d;">
+                <option value="">Seleccione médico evaluador...</option>
+              </select>
+              <input type="hidden" id="cmp_consultor_ciat" value="">
+            </div>
+
             <!-- Médico Consultante a Distancia (Nombre, CMP, Tel/WhatsApp) -->
-            <div class="form-field required col-span-2">
-              <label for="medico_solicitante">Médico Solicitante IPRESS (Nombre completo)</label>
-              <input type="text" id="medico_solicitante" placeholder="Ej. Dr. Juan Mendoza Sánchez" required>
+            <div class="form-group form-field required col-span-2">
+              <label for="medico_solicitante">Médico Solicitante IPRESS (Nombre completo) *</label>
+              <select id="medico_solicitante" class="form-control" required>
+                <option value="">Seleccione...</option>
+              </select>
             </div>
 
             <div class="form-field required">
@@ -1770,16 +1802,17 @@
           <div class="section-validation-banner" id="banner_val_step_7"></div>
 
           <div class="form-grid grid-3">
-            <div class="form-field required cie-autocomplete-wrap col-span-2">
+            <div class="form-field required cie-autocomplete-wrap col-span-2" style="position:relative">
               <label for="diagnostico_1">Diagnóstico Principal (Escriba agente o cuadro clínico)</label>
-              <input type="text" id="diagnostico_1" placeholder="Ej. Plaguicida / Bothrops / Paracetamol..." required autocomplete="off" oninput="filtrarCie10(1, this.value)">
-              <div id="cieDropdown1" class="cie-dropdown"></div>
+              <input type="text" id="diagnostico_1" placeholder="Escriba desde 1 letra (ej. Plaguicida, Paracetamol...)" required autocomplete="off">
+              <div id="cieDrop1" class="cie-autocomplete-dropdown" style="display:none"></div>
               <span class="field-hint">Catálogo toxicológico oficial CIAT conectado a catalogo_cie10.js</span>
             </div>
 
-            <div class="form-field required">
+            <div class="form-field required" style="position:relative">
               <label for="cie10_1">Código CIE-10 Principal</label>
-              <input type="text" id="cie10_1" placeholder="Ej. T60.0" required readonly>
+              <input type="text" id="cie10_1" placeholder="Ej. T60.0" required autocomplete="off">
+              <div id="cieDrop1Code" class="cie-autocomplete-dropdown" style="display:none"></div>
             </div>
 
             <div class="form-field required">
@@ -1787,20 +1820,21 @@
               <select id="certeza_dx_1" required>
                 <option value="Confirmado">Confirmado</option>
                 <option value="Probable">Probable</option>
-                <option value="En estudio / Sospecha">En estudio / Sospecha</option>
+                <option value="Posible">Posible</option>
                 <option value="Descartado">Descartado</option>
               </select>
             </div>
 
-            <div class="form-field cie-autocomplete-wrap col-span-2">
+            <div class="form-field cie-autocomplete-wrap col-span-2" style="position:relative">
               <label for="diagnostico_2">Segundo Diagnóstico (Complicación / Causa secundaria)</label>
-              <input type="text" id="diagnostico_2" placeholder="Opcional..." autocomplete="off" oninput="filtrarCie10(2, this.value)">
-              <div id="cieDropdown2" class="cie-dropdown"></div>
+              <input type="text" id="diagnostico_2" placeholder="Opcional: escribir diagnóstico o agente..." autocomplete="off">
+              <div id="cieDrop2" class="cie-autocomplete-dropdown" style="display:none"></div>
             </div>
 
-            <div class="form-field">
+            <div class="form-field" style="position:relative">
               <label for="cie10_2">Código CIE-10 Secundario</label>
-              <input type="text" id="cie10_2" placeholder="Ej. J96.0" readonly>
+              <input type="text" id="cie10_2" placeholder="Ej. J96.0" autocomplete="off">
+              <div id="cieDrop2Code" class="cie-autocomplete-dropdown" style="display:none"></div>
             </div>
           </div>
 
@@ -1854,28 +1888,16 @@
             <span class="field-hint">Incluye medidas de soporte, dosis de antídotos calculadas por peso y monitoreo clínico horario</span>
           </div>
 
-          <div class="form-grid grid-3">
-            <div class="form-field required">
-              <label for="medico_consultor_ciat">Médico Especialista Consultor CIAT — HNCH</label>
-              <select id="medico_consultor_ciat" class="form-control" required></select>
-            </div>
-
-            <div class="form-field required">
-              <label for="cmp_consultor_ciat">CMP / RNE Interconsultor</label>
-              <input type="text" id="cmp_consultor_ciat" value="CMP: 34120 — RNE: 18940" required>
-            </div>
-
+          <div class="form-field required" style="margin-bottom: 14px;">
             <!-- Selector Determinante de Destino -->
-            <div class="form-field required">
-              <label for="conclusion_destino">Recomendación de Destino</label>
-              <select id="conclusion_destino" required onchange="manejarCambioDestino()">
-                <option value="Manejo ambulatorio / local en la IPRESS de origen">Manejo ambulatorio / local en la IPRESS de origen</option>
-                <option value="Observación hospitalaria local por 24-48 horas">Observación hospitalaria local por 24-48 horas</option>
-                <option value="TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH">TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH</option>
-                <option value="Alta con control en postas de salud">Alta con control en postas de salud</option>
-              </select>
-              <span class="field-hint">Determinación médica oficial sobre el destino del paciente</span>
-            </div>
+            <label for="conclusion_destino">Recomendación de Destino</label>
+            <select id="conclusion_destino" required onchange="manejarCambioDestino()">
+              <option value="Manejo ambulatorio / local en la IPRESS de origen">Manejo ambulatorio / local en la IPRESS de origen</option>
+              <option value="Observación hospitalaria local por 24-48 horas">Observación hospitalaria local por 24-48 horas</option>
+              <option value="TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH">TRANSFERENCIA URGENTE a Hospital de Mayor Complejidad / HNCH</option>
+              <option value="Alta con control en postas de salud">Alta con control en postas de salud</option>
+            </select>
+            <span class="field-hint">Determinación médica oficial sobre el destino del paciente</span>
           </div>
 
           <!-- Campos condicionales para TRANSFERENCIA URGENTE -->
@@ -2126,13 +2148,26 @@
       calcularPssAutomatico();
       manejarCambioDestino();
       configurarSincronizacionDni();
+      initCie10Autocomplete();
+      let sesionActiva = null;
+      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+        sesionActiva = Autenticacion.obtenerSesionActual();
+      }
+      if (!sesionActiva) {
+        try {
+          const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          if (rawSes) sesionActiva = JSON.parse(rawSes);
+        } catch(e) {}
+      }
+      const nombreLogueado = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
+
       if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-        MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat");
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", nombreLogueado);
       }
 
       const selMed = document.getElementById("medico_consultor_ciat");
       if (selMed) {
-        selMed.addEventListener("change", () => {
+        const actualizarCmpSeleccionado = () => {
           if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
             const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
             const m = medicos.find(item => item.nombreCompleto === selMed.value);
@@ -2145,7 +2180,35 @@
               if (cmpInput && cmpRne) cmpInput.value = cmpRne;
             }
           }
-        });
+        };
+        actualizarCmpSeleccionado();
+        selMed.addEventListener("change", actualizarCmpSeleccionado);
+      }
+
+      // Población dinámica del selector de médicos solicitantes IPRESS
+      const selTic = document.getElementById("medico_solicitante");
+      if (selTic && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+        const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+        const valorPrevio = selTic.value;
+        selTic.innerHTML = '<option value="">Seleccione...</option>' + medicos.map(m => {
+          const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
+          const txt = cmpRne ? (m.nombreCompleto + " (" + cmpRne + ")") : m.nombreCompleto;
+          return '<option value="' + txt + '">' + txt + '</option>';
+        }).join("");
+        if (valorPrevio) selTic.value = valorPrevio;
+      }
+
+      // Autocompletado reactivo de CMP al seleccionar médico solicitante si contiene credenciales
+      if (selTic) {
+        const autocompletarCmpSolicitante = () => {
+          const val = selTic.value;
+          const matchCmp = val.match(/CMP:\s*([0-9A-Za-z]+)/i);
+          const inpCmp = document.getElementById("medico_cmp");
+          if (matchCmp && inpCmp) {
+            inpCmp.value = matchCmp[1];
+          }
+        };
+        selTic.addEventListener("change", autocompletarCmpSolicitante);
       }
 
       // Sincronización reactiva de médicos evaluadores ante cambios en Usuarios / localStorage
@@ -2161,28 +2224,52 @@
     });
 
     /**
-     * Sincroniza dinámicamente el selector de médicos CIAT sin necesidad de recargar la página.
+     * Sincroniza dinámicamente el selector de médicos CIAT y el selector de solicitantes sin necesidad de recargar la página.
      */
     function sincronizarSelectorMedicosReactivo() {
       const selMed = document.getElementById("medico_consultor_ciat");
-      if (!selMed) return;
+      if (selMed) {
+        let sesionActiva = null;
+        if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+          sesionActiva = Autenticacion.obtenerSesionActual();
+        }
+        if (!sesionActiva) {
+          try {
+            const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+            if (rawSes) sesionActiva = JSON.parse(rawSes);
+          } catch(e) {}
+        }
+        const nombreLogueado = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
+        const valorASeleccionar = selMed.value || nombreLogueado;
 
-      const valorPrevio = selMed.value;
-      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-        MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", valorPrevio);
+        if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
+          MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", valorASeleccionar);
+        }
+
+        if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+          const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+          const m = medicos.find(item => item.nombreCompleto === selMed.value);
+          if (m) {
+            const cmpRne = [
+              m.cmp ? ("CMP: " + m.cmp) : "",
+              m.rne ? ("RNE: " + m.rne) : ""
+            ].filter(Boolean).join(" — ");
+            const cmpInput = document.getElementById("cmp_consultor_ciat");
+            if (cmpInput && cmpRne) cmpInput.value = cmpRne;
+          }
+        }
       }
 
-      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
-        const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
-        const m = medicos.find(item => item.nombreCompleto === selMed.value);
-        if (m) {
-          const cmpRne = [
-            m.cmp ? ("CMP: " + m.cmp) : "",
-            m.rne ? ("RNE: " + m.rne) : ""
-          ].filter(Boolean).join(" — ");
-          const cmpInput = document.getElementById("cmp_consultor_ciat");
-          if (cmpInput && cmpRne) cmpInput.value = cmpRne;
-        }
+      const selTic = document.getElementById("medico_solicitante");
+      if (selTic && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+        const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+        const valorPrevio = selTic.value;
+        selTic.innerHTML = '<option value="">Seleccione...</option>' + medicos.map(m => {
+          const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
+          const txt = cmpRne ? (m.nombreCompleto + " (" + cmpRne + ")") : m.nombreCompleto;
+          return '<option value="' + txt + '">' + txt + '</option>';
+        }).join("");
+        if (valorPrevio) selTic.value = valorPrevio;
       }
     }
 
@@ -2664,8 +2751,33 @@
         const histBox = document.getElementById("historialPrevioBox");
         if (histBox) histBox.style.display = "none";
 
+        let sesionActiva = null;
+        if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+          sesionActiva = Autenticacion.obtenerSesionActual();
+        }
+        if (!sesionActiva) {
+          try {
+            const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+            if (rawSes) sesionActiva = JSON.parse(rawSes);
+          } catch(e) {}
+        }
+        const nombreLogueado = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
+
         if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-          MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat");
+          MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", nombreLogueado);
+        }
+        const selMed = document.getElementById("medico_consultor_ciat");
+        if (selMed && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+          const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+          const m = medicos.find(item => item.nombreCompleto === selMed.value);
+          if (m) {
+            const cmpRne = [
+              m.cmp ? ("CMP: " + m.cmp) : "",
+              m.rne ? ("RNE: " + m.rne) : ""
+            ].filter(Boolean).join(" — ");
+            const cmpInput = document.getElementById("cmp_consultor_ciat");
+            if (cmpInput && cmpRne) cmpInput.value = cmpRne;
+          }
         }
 
         activarTabPorId("tab-solicitud");
@@ -2860,43 +2972,109 @@
     // CATÁLOGO CIE-10 COMPARTIDO
     // =========================================================================
 
-    function filtrarCie10(num, query) {
-      const dropdown = document.getElementById(`cieDropdown${num}`);
-      if (!query || query.length < 2) {
-        dropdown.style.display = "none";
-        return;
-      }
-
-      let matches = [];
-      if (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function") {
-        matches = CatalogoCIE10.buscar(query, 8);
-      }
-
-      if (!matches || !matches.length) {
-        dropdown.style.display = "none";
-        return;
-      }
-
-      dropdown.innerHTML = matches.map(m => `
-        <div class="cie-item" onclick="seleccionarCie10(${num}, '${m.code}', '${escapeHtml(m.title || m.name)}')">
-          <span>${escapeHtml(m.title || m.name)}</span>
-          <b>${m.code}</b>
-        </div>
-      `).join("");
-      dropdown.style.display = "block";
+    function initCie10Autocomplete() {
+      setupCieBidirectional("diagnostico_1", "cie10_1", "cieDrop1", "cieDrop1Code");
+      setupCieBidirectional("diagnostico_2", "cie10_2", "cieDrop2", "cieDrop2Code");
     }
 
-    function seleccionarCie10(num, code, name) {
-      document.getElementById(`diagnostico_${num}`).value = name;
-      document.getElementById(`cie10_${num}`).value = code;
-      document.getElementById(`cieDropdown${num}`).style.display = "none";
-    }
+    function setupCieBidirectional(titleId, codeId, dropTitleId, dropCodeId) {
+      const titleInput = document.getElementById(titleId);
+      const codeInput = document.getElementById(codeId);
+      const dropTitle = document.getElementById(dropTitleId);
+      const dropCode = document.getElementById(dropCodeId);
+      if (!titleInput || !codeInput) return;
 
-    document.addEventListener("click", e => {
-      if (!e.target.closest(".cie-autocomplete-wrap")) {
-        document.querySelectorAll(".cie-dropdown").forEach(d => d.style.display = "none");
+      function renderDropdown(dropEl, hits) {
+        if (!dropEl) return;
+        if (!hits || !hits.length) {
+          dropEl.style.display = "none";
+          dropEl.innerHTML = "";
+          return;
+        }
+        dropEl.innerHTML = hits.map(h => {
+          const nom = h.title || h.name || "";
+          return '<div class="cie-autocomplete-item" data-code="' + h.code + '" data-title="' + nom + '">' +
+            '<span class="cie-autocomplete-code">' + h.code + '</span>' +
+            '<span class="cie-autocomplete-desc">' + nom + '</span>' +
+          '</div>';
+        }).join("");
+        dropEl.style.display = "block";
       }
-    });
+
+      // 1. Escribir en nombre del diagnóstico (desde 1 letra)
+      titleInput.addEventListener("input", () => {
+        const val = titleInput.value.trim();
+        if (val.length < 1) {
+          if (dropTitle) dropTitle.style.display = "none";
+          return;
+        }
+        const hits = (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function")
+          ? CatalogoCIE10.buscar(val, 12)
+          : [];
+        renderDropdown(dropTitle, hits);
+      });
+
+      if (dropTitle) {
+        dropTitle.addEventListener("click", e => {
+          const item = e.target.closest(".cie-autocomplete-item");
+          if (!item) return;
+          titleInput.value = item.dataset.title;
+          codeInput.value = item.dataset.code;
+          dropTitle.style.display = "none";
+        });
+      }
+
+      // 2. Escribir en código CIE-10 (desde 1 letra)
+      codeInput.addEventListener("input", () => {
+        const val = codeInput.value.trim();
+        if (val.length < 1) {
+          if (dropCode) dropCode.style.display = "none";
+          return;
+        }
+        const hits = (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.buscar === "function")
+          ? CatalogoCIE10.buscar(val, 12)
+          : [];
+        renderDropdown(dropCode, hits);
+
+        if (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.obtenerPorCodigo === "function") {
+          const exact = CatalogoCIE10.obtenerPorCodigo(val);
+          if (exact) titleInput.value = exact.title || exact.name;
+        }
+      });
+
+      if (dropCode) {
+        dropCode.addEventListener("click", e => {
+          const item = e.target.closest(".cie-autocomplete-item");
+          if (!item) return;
+          codeInput.value = item.dataset.code;
+          titleInput.value = item.dataset.title;
+          dropCode.style.display = "none";
+        });
+      }
+
+      // Cerrar menús al hacer clic fuera
+      document.addEventListener("click", e => {
+        if (!titleInput.contains(e.target) && (!dropTitle || !dropTitle.contains(e.target))) {
+          if (dropTitle) dropTitle.style.display = "none";
+        }
+        if (!codeInput.contains(e.target) && (!dropCode || !dropCode.contains(e.target))) {
+          if (dropCode) dropCode.style.display = "none";
+        }
+      });
+
+      codeInput.addEventListener("blur", () => {
+        setTimeout(() => {
+          if (dropCode) dropCode.style.display = "none";
+          const val = codeInput.value.trim();
+          if (val && typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.obtenerPorCodigo === "function") {
+            const exact = CatalogoCIE10.obtenerPorCodigo(val);
+            if (exact && !titleInput.value.trim()) {
+              titleInput.value = exact.title || exact.name;
+            }
+          }
+        }, 250);
+      });
+    }
 
     // =========================================================================
     // PLANES Y PROTOCOLOS SUGERIDOS
@@ -3215,8 +3393,8 @@
         cie10_2: document.getElementById("cie10_2")?.value.trim() || "",
         // 8. Plan y Destino
         plan_recomendaciones_texto: document.getElementById("plan_recomendaciones_texto")?.value.trim() || "",
-        medico_consultor_ciat: document.getElementById("medico_consultor_ciat")?.value.trim() || "Dr. Moisés Torres Maure",
-        cmp_consultor_ciat: document.getElementById("cmp_consultor_ciat")?.value.trim() || "CMP: 34120 — RNE: 18940",
+        medico_consultor_ciat: document.getElementById("medico_consultor_ciat")?.value.trim() || "Dr. Gerson Vilca Ayllon",
+        cmp_consultor_ciat: document.getElementById("cmp_consultor_ciat")?.value.trim() || "CMP: 78491 — RNE: 35120",
         conclusion_destino: document.getElementById("conclusion_destino")?.value || "Manejo ambulatorio / local en la IPRESS de origen",
         prioridad_ambulancia: document.getElementById("prioridad_ambulancia")?.value || "",
         soporte_traslado: document.getElementById("soporte_traslado")?.value || ""
@@ -3249,11 +3427,11 @@
     }
 
     function guardarYGenerarPdfOficial() {
-      // 1. Guardar primero en la base de datos unificada (con auditoría completa)
+      // 1. Guardar primero en la base de datos unificada
       const ok = guardarTeleinterconsulta(false);
       if (!ok) return;
 
-      // 2. Generar documento HTML oficial con metadatos de auditoría
+      // 2. Recopilar datos y metadatos de auditoría
       const data = recopilarDatosFormulario();
       let sesion = null;
       if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
@@ -3265,13 +3443,40 @@
           if (raw) sesion = JSON.parse(raw);
         } catch (e) {}
       }
-      data.usuario_registro = sesion?.username || "admin";
-      data.nombre_usuario_registro = sesion?.nombre || "Administrador";
+      data.usuario_registro = sesion && sesion.username ? sesion.username : "admin";
+      data.nombre_usuario_registro = sesion && sesion.nombre ? sesion.nombre : "Administrador";
       data.fecha_hora_generacion_pdf = new Date().toISOString();
+
+      const cleanSurname = (String(data.nombre_paciente || "PACIENTE").split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "");
+      const dateTag = (data.fecha_solicitud || data.fecha_hora_atencion || new Date().toISOString()).slice(0, 10).replace(/-/g, "");
+      const dniTag = String(data.dni || data.dni_paciente || data.numero_documento || "SINDNI").replace(/[^a-zA-Z0-9]/g, "");
+      const filename = "TELEINTERCONSULTA_" + (data.id || data.case_id || "TIC") + "_" + dniTag + "_" + cleanSurname + "_" + dateTag + ".pdf";
 
       const htmlDoc = construirHtmlDocumentoImprimible(data);
 
-      // 3. Imprimir directamente mediante window.print()
+      // 3. Envío desatendido al microservicio local para guardado físico en disco
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarPdfMicroservicio === "function") {
+        MotorAlmacenamiento.generarPdfMicroservicio(
+          htmlDoc,
+          filename,
+          "Teleinterconsulta/Generacion PDF Teleinterconsulta/",
+          false
+        ).then(function(res) {
+          if (res && res.ok) {
+            console.log("PDF físico de Teleinterconsulta guardado:", res.ruta);
+            data.nombre_archivo_pdf = filename;
+            data.ruta_pdf_fisico = res.ruta;
+            data.subcarpeta_pdf = "Teleinterconsulta/Generacion PDF Teleinterconsulta/";
+            if (typeof MotorAlmacenamiento.guardarCaso === "function") {
+              MotorAlmacenamiento.guardarCaso(data);
+            }
+          }
+        }).catch(function(err) {
+          console.warn("Microservicio local no disponible para guardado físico:", err);
+        });
+      }
+
+      // 4. Mostrar vista de impresión nativa en el navegador
       ejecutarImpresionDirecta(htmlDoc);
     }
 
@@ -3343,6 +3548,23 @@
         `;
       }
 
+      // Preparación de firma Médico Evaluador Especialista CIAT
+      const medicoCiatNombre = (data.medico_consultor_ciat || "Dr. Gerson Vilca Ayllon").trim();
+      let credencialesCiatStr = (data.cmp_consultor_ciat || "").trim();
+      let lineaFirmaCiat = escapeHtml(medicoCiatNombre);
+      if (credencialesCiatStr && !medicoCiatNombre.includes("CMP")) {
+        const credNormalizada = credencialesCiatStr.replace(/\s*-\s*/g, " — ");
+        lineaFirmaCiat += ` (${escapeHtml(credNormalizada)})`;
+      }
+
+      // Preparación de firma Médico Solicitante IPRESS
+      const medicoSolicitanteNombre = (data.medico_solicitante || "Médico Tratante").trim();
+      let cmpSolicitanteStr = (data.medico_cmp || "").trim();
+      let lineaFirmaSolicitante = escapeHtml(medicoSolicitanteNombre);
+      if (cmpSolicitanteStr && !medicoSolicitanteNombre.includes("CMP")) {
+        lineaFirmaSolicitante += ` (CMP: ${escapeHtml(cmpSolicitanteStr)})`;
+      }
+
       return `<!doctype html>
 <html lang="es">
 <head>
@@ -3380,7 +3602,7 @@
     .status-badge.local { background: #d1fae5 !important; color: #065f46; border: 1px solid #34d399; }
     .signature-grid { width: 100%; margin-top: 36px; page-break-inside: avoid; background-color: #ffffff !important; }
     .signature-grid td { width: 50%; text-align: center; vertical-align: top; padding: 0 16px; background-color: #ffffff !important; }
-    .sig-line { border-top: 1px solid #334155; margin: 0 auto 3px; width: 75%; }
+    .sig-line { border-top: 1.5px solid #1e293b; margin: 0 auto 5px; width: 85%; }
     @media print {
       html, body {
         background: #ffffff !important;
@@ -3423,16 +3645,14 @@
       <td>${escapeHtml(data.ipress_departamento)} · Prov. ${escapeHtml(data.ipress_provincia)} · Dist. ${escapeHtml(data.ipress_distrito)}</td>
     </tr>
     <tr>
-      <th>MÉDICO SOLICITANTE</th>
-      <td>${escapeHtml(data.medico_solicitante)} (CMP: ${escapeHtml(data.medico_cmp)})</td>
-      <th>CONTACTO DIRECTO</th>
-      <td>Tel/WhatsApp: <b>${escapeHtml(data.contacto_telefono)}</b> ${data.contacto_whatsapp ? `/ ${escapeHtml(data.contacto_whatsapp)}` : ""}</td>
+      <th>MÉDICO SOLICITANTE IPRESS</th>
+      <td colspan="3"><b>${escapeHtml(data.medico_solicitante || "No especificado")}</b></td>
     </tr>
     <tr>
-      <th>CANAL TELEINTERCONSULTA</th>
-      <td><b>${escapeHtml(data.canal_comunicacion)}</b></td>
-      <th>CONDICIÓN ENLACE</th>
-      <td>${escapeHtml(data.condicion_conectividad || "Estable")}</td>
+      <th>CONTACTO DIRECTO</th>
+      <td>Tel/WhatsApp: <b>${escapeHtml(data.contacto_telefono)}</b> ${data.contacto_whatsapp ? `/ ${escapeHtml(data.contacto_whatsapp)}` : ""}</td>
+      <th>CANAL / ENLACE</th>
+      <td><b>${escapeHtml(data.canal_comunicacion)}</b> · ${escapeHtml(data.condicion_conectividad || "Estable")}</td>
     </tr>
     <tr>
       <th>TIEMPO DE RESPUESTA</th>
@@ -3539,29 +3759,16 @@
 
   <div class="narrative-box"><b>RECOMENDACIONES TERAPÉUTICAS URGENTES:</b><br>${escapeHtml(data.plan_recomendaciones_texto)}</div>
 
-  <table class="signature-grid">
-    <tr>
-      <td>
-        <div style="height: 62px;"></div>
-        <div class="sig-line"></div>
-        <b>${escapeHtml(data.medico_solicitante)}</b><br>
-        <span style="font-size: 7pt; color: #475569;">
-          Médico Solicitante IPRESS<br>
-          CMP: ${escapeHtml(data.medico_cmp)} · ${escapeHtml(data.ipress_nombre)}
-        </span>
-      </td>
-      <td>
-        <div style="height: 62px;"></div>
-        <div class="sig-line"></div>
-        <b>${escapeHtml(data.medico_consultor_ciat)}</b><br>
-        <span style="font-size: 7pt; color: #475569;">
-          Médico Especialista Consultor CIAT — HNCH<br>
-          ${escapeHtml(data.cmp_consultor_ciat)}<br>
-          Centro de Información y Asistencia Toxicológica (CIAT) — HNCH
-        </span>
-      </td>
-    </tr>
-  </table>
+  <div style="display:flex; justify-content:center; margin-top:45px; text-align:center; page-break-inside:avoid; break-inside:avoid;">
+    <div style="min-width: 290px;">
+      <div style="height: 55px;"></div>
+      <div style="border-top: 1px solid #000; padding-top: 4px; font-size: 8.5pt;">
+        <b>${lineaFirmaCiat}</b><br>
+        Médico Evaluador Especialista CIAT<br>
+        Centro de Información y Asistencia Toxicológica — HNCH
+      </div>
+    </div>
+  </div>
 </body>
 </html>`;
     }
@@ -3660,7 +3867,19 @@
       document.getElementById("ipress_departamento").value = caso.ipress_departamento || caso.region || "";
       document.getElementById("ipress_provincia").value = caso.ipress_provincia || caso.provincia_procedencia || "";
       document.getElementById("ipress_distrito").value = caso.ipress_distrito || caso.distrito_procedencia || "";
-      document.getElementById("medico_solicitante").value = caso.medico_solicitante || "";
+      const selMedSol = document.getElementById("medico_solicitante");
+      if (selMedSol && caso.medico_solicitante) {
+        const existe = Array.from(selMedSol.options).some(o => o.value === caso.medico_solicitante);
+        if (!existe) {
+          const opt = document.createElement("option");
+          opt.value = caso.medico_solicitante;
+          opt.textContent = caso.medico_solicitante;
+          selMedSol.appendChild(opt);
+        }
+        selMedSol.value = caso.medico_solicitante;
+      } else if (selMedSol) {
+        selMedSol.value = "";
+      }
       document.getElementById("medico_cmp").value = caso.medico_cmp || "";
       document.getElementById("medico_cargo").value = caso.medico_cargo || "Médico SERUMS";
       document.getElementById("contacto_telefono").value = caso.contacto_telefono || "";
@@ -3721,9 +3940,9 @@
       if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
         MotorAlmacenamiento.poblarSelectorMedicos("medico_consultor_ciat", caso.medico_consultor_ciat);
       } else {
-        document.getElementById("medico_consultor_ciat").value = caso.medico_consultor_ciat || "Dr. Moisés Torres Maure";
+        document.getElementById("medico_consultor_ciat").value = caso.medico_consultor_ciat || "Dr. Gerson Vilca Ayllon";
       }
-      document.getElementById("cmp_consultor_ciat").value = caso.cmp_consultor_ciat || "CMP: 34120 — RNE: 18940";
+      document.getElementById("cmp_consultor_ciat").value = caso.cmp_consultor_ciat || "CMP: 78491 — RNE: 35120";
       document.getElementById("conclusion_destino").value = caso.conclusion_destino || "Manejo ambulatorio / local en la IPRESS de origen";
       if (document.getElementById("prioridad_ambulancia")) document.getElementById("prioridad_ambulancia").value = caso.prioridad_ambulancia || "Prioridad I (Roja - Emergencia Vital / Ambulancia Tipo III - SAMU)";
       if (document.getElementById("soporte_traslado")) document.getElementById("soporte_traslado").value = caso.soporte_traslado || "";

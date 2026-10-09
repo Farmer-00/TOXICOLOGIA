@@ -509,7 +509,7 @@
   inset: 0;
   background: rgba(0,0,0,0.6);
   backdrop-filter: blur(4px);
-  z-index: 200;
+  z-index: 9999;
   display: none;
   align-items: center;
   justify-content: center;
@@ -524,6 +524,12 @@
   max-height: 92vh;
   overflow-y: auto;
   box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+.modal-box-ic > div:first-child {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 10;
 }
 /* Stepper de Navegación entre Secciones */
 .stepper-nav-bar {
@@ -922,7 +928,7 @@
       🫁 4. Soporte Vital
     </button>
     <button type="button" class="clinical-tab" data-tab="tab-neurologico">
-      🧠 5. Examen Neurológico
+      🩺 5. Examen Físico y Exploración por Sistemas
     </button>
     <button type="button" class="clinical-tab" data-tab="tab-escalas">
       📊 6. Escalas PSS, POP y SAD PERSONS
@@ -984,8 +990,9 @@
 
               <div class="form-group">
                 <label class="required">Médico Solicitante (Tratante)</label>
-                <input type="text" id="medico_solicitante" list="lista_medicos_solicitantes" class="form-control" placeholder="Nombre completo y CMP del médico tratante" required>
-                <datalist id="lista_medicos_solicitantes"></datalist>
+                <select id="medico_solicitante" class="form-control" required>
+                  <option value="">Seleccione...</option>
+                </select>
               </div>
             </div>
 
@@ -1318,22 +1325,221 @@
               ← Sección anterior
             </button>
             <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
-              Sección siguiente →
+              5. Examen Físico y Sistemas →
             </button>
           </div>
         </div>
 
-        <!-- TAB 5: EXAMEN NEUROLÓGICO -->
+        <!-- TAB 5: EXAMEN FÍSICO Y EXPLORACIÓN POR SISTEMAS -->
         <div class="tab-content" id="tab-neurologico">
+          
+          <!-- A. Examen Físico General -->
+          <div class="panel" style="margin-bottom:14px">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🩺 A. Examen Físico General
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Estado General</label>
+                <select id="ef_estado_general" class="form-control" required>
+                  <option value="Buen estado general (BEG)">Buen estado general (BEG)</option>
+                  <option value="Regular estado general (REG)" selected>Regular estado general (REG)</option>
+                  <option value="Mal estado general (MEG)">Mal estado general (MEG)</option>
+                  <option value="Estado crítico / Inestable">Estado crítico / Inestable</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Estado de Hidratación</label>
+                <select id="ef_hidratacion" class="form-control" required>
+                  <option value="Adecuada hidratación (BHE)" selected>Adecuada hidratación (BHE)</option>
+                  <option value="Signos de deshidratación leve">Signos de deshidratación leve</option>
+                  <option value="Deshidratación moderada">Deshidratación moderada</option>
+                  <option value="Deshidratación severa / Shock">Deshidratación severa / Shock</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Estado Nutricional</label>
+                <select id="ef_nutricion" class="form-control" required>
+                  <option value="Adecuado estado nutricional (BEN)" selected>Adecuado estado nutricional (BEN)</option>
+                  <option value="Regular estado nutricional (REN)">Regular estado nutricional (REN)</option>
+                  <option value="Malnutrición / Enflaquecido">Malnutrición / Enflaquecido</option>
+                  <option value="Sobrepeso / Obesidad">Sobrepeso / Obesidad</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Observaciones del Examen General</label>
+                <input type="text" id="ef_general_obs" class="form-control" placeholder="Facies tóxica, actitud/postura, diaforesis generalizada, hedor característico, etc.">
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Piel, Mucosas y Faneras -->
+          <div class="panel" style="margin-bottom:14px">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🩹 B. Piel, Mucosas y Faneras (Toxicología Dérmica, Mordeduras y Picaduras)
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Coloración y Temperatura</label>
+                <select id="ef_piel_color_temp" class="form-control" required>
+                  <option value="Sonrosada, tibia, elástica" selected>Sonrosada, tibia, elástica</option>
+                  <option value="Pálida, fría, diaforética">Pálida, fría, diaforética</option>
+                  <option value="Cianosis distal / central">Cianosis distal / central</option>
+                  <option value="Ictérica">Ictérica</option>
+                  <option value="Rubicundez / Eritrodermia">Rubicundez / Eritrodermia</option>
+                  <option value="Livedo reticularis / Moteada">Livedo reticularis / Moteada</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Lesiones Dérmicas / Signos Tóxicos</label>
+                <select id="ef_piel_lesiones" class="form-control" required>
+                  <option value="Sin lesiones dérmicas evidentes" selected>Sin lesiones dérmicas evidentes</option>
+                  <option value="Eritema / Exantema morbiliforme o urticariforme">Eritema / Exantema morbiliforme o urticariforme</option>
+                  <option value="Placa livedoide / Isquemia local (Loxosceles)">Placa livedoide / Isquemia local (Loxosceles)</option>
+                  <option value="Edema local / Eritema y calor (Bothrops/Picadura)">Edema local / Eritema y calor (Bothrops/Picadura)</option>
+                  <option value="Flictenas / Ampollas de contenido seroso o hemático">Flictenas / Ampollas de contenido seroso o hemático</option>
+                  <option value="Necrosis cutánea / Escara necrótica">Necrosis cutánea / Escara necrótica</option>
+                  <option value="Huellas de venopunción / Lesiones por rascado">Huellas de venopunción / Lesiones por rascado</option>
+                  <option value="Quemadura química / Cáustica">Quemadura química / Cáustica</option>
+                  <option value="Diaforesis profusa / Ropa impregnada">Diaforesis profusa / Ropa impregnada</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Detalle de Piel, Mordeduras, Picaduras o Toxicología Cutánea</label>
+                <textarea id="ef_piel_detalle" class="form-control" placeholder="Ubicación y características de mordedura/picadura (latrodectismo, loxoscelismo, ofidismo), signos inflamatorios locales, trayecto linfangítico, sangrado o flictenas..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Cabeza y Cuello -->
+          <div class="panel" style="margin-bottom:14px">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              👁️ C. Cabeza y Cuello (Examen Pupilar y Otorrinolaringológico)
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Diámetro Pupilar</label>
+                <select id="pupilas_diametro" class="form-control" required>
+                  <option value="Normal (2 a 4 mm)" selected>Normal (2 a 4 mm)</option>
+                  <option value="Puntiformes / Miosis (< 2 mm)">Puntiformes / Miosis (&lt; 2 mm)</option>
+                  <option value="Midriasis (> 4 mm)">Midriasis (&gt; 4 mm)</option>
+                  <option value="Anisocoria">Anisocoria</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Fotorreactividad Pupilar</label>
+                <select id="pupilas_reactividad" class="form-control" required>
+                  <option value="Reactiva bilateral" selected>Reactiva bilateral</option>
+                  <option value="Lenta">Lenta</option>
+                  <option value="Arreactiva bilateral">Arreactiva bilateral</option>
+                  <option value="Asimétrica">Asimétrica</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Conjuntivas</label>
+                <select id="ef_conjuntivas" class="form-control" required>
+                  <option value="Normocoloreadas, húmedas" selected>Normocoloreadas, húmedas</option>
+                  <option value="Pálidas">Pálidas</option>
+                  <option value="Ictéricas">Ictéricas</option>
+                  <option value="Inyección conjuntival / Quemosis">Inyección conjuntival / Quemosis</option>
+                  <option value="Quemadura química ocular / Lesión cáustica">Quemadura química ocular / Lesión cáustica</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Mucosa Oral y Salivación</label>
+                <select id="ef_mucosa_oral" class="form-control" required>
+                  <option value="Húmeda, normocoloreada, sin sialorrea" selected>Húmeda, normocoloreada, sin sialorrea</option>
+                  <option value="Sialorrea profusa / Salivación excesiva">Sialorrea profusa / Salivación excesiva</option>
+                  <option value="Mucosa seca / Sed intensa">Mucosa seca / Sed intensa</option>
+                  <option value="Quemaduras cáusticas / Úlceras orofaríngeas">Quemaduras cáusticas / Úlceras orofaríngeas</option>
+                  <option value="Halitosis o aliento característico">Halitosis o aliento característico</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Cuello y Faringe</label>
+                <input type="text" id="ef_cuello" class="form-control" placeholder="Móvil, sin adenopatías, no rigidez de nuca, no ingurgitación yugular / Edema cervical o estridor...">
+              </div>
+            </div>
+          </div>
+
+          <!-- D. Aparato Cardiorrespiratorio -->
+          <div class="panel" style="margin-bottom:14px">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🫀 D. Aparato Cardiorrespiratorio
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Ruidos Cardíacos</label>
+                <select id="ef_cardiaco" class="form-control" required>
+                  <option value="Rítmicos, normofonéticos, sin soplos" selected>Rítmicos, normofonéticos, sin soplos</option>
+                  <option value="Taquicardia rítmica">Taquicardia rítmica</option>
+                  <option value="Bradicardia sinusal marcada">Bradicardia sinusal marcada</option>
+                  <option value="Arritmia / Extrasístoles">Arritmia / Extrasístoles</option>
+                  <option value="Ruidos hipofonéticos / Galope / Soplo">Ruidos hipofonéticos / Galope / Soplo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Campos Pulmonares / Murmullo Vesicular</label>
+                <select id="ef_respiratorio" class="form-control" required>
+                  <option value="Buen pasaje de murmullo vesicular bilateral (MV conservado)" selected>Buen pasaje de murmullo vesicular bilateral (MV conservado)</option>
+                  <option value="Broncorrea profusa / Crepitantes bilaterales">Broncorrea profusa / Crepitantes bilaterales</option>
+                  <option value="Sibilancias / Broncoespasmo difuso">Sibilancias / Broncoespasmo difuso</option>
+                  <option value="Roncantes y subcrepitantes">Roncantes y subcrepitantes</option>
+                  <option value="Disminución o abolición del MV (hipoventilación)">Disminución o abolición del MV (hipoventilación)</option>
+                  <option value="Patrón respiratorio Kussmaul / Acidótico">Patrón respiratorio Kussmaul / Acidótico</option>
+                  <option value="Patrón atáxico / Depresión respiratoria">Patrón atáxico / Depresión respiratoria</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Detalle Cardiorrespiratorio</label>
+                <input type="text" id="ef_cardiorresp_detalle" class="form-control" placeholder="Ruidos sobreagregados, tirajes subcostales, estridor laríngeo, secreciones respiratorias...">
+              </div>
+            </div>
+          </div>
+
+          <!-- E. Abdomen y Aparato Gastrointestinal -->
+          <div class="panel" style="margin-bottom:14px">
+            <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
+              🩺 E. Abdomen y Aparato Gastrointestinal
+            </h3>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+              <div class="form-group">
+                <label class="required">Palpación Abdominal</label>
+                <select id="ef_abdomen_palpacion" class="form-control" required>
+                  <option value="Blando, depresible, no doloroso a la palpación" selected>Blando, depresible, no doloroso a la palpación</option>
+                  <option value="Dolor difuso a la palpación sin peritonismo">Dolor difuso a la palpación sin peritonismo</option>
+                  <option value="Dolor en epigastrio / Hipocondrio derecho">Dolor en epigastrio / Hipocondrio derecho</option>
+                  <option value="Defensa muscular voluntaria">Defensa muscular voluntaria</option>
+                  <option value="Abdomen en tabla / Peritonismo (Blumberg (+))">Abdomen en tabla / Peritonismo (Blumberg (+))</option>
+                  <option value="Distendido / Timpánico">Distendido / Timpánico</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="required">Ruidos Hidroaéreos (RHA)</label>
+                <select id="ef_abdomen_rha" class="form-control" required>
+                  <option value="RHA presentes normoactivos" selected>RHA presentes normoactivos</option>
+                  <option value="RHA aumentados / Borborigmos (hiperperistaltismo)">RHA aumentados / Borborigmos (hiperperistaltismo)</option>
+                  <option value="RHA disminuidos / Hipoactivos">RHA disminuidos / Hipoactivos</option>
+                  <option value="RHA ausentes / Silencio abdominal (íleo paralítico)">RHA ausentes / Silencio abdominal (íleo paralítico)</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label>Detalle Abdominal</label>
+                <input type="text" id="ef_abdomen_detalle" class="form-control" placeholder="Hepatomegalia, contractura, dolor espontáneo, vómitos con restos hemáticos/tóxicos...">
+              </div>
+            </div>
+          </div>
+
+          <!-- F. Examen Neurológico y Neuromuscular -->
           <div class="panel">
             <h3 style="color:var(--ic-navy);margin-top:0;margin-bottom:12px;font-size:15px">
-              🧠 Examen Neurológico y Pupilar Especializado
+              🧠 F. Examen Neurológico, Escala Glasgow y Neuromuscular
             </h3>
             <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
               <div class="form-group">
                 <label class="required">Glasgow Ocular (1-4)</label>
                 <select id="gcs_ocular" class="form-control" required>
-                  <option value="4">4 - Espontánea</option>
+                  <option value="4" selected>4 - Espontánea</option>
                   <option value="3">3 - Al llamado</option>
                   <option value="2">2 - Al dolor</option>
                   <option value="1">1 - Sin respuesta</option>
@@ -1342,7 +1548,7 @@
               <div class="form-group">
                 <label class="required">Glasgow Verbal (1-5)</label>
                 <select id="gcs_verbal" class="form-control" required>
-                  <option value="5">5 - Orientado</option>
+                  <option value="5" selected>5 - Orientado</option>
                   <option value="4">4 - Confuso</option>
                   <option value="3">3 - Inapropiado</option>
                   <option value="2">2 - Incomprensible</option>
@@ -1352,7 +1558,7 @@
               <div class="form-group">
                 <label class="required">Glasgow Motor (1-6)</label>
                 <select id="gcs_motor" class="form-control" required>
-                  <option value="6">6 - Obedece</option>
+                  <option value="6" selected>6 - Obedece</option>
                   <option value="5">5 - Localiza dolor</option>
                   <option value="4">4 - Retira</option>
                   <option value="3">3 - Flexión anormal</option>
@@ -1365,27 +1571,19 @@
                 <input type="text" id="gcs_total" class="form-control" readonly style="font-weight:800;background:var(--ic-light)">
               </div>
               <div class="form-group">
-                <label class="required">Diámetro Pupilar</label>
-                <select id="pupilas_diametro" class="form-control" required>
-                  <option value="Normal (2 a 4 mm)">Normal (2 a 4 mm)</option>
-                  <option value="Puntiformes / Miosis (< 2 mm)">Puntiformes / Miosis (&lt; 2 mm)</option>
-                  <option value="Midriasis (> 4 mm)">Midriasis (&gt; 4 mm)</option>
-                  <option value="Anisocoria">Anisocoria</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="required">Fotorreactividad</label>
-                <select id="pupilas_reactividad" class="form-control" required>
-                  <option value="Reactiva bilateral">Reactiva bilateral</option>
-                  <option value="Lenta">Lenta</option>
-                  <option value="Arreactiva bilateral">Arreactiva bilateral</option>
-                  <option value="Asimétrica">Asimétrica</option>
+                <label class="required">Tono Muscular y Movimientos</label>
+                <select id="ef_neuromuscular_tono" class="form-control" required>
+                  <option value="Tono muscular y trofismo normales" selected>Tono muscular y trofismo normales</option>
+                  <option value="Hipertonía / Rigidez muscular generalizada">Hipertonía / Rigidez muscular generalizada</option>
+                  <option value="Hipotonía muscular / Flacidez">Hipotonía muscular / Flacidez</option>
+                  <option value="Temblores en extremidades">Temblores en extremidades</option>
+                  <option value="Clonus / Mioclonías">Clonus / Mioclonías</option>
                 </select>
               </div>
               <div class="form-group">
                 <label class="required">Fasciculaciones Musculares</label>
                 <select id="neurologico_fasciculaciones" class="form-control" required>
-                  <option value="Ausentes">Ausentes</option>
+                  <option value="Ausentes" selected>Ausentes</option>
                   <option value="Localizadas (cara/lengua)">Localizadas (cara/lengua)</option>
                   <option value="Generalizadas intermitentes">Generalizadas intermitentes</option>
                   <option value="Generalizadas continuas">Generalizadas continuas</option>
@@ -1394,13 +1592,22 @@
               <div class="form-group">
                 <label class="required">Convulsiones / Crisis</label>
                 <select id="neurologico_convulsiones" class="form-control" required>
-                  <option value="Ausentes">Ausentes</option>
+                  <option value="Ausentes" selected>Ausentes</option>
                   <option value="Crisis única autolimitada">Crisis única autolimitada</option>
                   <option value="Crisis repetidas / Estatus">Crisis repetidas / Estatus</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label class="required">Signos Meníngeos y Reflejos</label>
+                <select id="ef_signos_meningeos" class="form-control" required>
+                  <option value="Signos meníngeos ausentes, ROT normales" selected>Signos meníngeos ausentes, ROT normales</option>
+                  <option value="Rigidez de nuca / Signos meníngeos (+)">Rigidez de nuca / Signos meníngeos (+)</option>
+                  <option value="Hiperreflexia osteotendinosa (ROT aumentados)">Hiperreflexia osteotendinosa (ROT aumentados)</option>
+                  <option value="Hiporreflexia / Arreflexia osteotendinosa">Hiporreflexia / Arreflexia osteotendinosa</option>
+                </select>
+              </div>
               <div class="form-group" style="grid-column:1/-1">
-                <label>Detalle del Examen Neurológico</label>
+                <label>Detalle del Examen Neurológico y Neuromuscular</label>
                 <textarea id="examen_neurologico_detalle" class="form-control" placeholder="Tono muscular, clonus, reflejos osteotendinosos, signos meníngeos, respuesta tras administración de antídotos..."></textarea>
               </div>
             </div>
@@ -1409,10 +1616,10 @@
           <!-- Stepper Navegación Sección 5 -->
           <div class="stepper-nav-bar">
             <button type="button" class="btn btn-outline btn-stepper btn-prev-tab">
-              ← Sección anterior
+              ← 4. Soporte Vital
             </button>
             <button type="button" class="btn btn-primary btn-stepper btn-next-tab">
-              Sección siguiente →
+              6. Escalas PSS y POP →
             </button>
           </div>
         </div>
@@ -1883,7 +2090,7 @@ const SECCIONES_CLINICAS = [
   { id: "tab-paciente", nombre: "2. Paciente y Filiación" },
   { id: "tab-exposicion", nombre: "3. Exposición Aguda" },
   { id: "tab-soporte", nombre: "4. Soporte Vital" },
-  { id: "tab-neurologico", nombre: "5. Examen Neurológico" },
+  { id: "tab-neurologico", nombre: "5. Examen Físico y Exploración por Sistemas" },
   { id: "tab-escalas", nombre: "6. Escalas PSS, POP y SAD PERSONS" },
   { id: "tab-laboratorio", nombre: "7. Laboratorio y Auxiliares" },
   { id: "tab-diagnostico", nombre: "8. Diagnóstico CIE-10 y Plan" },
@@ -1920,26 +2127,40 @@ function sincronizarMedicosReactivo() {
       console.warn("Error al sincronizar Dr. Gerson Vilca:", err);
     }
 
-    // Actualizar selector de médico evaluador / interconsultor
+    let sesionActiva = null;
+    if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+      sesionActiva = Autenticacion.obtenerSesionActual();
+    }
+    if (!sesionActiva) {
+      try {
+        const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+        if (rawSes) sesionActiva = JSON.parse(rawSes);
+      } catch(e) {}
+    }
+    const nombreLogueado = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
+
+    // Poblar el nuevo <select> de Médico Solicitante
+    const selSolicitanteIc = document.getElementById("medico_solicitante");
+    if (selSolicitanteIc && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+      const valPrev = selSolicitanteIc.value;
+      selSolicitanteIc.innerHTML = '<option value="">Seleccione...</option>' + medicos.map(m => {
+        const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
+        const txt = cmpRne ? (m.nombreCompleto + " (" + cmpRne + ")") : m.nombreCompleto;
+        return '<option value="' + txt + '">' + txt + '</option>';
+      }).join("");
+      if (valPrev) selSolicitanteIc.value = valPrev;
+    }
+
+    // Auto-seleccionar al médico logueado en el selector de Médico Evaluador CIAT
     if (typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-      MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
+      MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador", nombreLogueado);
       if (document.getElementById("medico_interconsultor")) {
-        MotorAlmacenamiento.poblarSelectorMedicos("medico_interconsultor");
+        MotorAlmacenamiento.poblarSelectorMedicos("medico_interconsultor", nombreLogueado);
       }
       if (document.getElementById("medico_tratante") && document.getElementById("medico_tratante").tagName === "SELECT") {
         MotorAlmacenamiento.poblarSelectorMedicos("medico_tratante");
       }
-    }
-
-    // Actualizar datalist para médicos solicitantes (tratantes)
-    const dlTratantes = document.getElementById("lista_medicos_solicitantes");
-    if (dlTratantes && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
-      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
-      dlTratantes.innerHTML = medicos.map(m => {
-        const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
-        const label = cmpRne ? `${m.nombreCompleto} (${cmpRne})` : m.nombreCompleto;
-        return `<option value="${label}">${label}</option>`;
-      }).join("");
     }
   }
 }
@@ -3032,6 +3253,28 @@ function cargarCasoDemostrativo(){
   document.getElementById("pupilas_diametro").value = "Puntiformes / Miosis (< 2 mm)";
   document.getElementById("pupilas_reactividad").value = "Lenta";
   document.getElementById("neurologico_fasciculaciones").value = "Generalizadas continuas";
+  if(document.getElementById("neurologico_convulsiones")) document.getElementById("neurologico_convulsiones").value = "Ausentes";
+
+  // Examen Físico por Sistemas demostrativo (Síndrome Colinérgico Severo)
+  if(document.getElementById("ef_estado_general")) document.getElementById("ef_estado_general").value = "Estado crítico / Inestable";
+  if(document.getElementById("ef_hidratacion")) document.getElementById("ef_hidratacion").value = "Adecuada hidratación (BHE)";
+  if(document.getElementById("ef_nutricion")) document.getElementById("ef_nutricion").value = "Adecuado estado nutricional (BEN)";
+  if(document.getElementById("ef_general_obs")) document.getElementById("ef_general_obs").value = "Paciente en estado crítico, bajo sedación en IOT, marcada diaforesis fría y palidez mucocutánea.";
+  if(document.getElementById("ef_piel_color_temp")) document.getElementById("ef_piel_color_temp").value = "Pálida, fría, diaforética";
+  if(document.getElementById("ef_piel_lesiones")) document.getElementById("ef_piel_lesiones").value = "Diaforesis profusa / Ropa impregnada";
+  if(document.getElementById("ef_piel_detalle")) document.getElementById("ef_piel_detalle").value = "Sudoración fría profusa y generalizada, extremidades distales frías, sin huellas de picaduras ni flictenas.";
+  if(document.getElementById("ef_conjuntivas")) document.getElementById("ef_conjuntivas").value = "Normocoloreadas, húmedas";
+  if(document.getElementById("ef_mucosa_oral")) document.getElementById("ef_mucosa_oral").value = "Sialorrea profusa / Salivación excesiva";
+  if(document.getElementById("ef_cuello")) document.getElementById("ef_cuello").value = "Tubo endotraqueal fijado a 22 cm de arcada dental, sin adenopatías, no rigidez.";
+  if(document.getElementById("ef_cardiaco")) document.getElementById("ef_cardiaco").value = "Bradicardia sinusal marcada";
+  if(document.getElementById("ef_respiratorio")) document.getElementById("ef_respiratorio").value = "Broncorrea profusa / Crepitantes bilaterales";
+  if(document.getElementById("ef_cardiorresp_detalle")) document.getElementById("ef_cardiorresp_detalle").value = "Abundante secreción bronquial espumosa aspirada por TET, subcrepitantes y crepitantes difusos bilaterales.";
+  if(document.getElementById("ef_abdomen_palpacion")) document.getElementById("ef_abdomen_palpacion").value = "Blando, depresible, no doloroso a la palpación";
+  if(document.getElementById("ef_abdomen_rha")) document.getElementById("ef_abdomen_rha").value = "RHA aumentados / Borborigmos (hiperperistaltismo)";
+  if(document.getElementById("ef_abdomen_detalle")) document.getElementById("ef_abdomen_detalle").value = "Sin megalias ni peritonismo, hiperperistaltismo marcado acorde a toxidrome colinérgico.";
+  if(document.getElementById("ef_neuromuscular_tono")) document.getElementById("ef_neuromuscular_tono").value = "Hipertonía / Rigidez muscular generalizada";
+  if(document.getElementById("ef_signos_meningeos")) document.getElementById("ef_signos_meningeos").value = "Signos meníngeos ausentes, ROT normales";
+  if(document.getElementById("examen_neurologico_detalle")) document.getElementById("examen_neurologico_detalle").value = "Fasciculaciones musculares generalizadas difusas predominantemente en cara, lengua y extremidades. Respuesta pupilar perezosa al estímulo luminoso.";
 
   // PSS demostrativo
   pssValues["respiratorio"] = 3;
@@ -3156,6 +3399,18 @@ function compilarRegistroDesdeFormulario(){
   const id = document.getElementById("case_id").value || ("HNCH-IC-" + Date.now());
   const regDate = document.getElementById("fecha_hora_registro").value || new Date().toISOString();
 
+  let sesionActiva = null;
+  if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+    sesionActiva = Autenticacion.obtenerSesionActual();
+  }
+  if (!sesionActiva) {
+    try {
+      const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+      if (raw) sesionActiva = JSON.parse(raw);
+    } catch(e) {}
+  }
+  const nombreLogueado = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
+
   return {
     case_id: id,
     // MODALIDAD UNIFICADA FORMAL:
@@ -3170,7 +3425,7 @@ function compilarRegistroDesdeFormulario(){
     fecha_hora_solicitud: document.getElementById("fecha_hora_solicitud")?.value || "",
     fecha_hora_interconsulta: document.getElementById("fecha_hora_interconsulta")?.value || "",
     tiempo_respuesta_min: document.getElementById("tiempo_respuesta_min")?.value || "",
-    medico_evaluador: document.getElementById("medico_evaluador")?.value || "Dr. Moisés Torres Maure",
+    medico_evaluador: document.getElementById("medico_evaluador")?.value || nombreLogueado || "Dr. Gerson Vilca Ayllon",
     motivo_interconsulta: document.getElementById("motivo_interconsulta")?.value || "",
 
     numero_documento: document.getElementById("numero_documento")?.value || "",
@@ -3220,14 +3475,38 @@ function compilarRegistroDesdeFormulario(){
     paciente_critico: document.getElementById("paciente_critico")?.value || "No",
     diuresis_horaria: document.getElementById("diuresis_horaria")?.value || "",
 
+    // Examen Físico General y por Sistemas
+    ef_estado_general: document.getElementById("ef_estado_general")?.value || "Regular estado general (REG)",
+    ef_hidratacion: document.getElementById("ef_hidratacion")?.value || "Adecuada hidratación (BHE)",
+    ef_nutricion: document.getElementById("ef_nutricion")?.value || "Adecuado estado nutricional (BEN)",
+    ef_general_obs: document.getElementById("ef_general_obs")?.value || "",
+
+    ef_piel_color_temp: document.getElementById("ef_piel_color_temp")?.value || "Sonrosada, tibia, elástica",
+    ef_piel_lesiones: document.getElementById("ef_piel_lesiones")?.value || "Sin lesiones dérmicas evidentes",
+    ef_piel_detalle: document.getElementById("ef_piel_detalle")?.value || "",
+
+    ef_conjuntivas: document.getElementById("ef_conjuntivas")?.value || "Normocoloreadas, húmedas",
+    ef_mucosa_oral: document.getElementById("ef_mucosa_oral")?.value || "Húmeda, normocoloreada, sin sialorrea",
+    ef_cuello: document.getElementById("ef_cuello")?.value || "",
+
+    ef_cardiaco: document.getElementById("ef_cardiaco")?.value || "Rítmicos, normofonéticos, sin soplos",
+    ef_respiratorio: document.getElementById("ef_respiratorio")?.value || "Buen pasaje de murmullo vesicular bilateral (MV conservado)",
+    ef_cardiorresp_detalle: document.getElementById("ef_cardiorresp_detalle")?.value || "",
+
+    ef_abdomen_palpacion: document.getElementById("ef_abdomen_palpacion")?.value || "Blando, depresible, no doloroso a la palpación",
+    ef_abdomen_rha: document.getElementById("ef_abdomen_rha")?.value || "RHA presentes normoactivos",
+    ef_abdomen_detalle: document.getElementById("ef_abdomen_detalle")?.value || "",
+
     gcs_ocular: document.getElementById("gcs_ocular")?.value || "4",
     gcs_verbal: document.getElementById("gcs_verbal")?.value || "5",
     gcs_motor: document.getElementById("gcs_motor")?.value || "6",
     gcs_total: document.getElementById("gcs_total")?.value || "15 / 15",
     pupilas_diametro: document.getElementById("pupilas_diametro")?.value || "Normal (2 a 4 mm)",
     pupilas_reactividad: document.getElementById("pupilas_reactividad")?.value || "Reactiva bilateral",
+    ef_neuromuscular_tono: document.getElementById("ef_neuromuscular_tono")?.value || "Tono muscular y trofismo normales",
     neurologico_fasciculaciones: document.getElementById("neurologico_fasciculaciones")?.value || "Ausentes",
     neurologico_convulsiones: document.getElementById("neurologico_convulsiones")?.value || "Ausentes",
+    ef_signos_meningeos: document.getElementById("ef_signos_meningeos")?.value || "Signos meníngeos ausentes, ROT normales",
     examen_neurologico_detalle: document.getElementById("examen_neurologico_detalle")?.value || "",
 
     pss_score: document.getElementById("pssScoreDisplay")?.textContent || "0",
@@ -3273,6 +3552,7 @@ function compilarRegistroDesdeFormulario(){
     interconsulta_psiquiatria: document.getElementById("interconsulta_psiquiatria")?.value || "No aplica"
   };
 }
+window.recopilarDatosFormulario = compilarRegistroDesdeFormulario;
 
 /* 10. Persistencia Unificada vía MotorAlmacenamiento (100% Autónoma en Navegador) */
 function guardarInterconsulta(generarPdf = false){
@@ -3339,7 +3619,16 @@ function guardarInterconsulta(generarPdf = false){
   updateMetrics();
 
   if(generarPdf){
-    imprimirDocumentoOficial(record);
+    const fechaTag = (record.fecha_hora_interconsulta || new Date().toISOString()).slice(0, 10).replace(/-/g, "");
+    const apellidoLimpio = (record.nombre_paciente || "PACIENTE").split(" ")[0].replace(/[^\w]/g, "");
+    const dniLimpio = record.numero_documento || record.dni_paciente || "S_D";
+    const nombreArchivo = `${fechaTag}_INFORME_IC_${dniLimpio}_${apellidoLimpio}.pdf`;
+    const htmlContenido = generarDocumentoHtmlImprimible(record);
+
+    if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarPdfMicroservicio === "function") {
+      MotorAlmacenamiento.generarPdfMicroservicio(htmlContenido, nombreArchivo, "Interconsulta/Generacion PDF Interconsulta/", false);
+    }
+    previsualizarInforme(record);
   } else {
     alert(`¡Interconsulta guardada y registrada con éxito en el navegador!\n\nCódigo: ${record.case_id}\nPaciente: ${record.nombre_paciente}\nCama: ${record.cama_ubicacion}\nModalidad: INTERCONSULTA`);
   }
@@ -3401,6 +3690,42 @@ function generarDocumentoHtmlImprimible(r){
   const sadScoreNum = parseInt(r.sad_score || 0, 10);
   const sadColor = sadScoreNum >= 5 ? '#b91c1c' : sadScoreNum >= 3 ? '#b45309' : '#15803d';
 
+  let sesionActiva = null;
+  if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+    sesionActiva = Autenticacion.obtenerSesionActual();
+  }
+  if (!sesionActiva) {
+    try {
+      const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+      if (raw) sesionActiva = JSON.parse(raw);
+    } catch(e) {}
+  }
+  const nombreLogueado = (sesionActiva && sesionActiva.nombre) ? sesionActiva.nombre : "Dr. Gerson Vilca Ayllon";
+  const evNomTarget = (r.medico_evaluador || nombreLogueado || "").toLowerCase();
+
+  // Búsqueda dinámica de credenciales del Médico Evaluador CIAT
+  let medCredenciales = "";
+  try {
+    if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+      const listaMeds = MotorAlmacenamiento.obtenerMedicosEvaluadores() || [];
+      const match = listaMeds.find(m => {
+        const full = (m.nombreCompleto || `${m.nombres || ''} ${m.apellidos || ''}`).toLowerCase();
+        return full && (evNomTarget.includes(full) || full.includes(evNomTarget) || (m.dni && evNomTarget.includes(m.dni)));
+      });
+      if (match) {
+        const parts = [];
+        if (match.cmp) parts.push(`CMP: ${match.cmp}`);
+        if (match.rne) parts.push(`RNE: ${match.rne}`);
+        medCredenciales = parts.join(" — ");
+      }
+    }
+  } catch(e) {
+    console.warn("Error al buscar credenciales del médico evaluador:", e);
+  }
+  if (medCredenciales && (r.medico_evaluador || nombreLogueado || "").includes("CMP")) {
+    medCredenciales = "";
+  }
+
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -3415,18 +3740,21 @@ function generarDocumentoHtmlImprimible(r){
   .g-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .g-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .val-b{font-weight:bold;color:#0f172a}
-  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;text-align:center;page-break-inside:avoid;break-inside:avoid}
+  .sig-grid{display:flex;justify-content:center;margin-top:40px;text-align:center;page-break-inside:avoid;break-inside:avoid}
   .sig-line{border-top:1px solid #000;padding-top:4px;font-size:9.5px}
 </style>
 </head>
 <body>
   <div class="header-box">
-    <div>
-      <h1 style="color:#17365d;font-size:15px;margin:0;text-transform:uppercase">HOSPITAL NACIONAL CAYETANO HEREDIA</h1>
-      <div style="color:#4b5563;font-size:10.5px">CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</div>
-      <div style="color:#17365d;font-size:10.5px;font-weight:bold">INFORME OFICIAL DE INTERCONSULTA HOSPITALARIA PRESENCIAL</div>
+    <div style="display:flex;align-items:center;">
+      <img src="../Logo_CIAT_HNCH.png" style="height: 52px; max-width: 80px; object-fit: contain; margin-right: 12px;" alt="Logo CIAT HNCH" onerror="this.style.display='none'">
+      <div>
+        <h1 style="color:#17365d;font-size:15px;margin:0;text-transform:uppercase;line-height:1.2">HOSPITAL NACIONAL CAYETANO HEREDIA</h1>
+        <div style="color:#4b5563;font-size:10.5px;font-weight:600">CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</div>
+        <div style="color:#17365d;font-size:10.5px;font-weight:bold">INFORME OFICIAL DE INTERCONSULTA HOSPITALARIA PRESENCIAL</div>
+      </div>
     </div>
-    <div style="text-align:right">
+    <div style="text-align:right;white-space:nowrap;">
       <div style="font-size:10px;color:#64748b">CÓDIGO: <b>${r.case_id || '—'}</b></div>
       <div style="font-size:10px;color:#64748b">FECHA: ${r.fecha_hora_interconsulta ? r.fecha_hora_interconsulta.replace("T"," ") : '—'}</div>
     </div>
@@ -3437,7 +3765,7 @@ function generarDocumentoHtmlImprimible(r){
     <div class="sec-b g-3">
       <div><b>SERVICIO SOLICITANTE:</b> <span class="val-b" style="color:#17365d">${r.servicio_solicitante || '—'}</span></div>
       <div><b>N° CAMA HOSPITALARIA:</b> <span class="val-b" style="color:#c62828;font-size:11.5px">${r.cama_ubicacion || '—'}</span></div>
-      <div><b>MÉDICO SOLICITANTE:</b> <span class="val-b">${r.medico_solicitante || '—'}</span></div>
+      <div><b>MÉDICO SOLICITANTE:</b> <span class="val-b">${r.medico_solicitante || "No especificado"}</span></div>
       <div><b>FECHA/HORA SOLICITUD:</b> ${r.fecha_hora_solicitud ? r.fecha_hora_solicitud.replace("T"," ") : '—'}</div>
       <div><b>FECHA/HORA EVALUACIÓN:</b> ${r.fecha_hora_interconsulta ? r.fecha_hora_interconsulta.replace("T"," ") : '—'}</div>
       <div><b>TIEMPO RESPUESTA:</b> <span class="val-b">${r.tiempo_respuesta_min || '—'}</span></div>
@@ -3499,22 +3827,99 @@ function generarDocumentoHtmlImprimible(r){
   </div>
 
   <div class="sec-box">
-    <div class="sec-h">IV. SOPORTE VITAL Y EXAMEN NEUROLÓGICO</div>
+    <div class="sec-h">IV. SOPORTE VITAL Y MONITOREO HEMODINÁMICO</div>
     <div class="sec-b g-3">
       <div><b>VÍA AÉREA:</b> ${r.soporte_via_aerea || '—'}</div>
       <div><b>VENTILACIÓN:</b> ${r.soporte_ventilatorio || '—'}</div>
-      <div><b>VASOPRESORES:</b> ${r.soporte_hemodinamico || '—'} (${r.dosis_vasopresor || '0'})</div>
+      <div><b>VASOPRESORES:</b> ${r.soporte_hemodinamico || '—'} ${r.dosis_vasopresor ? `(${r.dosis_vasopresor})` : ''}</div>
       <div><b>PA / PAM:</b> ${r.pas || '—'}/${r.pad || '—'} mmHg</div>
       <div><b>FC / FR:</b> ${r.fc || '—'} lpm / ${r.fr || '—'} rpm</div>
       <div><b>SpO2 / T°:</b> ${r.spo2 || '—'}% / ${r.temperatura || '—'} °C</div>
-      <div><b>GLASGOW TOTAL:</b> <span class="val-b">${r.gcs_total || '—'}</span></div>
-      <div><b>PUPILAS:</b> ${r.pupilas_diametro || '—'} (${r.pupilas_reactividad || '—'})</div>
-      <div><b>FASCICULACIONES:</b> ${r.neurologico_fasciculaciones || 'Ausentes'}</div>
+      <div><b>PACIENTE CRÍTICO:</b> ${r.paciente_critico || 'No'}</div>
+      <div><b>DIURESIS ESTIMADA:</b> ${r.diuresis_horaria || '—'}</div>
     </div>
   </div>
 
   <div class="sec-box">
-    <div class="sec-h">V. ESCALAS TOXICOLÓGICAS (PSS, POP Y SAD PERSONS)</div>
+    <div class="sec-h">V. EXPLORACIÓN FÍSICA Y EXAMEN POR APARATOS Y SISTEMAS</div>
+    <div class="sec-b">
+      <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
+        <tr style="background:#f1f5f9;">
+          <th colspan="3" style="padding:2.5px 5px;text-align:left;font-weight:bold;color:#17365d;border:1px solid #cbd5e1;">A. EXAMEN FÍSICO GENERAL:</th>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Estado General:</b> ${r.ef_estado_general || 'Regular estado general (REG)'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Hidratación:</b> ${r.ef_hidratacion || 'Adecuada hidratación (BHE)'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Nutrición:</b> ${r.ef_nutricion || 'Adecuado estado nutricional (BEN)'}</td>
+        </tr>
+        ${r.ef_general_obs ? `<tr><td colspan="3" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Obs. General:</b> ${r.ef_general_obs}</td></tr>` : ''}
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
+        <tr style="background:#f1f5f9;">
+          <th colspan="2" style="padding:2.5px 5px;text-align:left;font-weight:bold;color:#17365d;border:1px solid #cbd5e1;">B. PIEL, MUCOSAS Y FANERAS (TOXICOLOGÍA DÉRMICA / MORDEDURAS / PICADURAS):</th>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:50%"><b>Coloración y Temperatura:</b> ${r.ef_piel_color_temp || 'Sonrosada, tibia, elástica'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:50%"><b>Lesiones Dérmicas:</b> ${r.ef_piel_lesiones || 'Sin lesiones evidentes'}</td>
+        </tr>
+        ${r.ef_piel_detalle ? `<tr><td colspan="2" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Detalle Dérmico / Mordedura:</b> ${r.ef_piel_detalle}</td></tr>` : ''}
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
+        <tr style="background:#f1f5f9;">
+          <th colspan="3" style="padding:2.5px 5px;text-align:left;font-weight:bold;color:#17365d;border:1px solid #cbd5e1;">C. CABEZA Y CUELLO:</th>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Pupilas:</b> ${r.pupilas_diametro || 'Normal (2 a 4 mm)'} (${r.pupilas_reactividad || 'Reactiva bilateral'})</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Conjuntivas:</b> ${r.ef_conjuntivas || 'Normocoloreadas, húmedas'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Mucosa Oral / Salivación:</b> ${r.ef_mucosa_oral || 'Húmeda, sin sialorrea'}</td>
+        </tr>
+        ${r.ef_cuello ? `<tr><td colspan="3" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Cuello:</b> ${r.ef_cuello}</td></tr>` : ''}
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
+        <tr style="background:#f1f5f9;">
+          <th colspan="2" style="padding:2.5px 5px;text-align:left;font-weight:bold;color:#17365d;border:1px solid #cbd5e1;">D. APARATO CARDIORRESPIRATORIO:</th>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:50%"><b>Ruidos Cardíacos:</b> ${r.ef_cardiaco || 'Rítmicos, normofonéticos, sin soplos'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:50%"><b>Campos Pulmonares:</b> ${r.ef_respiratorio || 'Buen pasaje de MV bilateral'}</td>
+        </tr>
+        ${r.ef_cardiorresp_detalle ? `<tr><td colspan="2" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Detalle Cardiorrespiratorio:</b> ${r.ef_cardiorresp_detalle}</td></tr>` : ''}
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
+        <tr style="background:#f1f5f9;">
+          <th colspan="2" style="padding:2.5px 5px;text-align:left;font-weight:bold;color:#17365d;border:1px solid #cbd5e1;">E. ABDOMEN Y APARATO GASTROINTESTINAL:</th>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:50%"><b>Palpación Abdominal:</b> ${r.ef_abdomen_palpacion || 'Blando, depresible, no doloroso'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:50%"><b>Ruidos Hidroaéreos (RHA):</b> ${r.ef_abdomen_rha || 'Presentes normoactivos'}</td>
+        </tr>
+        ${r.ef_abdomen_detalle ? `<tr><td colspan="2" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Detalle Abdominal:</b> ${r.ef_abdomen_detalle}</td></tr>` : ''}
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:9px;border:1px solid #cbd5e1;">
+        <tr style="background:#f1f5f9;">
+          <th colspan="3" style="padding:2.5px 5px;text-align:left;font-weight:bold;color:#17365d;border:1px solid #cbd5e1;">F. EXAMEN NEUROLÓGICO Y NEUROMUSCULAR:</th>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Glasgow Total:</b> <span class="val-b">${r.gcs_total || '15 / 15'}</span></td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Tono Muscular:</b> ${r.ef_neuromuscular_tono || 'Tono y trofismo normales'}</td>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;width:33.3%"><b>Fasciculaciones:</b> ${r.neurologico_fasciculaciones || 'Ausentes'}</td>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Convulsiones:</b> ${r.neurologico_convulsiones || 'Ausentes'}</td>
+          <td colspan="2" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Signos Meníngeos / Reflejos:</b> ${r.ef_signos_meningeos || 'Signos meníngeos ausentes, ROT normales'}</td>
+        </tr>
+        ${r.examen_neurologico_detalle ? `<tr><td colspan="3" style="padding:2.5px 5px;border:1px solid #cbd5e1;"><b>Detalle Neurológico:</b> ${r.examen_neurologico_detalle}</td></tr>` : ''}
+      </table>
+    </div>
+  </div>
+
+  <div class="sec-box">
+    <div class="sec-h">VI. ESCALAS TOXICOLÓGICAS (PSS, POP Y SAD PERSONS)</div>
     <div class="sec-b">
       <div class="g-3" style="margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #cbd5e1;">
         <div><b>PSS GLOBAL:</b> <span class="val-b" style="color:${parseInt(r.pss_score,10)>=3?'#b91c1c':'#17365d'};font-size:11px">Grado ${r.pss_score || 0} (${parseInt(r.pss_score,10)===0?'Ninguno':parseInt(r.pss_score,10)===1?'Menor':parseInt(r.pss_score,10)===2?'Moderado':parseInt(r.pss_score,10)===3?'Severo / Grave':'Fatal'})</span></div>
@@ -3542,7 +3947,7 @@ function generarDocumentoHtmlImprimible(r){
   </div>
 
   <div class="sec-box">
-    <div class="sec-h">VI. EXÁMENES DE LABORATORIO Y TOXICOLÓGICOS</div>
+    <div class="sec-h">VII. EXÁMENES DE LABORATORIO Y TOXICOLÓGICOS</div>
     <div class="sec-b">
       <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:6px;border:1px solid #cbd5e1;">
         <tr style="background:#f1f5f9;">
@@ -3569,7 +3974,7 @@ function generarDocumentoHtmlImprimible(r){
   </div>
 
   <div class="sec-box">
-    <div class="sec-h">VII. DIAGNÓSTICOS CIE-10 ASISTIDOS</div>
+    <div class="sec-h">VIII. DIAGNÓSTICOS CIE-10 ASISTIDOS</div>
     <div class="sec-b">
       <div><b>1. DIAGNÓSTICO PRINCIPAL:</b> [${r.cie10_1 || '—'}] ${r.diagnostico_1 || '—'} — <i>${r.certeza_dx_1 || 'Confirmado'}</i></div>
       ${r.diagnostico_2 ? `<div><b>2. SEGUNDO DIAGNÓSTICO:</b> [${r.cie10_2 || '—'}] ${r.diagnostico_2} — <i>${r.certeza_dx_2 || 'Probable'}</i></div>` : ''}
@@ -3577,7 +3982,7 @@ function generarDocumentoHtmlImprimible(r){
   </div>
 
   <div class="sec-box">
-    <div class="sec-h">VIII. ANÁLISIS TOXICOLÓGICO Y PLAN</div>
+    <div class="sec-h">IX. ANÁLISIS TOXICOLÓGICO Y PLAN</div>
     <div class="sec-b">
       <b>ANÁLISIS CLÍNICO:</b><br>${(r.analisis_toxicologico || '—').replace(/\n/g,"<br>")}<br><br>
       <b>PLAN Y SUGERENCIAS TOXICOLÓGICAS:</b><br>${(r.plan_sugerencias || '—').replace(/\n/g,"<br>")}<br><br>
@@ -3586,19 +3991,12 @@ function generarDocumentoHtmlImprimible(r){
   </div>
 
   <div class="sig-grid">
-    <div>
+    <div style="width:340px;">
       <div style="height: 60px;"></div>
       <div class="sig-line">
-        <b>${r.medico_evaluador || 'Médico Evaluador Especialista'}</b><br>
-        Médico Evaluador Especialista CIAT — HNCH
-      </div>
-    </div>
-    <div>
-      <div style="height: 60px;"></div>
-      <div class="sig-line">
-        <b>Dr. Moisés Torres Maure</b><br>
-        CMP: 34120 — RNE: 18940<br>
-        Jefe del CIAT — Hospital Nacional Cayetano Heredia
+        <b>${r.medico_evaluador || nombreLogueado}</b> ${medCredenciales ? "(" + medCredenciales + ")" : ""}<br>
+        Médico Evaluador<br>
+        Unidad de Toxicología
       </div>
     </div>
   </div>
@@ -3606,8 +4004,8 @@ function generarDocumentoHtmlImprimible(r){
 </html>`;
 }
 
-function previsualizarInforme(){
-  const record = compilarRegistroDesdeFormulario();
+function previsualizarInforme(rec){
+  const record = rec || compilarRegistroDesdeFormulario();
   if(!record) return;
   const html = generarDocumentoHtmlImprimible(record);
   const body = document.getElementById("modalPreviewBody");
@@ -3701,8 +4099,19 @@ document.getElementById("tablaFiltroServicio")?.addEventListener("change", loadC
 
 window.cargarCasoParaEditar = function(caseId){
   const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
-  const r = casos.find(c => c.case_id === caseId);
+  const r = (typeof caseId === "object" && caseId !== null) ? caseId : casos.find(c => c.case_id === caseId);
   if(!r) return;
+
+  let sesionActiva = null;
+  if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+    sesionActiva = Autenticacion.obtenerSesionActual();
+  }
+  if (!sesionActiva) {
+    try {
+      const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+      if (rawSes) sesionActiva = JSON.parse(rawSes);
+    } catch(e) {}
+  }
 
   document.getElementById("case_id").value = r.case_id || "";
   document.getElementById("fecha_hora_registro").value = r.fecha_hora_registro || "";
@@ -3711,11 +4120,21 @@ window.cargarCasoParaEditar = function(caseId){
   if(document.getElementById("fecha_hora_generacion_pdf")) document.getElementById("fecha_hora_generacion_pdf").value = r.fecha_hora_generacion_pdf || "";
   document.getElementById("servicio_solicitante").value = r.servicio_solicitante || "";
   document.getElementById("cama_ubicacion").value = r.cama_ubicacion || "";
-  document.getElementById("medico_solicitante").value = r.medico_solicitante || "";
+  const selMedSol = document.getElementById("medico_solicitante");
+  if (selMedSol) {
+    selMedSol.value = r.medico_solicitante || "";
+    if (r.medico_solicitante && selMedSol.value !== r.medico_solicitante) {
+      const opt = document.createElement("option");
+      opt.value = r.medico_solicitante;
+      opt.textContent = r.medico_solicitante;
+      selMedSol.appendChild(opt);
+      selMedSol.value = r.medico_solicitante;
+    }
+  }
   document.getElementById("fecha_hora_solicitud").value = r.fecha_hora_solicitud || "";
   document.getElementById("fecha_hora_interconsulta").value = r.fecha_hora_interconsulta || "";
   document.getElementById("tiempo_respuesta_min").value = r.tiempo_respuesta_min || "";
-  document.getElementById("medico_evaluador").value = r.medico_evaluador || "Dr. Moisés Torres Maure";
+  document.getElementById("medico_evaluador").value = r.medico_evaluador || (sesionActiva?.nombre) || "";
   document.getElementById("motivo_interconsulta").value = r.motivo_interconsulta || "";
 
   document.getElementById("numero_documento").value = r.numero_documento || "";
@@ -3762,10 +4181,38 @@ window.cargarCasoParaEditar = function(caseId){
   document.getElementById("temperatura").value = r.temperatura || "";
   document.getElementById("paciente_critico").value = r.paciente_critico || "No";
 
+  // Examen Físico General y por Sistemas
+  if(document.getElementById("ef_estado_general")) document.getElementById("ef_estado_general").value = r.ef_estado_general || "Regular estado general (REG)";
+  if(document.getElementById("ef_hidratacion")) document.getElementById("ef_hidratacion").value = r.ef_hidratacion || "Adecuada hidratación (BHE)";
+  if(document.getElementById("ef_nutricion")) document.getElementById("ef_nutricion").value = r.ef_nutricion || "Adecuado estado nutricional (BEN)";
+  if(document.getElementById("ef_general_obs")) document.getElementById("ef_general_obs").value = r.ef_general_obs || "";
+
+  if(document.getElementById("ef_piel_color_temp")) document.getElementById("ef_piel_color_temp").value = r.ef_piel_color_temp || "Sonrosada, tibia, elástica";
+  if(document.getElementById("ef_piel_lesiones")) document.getElementById("ef_piel_lesiones").value = r.ef_piel_lesiones || "Sin lesiones dérmicas evidentes";
+  if(document.getElementById("ef_piel_detalle")) document.getElementById("ef_piel_detalle").value = r.ef_piel_detalle || "";
+
+  if(document.getElementById("ef_conjuntivas")) document.getElementById("ef_conjuntivas").value = r.ef_conjuntivas || "Normocoloreadas, húmedas";
+  if(document.getElementById("ef_mucosa_oral")) document.getElementById("ef_mucosa_oral").value = r.ef_mucosa_oral || "Húmeda, normocoloreada, sin sialorrea";
+  if(document.getElementById("ef_cuello")) document.getElementById("ef_cuello").value = r.ef_cuello || "";
+
+  if(document.getElementById("ef_cardiaco")) document.getElementById("ef_cardiaco").value = r.ef_cardiaco || "Rítmicos, normofonéticos, sin soplos";
+  if(document.getElementById("ef_respiratorio")) document.getElementById("ef_respiratorio").value = r.ef_respiratorio || "Buen pasaje de murmullo vesicular bilateral (MV conservado)";
+  if(document.getElementById("ef_cardiorresp_detalle")) document.getElementById("ef_cardiorresp_detalle").value = r.ef_cardiorresp_detalle || "";
+
+  if(document.getElementById("ef_abdomen_palpacion")) document.getElementById("ef_abdomen_palpacion").value = r.ef_abdomen_palpacion || "Blando, depresible, no doloroso a la palpación";
+  if(document.getElementById("ef_abdomen_rha")) document.getElementById("ef_abdomen_rha").value = r.ef_abdomen_rha || "RHA presentes normoactivos";
+  if(document.getElementById("ef_abdomen_detalle")) document.getElementById("ef_abdomen_detalle").value = r.ef_abdomen_detalle || "";
+
+  if(document.getElementById("gcs_ocular") && r.gcs_ocular) document.getElementById("gcs_ocular").value = r.gcs_ocular;
+  if(document.getElementById("gcs_verbal") && r.gcs_verbal) document.getElementById("gcs_verbal").value = r.gcs_verbal;
+  if(document.getElementById("gcs_motor") && r.gcs_motor) document.getElementById("gcs_motor").value = r.gcs_motor;
   document.getElementById("gcs_total").value = r.gcs_total || "15 / 15";
   document.getElementById("pupilas_diametro").value = r.pupilas_diametro || "Normal (2 a 4 mm)";
   document.getElementById("pupilas_reactividad").value = r.pupilas_reactividad || "Reactiva bilateral";
+  if(document.getElementById("ef_neuromuscular_tono")) document.getElementById("ef_neuromuscular_tono").value = r.ef_neuromuscular_tono || "Tono muscular y trofismo normales";
   document.getElementById("neurologico_fasciculaciones").value = r.neurologico_fasciculaciones || "Ausentes";
+  if(document.getElementById("neurologico_convulsiones")) document.getElementById("neurologico_convulsiones").value = r.neurologico_convulsiones || "Ausentes";
+  if(document.getElementById("ef_signos_meningeos")) document.getElementById("ef_signos_meningeos").value = r.ef_signos_meningeos || "Signos meníngeos ausentes, ROT normales";
   document.getElementById("examen_neurologico_detalle").value = r.examen_neurologico_detalle || "";
 
   if(r.pss_values) pssValues = Object.assign({}, r.pss_values);
@@ -3822,6 +4269,22 @@ window.cargarCasoParaEditar = function(caseId){
   activarSeccionSinValidar(0);
   window.scrollTo({ top: 120, behavior: "smooth" });
 };
+window.cargarCasoEnFormulario = window.cargarCasoParaEditar;
+
+function archivarPdfEnServicio(r){
+  if (!r) return;
+  const fechaTag = (r.fecha_hora_interconsulta || r.fecha_hora_registro || new Date().toISOString()).slice(0, 10).replace(/-/g, "");
+  const apellidoLimpio = (r.nombre_paciente || "PACIENTE").split(" ")[0].replace(/[^\w]/g, "");
+  const dniLimpio = r.numero_documento || r.dni_paciente || "S_D";
+  const nombreArchivo = `${fechaTag}_INFORME_IC_${dniLimpio}_${apellidoLimpio}.pdf`;
+  const htmlContenido = generarDocumentoHtmlImprimible(r);
+
+  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarPdfMicroservicio === "function") {
+    MotorAlmacenamiento.generarPdfMicroservicio(htmlContenido, nombreArchivo, "Interconsulta/Generacion PDF Interconsulta/", false);
+  }
+  previsualizarInforme(r);
+}
+window.archivarPdfEnServicio = archivarPdfEnServicio;
 
 window.reimprimirPdf = function(caseId){
   const casos = (typeof MotorAlmacenamiento !== "undefined") ? MotorAlmacenamiento.obtenerCasos() : [];
@@ -3942,6 +4405,22 @@ function resetForm(){
   document.getElementById("fecha_hora_interconsulta").value = now.toISOString().slice(0, 16);
   document.getElementById("tiempo_respuesta_min").value = "0 min (Inmediata)";
 
+  // Restablecer médico evaluador con el médico de la sesión activa
+  let sesionActiva = null;
+  if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+    sesionActiva = Autenticacion.obtenerSesionActual();
+  }
+  if (!sesionActiva) {
+    try {
+      const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+      if (rawSes) sesionActiva = JSON.parse(rawSes);
+    } catch(e) {}
+  }
+  const nombreMedSes = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
+  if (nombreMedSes && document.getElementById("medico_evaluador")) {
+    document.getElementById("medico_evaluador").value = nombreMedSes;
+  }
+
   // Restablecer defaults de las 10 celdas de antecedentes de emergencia
   if(document.getElementById("ant_importancia")) document.getElementById("ant_importancia").value = "NEGADOS";
   if(document.getElementById("ant_cronicas")) document.getElementById("ant_cronicas").value = "NEGADAS";
@@ -3954,6 +4433,7 @@ function resetForm(){
   if(document.getElementById("ant_vacunas")) document.getElementById("ant_vacunas").value = "Completas";
   if(document.getElementById("ant_fum")) document.getElementById("ant_fum").value = "";
   if(document.getElementById("antecedentes_relevantes")) document.getElementById("antecedentes_relevantes").value = "";
+  if(document.getElementById("gcs_total")) document.getElementById("gcs_total").value = "15 / 15 (O:4, V:5, M:6)";
 
   Object.keys(pssValues).forEach(k => pssValues[k] = 0);
   recalcPssGlobal();

@@ -695,8 +695,9 @@
     },
 
     /**
-     * Elimina definitivamente un caso por su ID de la base operativa
-     * y lo registra en la lista de exclusión definitiva.
+     * Elimina definitivamente un caso por su ID de la base operativa,
+     * dispara la eliminación física del archivo PDF al microservicio,
+     * purga de localStorage y registra en la lista de exclusión definitiva.
      * @param {string} caseId ID del caso a eliminar
      * @returns {boolean} True si se eliminó exitosamente
      */
@@ -704,9 +705,6 @@
       if (!caseId) return false;
       const idBuscado = String(caseId).trim();
       if (!idBuscado) return false;
-
-      // 1. Agregar caseId a la lista en localStorage[DELETED_CASES_KEY]
-      registrarCasoEliminado(idBuscado);
 
       // Obtener casos actuales sin volver a fusionar
       let casosActuales = [];
@@ -730,12 +728,62 @@
         return cId === idBuscado || id === idBuscado;
       });
 
+      // 1. Antes de purgar el caso, leer sus metadatos y disparar la orden sistemática de eliminación física al microservicio
+      const dniVal = casoEncontrado ? (casoEncontrado.dni_paciente || casoEncontrado.dni || casoEncontrado.numero_documento || "") : "";
+      const modVal = casoEncontrado ? (casoEncontrado.modalidad || "") : "";
+      const subcarpetaVal = modVal ? this.obtenerSubcarpetaPdf(modVal) : "";
+      const filenameVal = casoEncontrado ? (casoEncontrado.nombre_archivo_pdf || casoEncontrado.pdf_filename || "") : "";
+
+      fetch(`${MICROSERVICE_URL}/deletepdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: MICROSERVICE_TOKEN,
+          case_id: idBuscado,
+          dni: dniVal,
+          modalidad: modVal,
+          filename: filenameVal,
+          subcarpeta: subcarpetaVal
+        })
+      }).then(r => r.json()).then(data => {
+        const archivosBorrados = data.eliminados || data.deleted_files;
+        if (data && data.ok && Array.isArray(archivosBorrados) && archivosBorrados.length > 0) {
+          console.info(`[MotorAlmacenamiento] PDFs eliminados físicamente para caso ${idBuscado}:`, archivosBorrados);
+        }
+      }).catch(err => console.warn("Servicio de borrado físico:", err));
+
+      // 2. Guardar registro en la papelera histórica de seguridad para futura recuperación
+      if (casoEncontrado) {
+        try {
+          const TRASH_KEY = "HNCH_TOX_PAPELERA_HISTORICO";
+          const rawTrash = localStorage.getItem(TRASH_KEY);
+          let papelera = rawTrash ? JSON.parse(rawTrash) : [];
+          if (!Array.isArray(papelera)) papelera = [];
+          const cId = String(casoEncontrado.case_id || "").trim();
+          const id = String(casoEncontrado.id || "").trim();
+          const yaExiste = papelera.some(p => (cId && String(p.case_id || "").trim() === cId) || (id && String(p.id || "").trim() === id));
+          if (!yaExiste) {
+            papelera.unshift({
+              ...casoEncontrado,
+              _fecha_eliminacion: new Date().toISOString(),
+              _eliminado_por: (typeof Autenticacion !== "undefined" && Autenticacion.obtenerSesionActual?.()?.username) || "admin"
+            });
+            if (papelera.length > 500) papelera.pop();
+            localStorage.setItem(TRASH_KEY, JSON.stringify(papelera));
+          }
+        } catch (eTrash) {
+          console.warn("[MotorAlmacenamiento] Registro en papelera histórica:", eTrash);
+        }
+      }
+
+      // 3. Registrar en la lista de exclusión definitiva
+      registrarCasoEliminado(idBuscado);
       if (casoEncontrado) {
         if (casoEncontrado.case_id) registrarCasoEliminado(String(casoEncontrado.case_id).trim());
         if (casoEncontrado.id) registrarCasoEliminado(String(casoEncontrado.id).trim());
       }
 
-      // 2. Filtrar y remover el caso tanto de localStorage["HNCH_TOX_OPERATIONAL_DB"] como de la memoria
+      // 3. Filtrar y remover el caso tanto de localStorage["HNCH_TOX_OPERATIONAL_DB"] como de la memoria
       const eliminadosSet = new Set(obtenerCasosEliminados());
       const filtrados = casosActuales.filter(c => {
         const cId = String(c.case_id || "").trim();
@@ -743,7 +791,7 @@
         return cId !== idBuscado && id !== idBuscado && (!cId || !eliminadosSet.has(cId)) && (!id || !eliminadosSet.has(id));
       });
 
-      // 3. Guardar la lista filtrada y retornar true
+      // 4. Guardar la lista filtrada y retornar true
       this.guardarCasos(filtrados, { motivo: "eliminacion_caso" });
       return true;
     },
@@ -814,9 +862,54 @@
         if (timeoutId) clearTimeout(timeoutId);
         if (!res.ok) return { online: false, error: `HTTP ${res.status}` };
         const data = await res.json().catch(() => ({}));
-        return { online: data?.ok === true, carpeta: data?.folder || "" };
+        const online = data?.ok === true;
+        if (online) {
+          // Al conectarse el microservicio, disparar conciliación sistemática de huérfanos
+          this.conciliarArchivosFisicos().catch(() => {});
+        }
+        return { online, carpeta: data?.folder || "" };
       } catch (err) {
         return { online: false, error: err.message || "Microservicio no disponible" };
+      }
+    },
+
+    /**
+     * Rutina sistemática de reconciliación (autolimpieza de PDFs huérfanos).
+     * Envía la lista de casos activos y casos eliminados al microservicio local para escanear
+     * las carpetas oficiales de los 3 módulos clínicos, purgando automáticamente cualquier archivo
+     * PDF residual perteneciente a un caso previamente eliminado o huérfano.
+     * @returns {Promise<Object>} Resultado de la reconciliación física
+     */
+    conciliarArchivosFisicos: async function () {
+      const casosActivos = this.obtenerCasos().map(c => c.case_id || c.id).filter(Boolean);
+      const eliminados = this.obtenerCasosEliminados();
+
+      try {
+        const payload = {
+          token: MICROSERVICE_TOKEN,
+          casos_activos: casosActivos,
+          casos_eliminados: eliminados
+        };
+
+        const res = await fetch(`${MICROSERVICE_URL}/reconcile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.ok) {
+          const depurados = data.eliminados || data.deleted_files || [];
+          if (depurados.length > 0) {
+            console.info(`[MotorAlmacenamiento] Reconciliación física: purgado(s) ${depurados.length} archivo(s) PDF huérfano(s) del disco:`, depurados);
+          }
+          return { ok: true, eliminados: depurados, deleted_count: depurados.length, ...data };
+        } else {
+          return { ok: false, error: data?.error || `HTTP ${res.status}` };
+        }
+      } catch (err) {
+        console.warn("[MotorAlmacenamiento] Microservicio no disponible para reconciliación:", err.message);
+        return { ok: false, error: err.message };
       }
     },
 
@@ -1211,9 +1304,17 @@
         else if (parsed?.record) entrantes = [parsed.record];
         else throw new Error("Estructura JSON no reconocida");
 
+        // Remover los IDs entrantes de la lista de exclusión definitiva para permitir su restauración efectiva
+        const eliminadosActuales = obtenerCasosEliminados();
+        if (eliminadosActuales.length > 0) {
+          const idsEntrantes = new Set(entrantes.map(c => String(c.case_id || c.id || "").trim()).filter(Boolean));
+          const nuevosEliminados = eliminadosActuales.filter(id => !idsEntrantes.has(id));
+          localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(nuevosEliminados));
+        }
+
         const actuales = this.obtenerCasos();
         const fusionados = fusionarColecciones(actuales, entrantes);
-        this.guardarCasos(fusionados);
+        this.guardarCasos(fusionados, { motivo: "restauracion_respaldo_json" });
 
         return {
           ok: true,
@@ -1222,6 +1323,254 @@
         };
       } catch (err) {
         return { ok: false, error: err.message || "JSON inválido" };
+      }
+    },
+
+    /**
+     * Parsea metadatos clínicos inferidos del nombre de un archivo PDF oficial
+     * Formatos soportados:
+     * - 20261006_INFORME_CE_41829035_ALARCON.pdf
+     * - 20260930_005839_INFORME_IC_GUTIERREZ.pdf
+     * - INFORME_TIC_70891243_QUISPE.pdf
+     * - INFORME_TOX_45892104_HNCH-CE-20261006-1001.pdf
+     */
+    parsearMetadataPdfFisico: function (archivoObj) {
+      const filename = typeof archivoObj === "string" ? archivoObj : (archivoObj.filename || "");
+      const modalidadSugerida = typeof archivoObj === "object" ? (archivoObj.modalidad || "") : "";
+      const base = filename.replace(/\.pdf$/i, "").trim();
+
+      // 1. Extraer o inferir modalidad
+      let modalidad = "INTERCONSULTA";
+      const baseUpper = base.toUpperCase();
+      if (baseUpper.includes("_TIC_") || baseUpper.includes("TELE") || modalidadSugerida.includes("TELE")) {
+        modalidad = "TELEINTERCONSULTA";
+      } else if (baseUpper.includes("_CE_") || baseUpper.includes("CONSULTORIO") || modalidadSugerida.includes("CONSULTORIO")) {
+        modalidad = "CONSULTORIO_EXTERNO";
+      } else if (baseUpper.includes("_IC_") || baseUpper.includes("INTERCONSULTA") || modalidadSugerida.includes("INTERCONSULTA")) {
+        modalidad = "INTERCONSULTA";
+      }
+
+      // Prefijo del código de caso
+      let prefijo = "HNCH-IC";
+      if (modalidad === "CONSULTORIO_EXTERNO") prefijo = "HNCH-CE";
+      else if (modalidad === "TELEINTERCONSULTA") prefijo = "HNCH-TIC";
+
+      // 2. Extraer case_id si ya existe en el nombre (ej. HNCH-CE-20261006-1001)
+      let caseId = "";
+      const matchId = base.match(/(HNCH-[A-Za-z0-9-]+|TOX-[A-Za-z0-9-]+)/i);
+      if (matchId) {
+        caseId = matchId[1].toUpperCase();
+      }
+
+      // 3. Extraer fecha (ej. 20261006 o 20260930_005839)
+      let fechaIso = new Date().toISOString();
+      const matchFecha = base.match(/^((?:19|20)\d{2})(\d{2})(\d{2})(?:_(\d{2})(\d{2})(\d{2}))?/);
+      let fechaYmd = "";
+      let fechaPrefijo = "";
+      if (matchFecha) {
+        const [_, y, m, d, hh, mm, ss] = matchFecha;
+        fechaYmd = `${y}${m}${d}`;
+        fechaPrefijo = fechaYmd;
+        try {
+          const dateObj = new Date(
+            parseInt(y, 10),
+            parseInt(m, 10) - 1,
+            parseInt(d, 10),
+            hh ? parseInt(hh, 10) : 10,
+            mm ? parseInt(mm, 10) : 0,
+            ss ? parseInt(ss, 10) : 0
+          );
+          if (!isNaN(dateObj.getTime())) {
+            fechaIso = dateObj.toISOString();
+          }
+        } catch (_) {}
+      } else {
+        const dNow = new Date();
+        fechaYmd = `${dNow.getFullYear()}${String(dNow.getMonth() + 1).padStart(2, "0")}${String(dNow.getDate()).padStart(2, "0")}`;
+      }
+
+      // 4. Extraer DNI (secuencia de 8 dígitos que NO sea el prefijo de fecha al inicio)
+      let dni = "";
+      const regexDni = /(?:^|_)([0-9]{8})(?:_|\.|$)/g;
+      let matchDni;
+      while ((matchDni = regexDni.exec(base)) !== null) {
+        const candidate = matchDni[1];
+        if (matchDni.index === 0 && candidate === fechaPrefijo) {
+          continue;
+        }
+        dni = candidate;
+        break;
+      }
+
+      // 5. Extraer Apellidos / Nombre
+      let apellidos = "";
+      const partes = base.split("_");
+      if (partes.length >= 2) {
+        const ultimaParte = partes[partes.length - 1].trim();
+        if (ultimaParte && !/^\d+$/.test(ultimaParte) && !ultimaParte.toUpperCase().startsWith("HNCH")) {
+          apellidos = ultimaParte.toUpperCase();
+        }
+      }
+      if (!apellidos) {
+        const matchTxt = base.match(/[A-ZÁÉÍÓÚÑ]{4,}/g);
+        if (matchTxt) {
+          const ignorar = new Set(["INFORME", "CONSULTORIO", "EXTERNO", "INTERCONSULTA", "TELE", "TEST", "SIMULACION", "FINAL", "CERTIFICADO"]);
+          const filtrados = matchTxt.filter(w => !ignorar.has(w));
+          if (filtrados.length > 0) apellidos = filtrados[filtrados.length - 1];
+        }
+      }
+
+      const nombrePaciente = apellidos
+        ? `${apellidos}, PACIENTE (IMPORTADO PDF)`
+        : (dni ? `PACIENTE DNI ${dni} (IMPORTADO PDF)` : `PACIENTE NO IDENTIFICADO (${base})`);
+
+      if (!caseId) {
+        const sufijo = dni ? dni.slice(-4) : Math.floor(1000 + Math.random() * 9000);
+        caseId = `${prefijo}-${fechaYmd}-${sufijo}`;
+      }
+
+      return {
+        case_id: caseId,
+        id: caseId,
+        modalidad: modalidad,
+        fecha_hora_registro: fechaIso,
+        fecha_hora_generacion_pdf: (typeof archivoObj === "object" && archivoObj.modified) ? archivoObj.modified : fechaIso,
+        nombre_archivo_pdf: filename,
+        pdf_filename: filename,
+        ruta_pdf_fisico: (typeof archivoObj === "object" && archivoObj.path) ? archivoObj.path : "",
+        subcarpeta_pdf: (typeof archivoObj === "object" && archivoObj.subcarpeta) ? archivoObj.subcarpeta : this.obtenerSubcarpetaPdf(modalidad),
+        dni_paciente: dni || "00000000",
+        dni: dni || "00000000",
+        numero_documento: dni || "00000000",
+        nombre_paciente: nombrePaciente,
+        historia_clinica: dni ? `HC-${dni}` : `HC-${caseId}`,
+        edad_anios: 35,
+        sexo: "No especificado",
+        agente_principal: "Atención Toxicológica (Archivo físico importado)",
+        grupo_toxico: "Varios",
+        via: "No especificada",
+        intencionalidad: "No especificada",
+        diagnostico_1: "Efecto tóxico de sustancia no especificada",
+        cie10_1: "T65.9",
+        certeza_dx_1: "Presuntivo",
+        medico_unidad_evaluador: "CIAT HNCH",
+        medico_evaluador: "CIAT HNCH",
+        usuario_registro: "admin",
+        nombre_usuario_registro: "Sincronizador Físico",
+        destino_final: "Archivo físico documental",
+        pss_puntaje_calculado: 1,
+        pss: 1,
+        origen_importacion: "escaneo_carpetas_fisicas"
+      };
+    },
+
+    /**
+     * Escanea las carpetas físicas de PDFs en el servidor local e importa reportes sueltos
+     * que no figuren en la base de datos operativa.
+     */
+    escanearEImportarPdfsFisicos: async function () {
+      try {
+        const res = await fetch(`${MICROSERVICE_URL}/scanpdfs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: MICROSERVICE_TOKEN })
+        });
+        if (!res.ok) {
+          throw new Error(`Error del microservicio (${res.status})`);
+        }
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.files)) {
+          throw new Error(data?.error || "Respuesta inválida del servidor");
+        }
+
+        const archivosFisicos = data.files;
+        const casosActuales = this.obtenerCasos();
+
+        // Sets para búsqueda rápida de casos ya registrados
+        const nombresArchivosExistentes = new Set(
+          casosActuales.map(c => String(c.nombre_archivo_pdf || c.pdf_filename || "").trim().toLowerCase()).filter(Boolean)
+        );
+        const caseIdsExistentes = new Set(
+          casosActuales.map(c => String(c.case_id || c.id || "").trim().toUpperCase()).filter(Boolean)
+        );
+
+        const nuevosCasos = [];
+        const eliminadosActuales = obtenerCasosEliminados();
+        const setEliminados = new Set(eliminadosActuales);
+        const idsARestaurar = [];
+
+        const clasificarMod = m => {
+          const s = String(m || "").toLowerCase();
+          if (s.includes("tele")) return "teleinterconsulta";
+          if (s.includes("consultorio") || s.includes("ambulatorio")) return "consultorio";
+          return "interconsulta";
+        };
+
+        for (const fileObj of archivosFisicos) {
+          const fName = String(fileObj.filename || "").trim();
+          const fNameLower = fName.toLowerCase();
+          if (!fNameLower.endsWith(".pdf")) continue;
+
+          // 1. Verificar si ya está registrado por nombre exacto de archivo
+          if (nombresArchivosExistentes.has(fNameLower)) {
+            continue;
+          }
+
+          // 2. Parsear metadatos del PDF físico
+          const nuevoCaso = this.parsearMetadataPdfFisico(fileObj);
+
+          // Si el case_id ya existe en la base, no duplicar
+          if (caseIdsExistentes.has(nuevoCaso.case_id.toUpperCase())) {
+            continue;
+          }
+
+          // Si el DNI ya existe con la misma modalidad, evitar duplicados falsos
+          const dniLimpio = nuevoCaso.dni_paciente;
+          if (dniLimpio && dniLimpio.length >= 7 && dniLimpio !== "00000000") {
+            const yaRegistrado = casosActuales.some(c => {
+              const cDni = String(c.dni_paciente || c.dni || c.numero_documento || "").trim();
+              const cMod = clasificarMod(c.modalidad);
+              const nMod = clasificarMod(nuevoCaso.modalidad);
+              return cDni === dniLimpio && cMod === nMod;
+            });
+            if (yaRegistrado) {
+              continue;
+            }
+          }
+
+          // Si este case_id estaba en la lista de eliminados, habilitarlo para ser restaurado/importado
+          if (setEliminados.has(nuevoCaso.case_id)) {
+            idsARestaurar.push(nuevoCaso.case_id);
+          }
+
+          nuevosCasos.push(nuevoCaso);
+          nombresArchivosExistentes.add(fNameLower);
+          caseIdsExistentes.add(nuevoCaso.case_id.toUpperCase());
+        }
+
+        if (nuevosCasos.length > 0) {
+          if (idsARestaurar.length > 0) {
+            const setRestaurar = new Set(idsARestaurar);
+            const filtradosEliminados = eliminadosActuales.filter(id => !setRestaurar.has(id));
+            localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(filtradosEliminados));
+          }
+
+          const fusionados = [...nuevosCasos, ...casosActuales];
+          this.guardarCasos(fusionados, { motivo: "importacion_reportes_fisicos" });
+        }
+
+        return {
+          ok: true,
+          importados: nuevosCasos.length,
+          total: casosActuales.length + nuevosCasos.length,
+          nuevos: nuevosCasos
+        };
+      } catch (err) {
+        console.error("Error al escanear e importar PDFs:", err);
+        return {
+          ok: false,
+          error: err.message || "Error al comunicarse con el microservicio local"
+        };
       }
     },
 
@@ -1385,7 +1734,48 @@
     },
 
     fusionarColecciones: fusionarColecciones,
-    generarIdCaso: generarIdCaso
+    generarIdCaso: generarIdCaso,
+
+    /**
+     * Obtiene los casos archivados en la papelera histórica de seguridad
+     */
+    obtenerCasosPapelera: function () {
+      try {
+        const raw = localStorage.getItem("HNCH_TOX_PAPELERA_HISTORICO");
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    },
+
+    /**
+     * Restaura un caso previamente eliminado de la papelera histórica
+     */
+    restaurarCaso: function (caseId) {
+      if (!caseId) return false;
+      const idStr = String(caseId).trim();
+      const papelera = this.obtenerCasosPapelera();
+      const idx = papelera.findIndex(p => String(p.case_id || p.id).trim() === idStr);
+      if (idx < 0) return false;
+
+      const casoRestaurado = { ...papelera[idx] };
+      delete casoRestaurado._fecha_eliminacion;
+      delete casoRestaurado._eliminado_por;
+
+      // Remover de DELETED_CASES_KEY
+      const eliminados = this.obtenerCasosEliminados().filter(x => x !== idStr && x !== casoRestaurado.case_id && x !== casoRestaurado.id);
+      localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(eliminados));
+
+      // Remover de papelera
+      papelera.splice(idx, 1);
+      localStorage.setItem("HNCH_TOX_PAPELERA_HISTORICO", JSON.stringify(papelera));
+
+      // Reincorporar a la colección operativa
+      const casos = this.obtenerCasos();
+      casos.unshift(casoRestaurado);
+      this.guardarCasos(casos, { motivo: "restauracion_caso" });
+      return true;
+    }
   };
 
   // Exportación Universal
@@ -1393,5 +1783,12 @@
     module.exports = MotorAlmacenamiento;
   }
   global.MotorAlmacenamiento = MotorAlmacenamiento;
+
+  // Al iniciar el sistema en el navegador, disparar verificación y conciliación física
+  if (typeof window !== "undefined") {
+    setTimeout(function () {
+      MotorAlmacenamiento.verificarMicroservicio().catch(function () {});
+    }, 1200);
+  }
 
 })(typeof window !== "undefined" ? window : globalThis);
