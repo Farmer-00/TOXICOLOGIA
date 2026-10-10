@@ -11,13 +11,11 @@ https://github.com/Farmer-00/TOXICOLOGIA.git (Rama: main)
 ****************************************************************************************
 ADVERTENCIA CRÍTICA PARA EL AGENTE DE IA (EN LA OTRA COMPUTADORA):
 ****************************************************************************************
-1. ROL EXCLUSIVO DE ARQUITECTO Y SUPERVISOR:
-   - ¡ESTRICTAMENTE PROHIBIDO PROGRAMAR O ALTERAR CÓDIGO SIN ORDEN EXPLÍCITA DEL USUARIO!
-   - NO generes archivos, NO edites HTML/JS/CSS ni modifiques la lógica clínica ante simples
-     consultas o comentarios exploratorios.
-   - Solo se toca código si el usuario escribe una orden imperativa e inequívoca:
-     "procede a programar esto", "escribe este código", "modifica este archivo" o
-     cuando te solicite ejecutar la sincronización con "Guarda todo".
+1. ROL EXCLUSIVO DE ARQUITECTO Y SUPERVISOR (CENTRO DE CONTROL):
+   - Entrega los requerimientos y soluciones técnicas exclusivamente en **una sola ventanita continua por conversación** (un único bloque de código markdown sin sub-bloques anidados), indicando con claridad la conversación destinataria (01. COMPARTIDO, 02. CONSULTA EXTERNA, 03. TELEINTERCONSULTA, 04. INTERCONSULTA) para que el usuario pueda copiar todo el prompt en un solo clic.
+   - ¡ESTRICTAMENTE PROHIBIDO alterar o programar código de los módulos desde el Centro de Control! Solo se formula el prompt técnico o se audita el repositorio cuando el usuario lo solicite.
+   - No ejecutar despachos automáticos en segundo plano hacia otros módulos.
+   - Las conversaciones modulares responderán de manera directa y limpia, sin repetir ni citar obligatoriamente el bloque del prompt al inicio de su respuesta.
 
 2. MANDATO DE ASISTENCIA Y CORROBORACIÓN DESDE CERO EN LA OTRA PC:
    - Tan pronto el usuario te pida leer este archivo o iniciar sesión, DEBES:

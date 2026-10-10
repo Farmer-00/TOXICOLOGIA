@@ -828,55 +828,153 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .btn-action-save {
-      background: #17365d;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s;
-    }
-    .btn-action-save:hover { background: #0e2238; }
-    .btn-action-preview {
-      background: #334155;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s;
-    }
-    .btn-action-preview:hover { background: #1e293b; }
+    .btn-action-save,
+    .btn-action-preview,
     .btn-action-pdf {
-      background: #17365d;
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
+      background: #ffffff !important;
+      border: 1.5px solid #17365d !important;
+      color: #17365d !important;
+      font-weight: 700 !important;
+      padding: 8px 18px !important;
+      border-radius: 6px !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      font-size: 13px !important;
+      transition: all 0.2s ease !important;
+      box-shadow: 0 1px 3px rgba(14, 34, 56, 0.08) !important;
+    }
+
+    .btn-action-save:hover,
+    .btn-action-preview:hover,
+    .btn-action-pdf:hover {
+      background: #eef6ff !important;
+      border-color: #0e2238 !important;
+      color: #0e2238 !important;
+      box-shadow: 0 2px 6px rgba(14, 34, 56, 0.16) !important;
+    }
+
+    /* ESTILOS ESCALA SAD PERSONS */
+    .sad-persons-card {
+      background: #ffffff;
+      border: 1.5px solid #b8cede;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
+      padding: 16px;
+      margin-top: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .sad-persons-card.autolitic-alert {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+    .sad-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+    .sad-item-row:last-child {
+      border-bottom: none;
+    }
+    .sad-item-row:hover {
+      background: #f0f4f8;
+    }
+    .sad-letter-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 6px rgba(23, 54, 93, 0.3);
-      transition: background 0.15s;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: #17365d;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      border-radius: 6px;
+      margin-right: 12px;
+      flex-shrink: 0;
     }
-    .btn-action-pdf:hover {
-      background: #0e2238;
-      box-shadow: 0 4px 10px rgba(14, 34, 56, 0.4);
+    .sad-label-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      display: block;
     }
+    .sad-label-desc {
+      font-size: 11.5px;
+      color: #64748b;
+      display: block;
+    }
+    .sad-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .sad-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .sad-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .25s;
+      border-radius: 24px;
+    }
+    .sad-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .25s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .sad-switch input:checked + .sad-slider {
+      background-color: #17365d;
+    }
+    .sad-switch input:checked + .sad-slider:before {
+      transform: translateX(20px);
+    }
+    .sad-score-summary {
+      background: #f0f4f8;
+      border: 1px solid #b8cede;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sad-score-total {
+      font-size: 18px;
+      font-weight: 900;
+      color: #17365d;
+    }
+    .sad-risk-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .sad-risk-bajo { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .sad-risk-moderado { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .sad-risk-alto { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .sad-risk-critico { background: #7f1d1d; color: #ffffff; border: 1px solid #450a0a; }
 
     /* TABLA DE CASOS REGISTRADOS */
     .tele-table {
@@ -1089,7 +1187,7 @@
         🩺 5. Signos Vitales & Estado
       </button>
       <button type="button" class="clinical-tab" data-tab="tab-pss" onclick="intentarCambiarTab('tab-pss')">
-        ⚖️ 6. Escala PSS & Severidad
+        ⚖️ 6. Escalas: PSS & SAD PERSONS
       </button>
       <button type="button" class="clinical-tab" data-tab="tab-diagnostico" onclick="intentarCambiarTab('tab-diagnostico')">
         📖 7. Diagnósticos CIE-10
@@ -1200,9 +1298,9 @@
             </div>
 
             <!-- Médico Evaluador / Consultor CIAT (Paso 1) -->
-            <div class="form-field required col-span-2" style="background:#f0f4f9; border:1px solid #d7dfeb; border-left:4px solid #17365d; padding:10px; border-radius:6px; margin-bottom:12px;">
-              <label for="medico_consultor_ciat" style="color:#17365d; font-weight:700;">Médico Evaluador / Consultor CIAT — HNCH *</label>
-              <select id="medico_consultor_ciat" class="form-control" required style="font-weight:700; color:#17365d;">
+            <div class="form-field required col-span-2">
+              <label for="medico_consultor_ciat">Médico Evaluador / Consultor CIAT — HNCH</label>
+              <select id="medico_consultor_ciat" class="form-control" required>
                 <option value="">Seleccione médico evaluador...</option>
               </select>
               <input type="hidden" id="cmp_consultor_ciat" value="">
@@ -1773,13 +1871,49 @@
             </div>
           </div>
 
+          <!-- =====================================================================
+               ESCALA SAD PERSONS: ESTRATIFICACIÓN DE RIESGO SUICIDA EN TELEMEDICINA
+               ===================================================================== -->
+          <div style="margin-top: 24px; padding-top: 18px; border-top: 1.5px solid #cbd5e1;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+              <div style="font-size: 13.5px; font-weight: 800; color: #17365d; display: flex; align-items: center; gap: 8px;">
+                <span>🧠 Escala SAD PERSONS — Estratificación de Riesgo Suicida</span>
+                <span id="sad_auto_badge" style="display: none; background: #fee2e2; color: #991b1b; border: 1px solid #f87171; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700;">⚠️ Intoxicación Autolítica Detectada</span>
+              </div>
+              <small style="color: #64748b; font-size: 11.5px;">Estratificación de factores clínicos para teleorientación y seguridad asistencial</small>
+            </div>
+
+            <p style="font-size: 12px; color: #475569; margin-bottom: 12px; line-height: 1.4;">
+              Puntúa 1 punto por cada factor de riesgo presente (0 a 10 puntos). Los factores <b>S (Sexo masculino)</b> y <b>A (Edad &lt;19 o &gt;45)</b> se autocalculan desde la filiación, sincronizándose activamente ante casos con intencionalidad <i>Autolítica / Intento Suicida</i>.
+            </p>
+
+            <div class="sad-persons-card" id="sad_persons_container">
+              <div id="sad_persons_items_container">
+                <!-- Cargado dinámicamente con los 10 factores SAD PERSONS -->
+              </div>
+
+              <div class="sad-score-summary">
+                <div>
+                  <div style="font-size: 11px; text-transform: uppercase; color: #475569; font-weight: 700;">Puntaje SAD PERSONS Total</div>
+                  <div class="sad-score-total" id="sad_score_display">0 / 10 puntos</div>
+                </div>
+                <div>
+                  <span class="sad-risk-badge sad-risk-bajo" id="sad_risk_badge">Riesgo Leve (0 pts)</span>
+                </div>
+                <div style="flex-basis: 100%; font-size: 12px; color: #1e293b; margin-top: 6px; line-height: 1.4; border-top: 1px dashed #cbd5e1; padding-top: 8px;" id="sad_guidance_text">
+                  <b>Recomendación para IPRESS remitente:</b> Manejo ambulatorio seguro si se garantiza soporte y contención familiar continua. Citar a control de salud mental y retiro preventivo de tóxicos del hogar.
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- STEPPER ACTIONS -->
           <div class="stepper-actions-bar">
             <button type="button" class="btn-stepper btn-stepper-prev" onclick="navegarPaso(5)">
               ← Sección anterior
             </button>
             <div class="stepper-indicator">
-              <span>Paso 6 de 8</span> · <strong>Escala PSS y Severidad</strong>
+              <span>Paso 6 de 8</span> · <strong>Escalas: PSS & SAD PERSONS</strong>
             </div>
             <button type="button" class="btn-stepper btn-stepper-next" onclick="navegarPaso(7)">
               Sección siguiente →
@@ -1930,14 +2064,14 @@
               <span>Paso 8 de 8</span> · <strong>Plan y Cierre</strong>
             </div>
             <div class="stepper-final-group">
-              <button type="button" class="btn-action-save" onclick="guardarTeleinterconsulta(true)">
-                💾 Guardar Teleinterconsulta
-              </button>
               <button type="button" class="btn-action-preview" onclick="abrirModalVistaPrevia()">
-                👁️ Vista Previa
+                👁️ Vista previa
+              </button>
+              <button type="button" class="btn-action-save" onclick="guardarTeleinterconsulta(true)">
+                💾 Guardar
               </button>
               <button type="button" class="btn-action-pdf" onclick="guardarYGenerarPdfOficial()">
-                📄 Guardar y Generar PDF Oficial
+                🖨️ Guardar e imprimir
               </button>
             </div>
           </div>
@@ -2128,7 +2262,7 @@
       { step: 3, tabId: "tab-exposicion", label: "Historia de Exposición" },
       { step: 4, tabId: "tab-anexos", label: "Imágenes y Anexos" },
       { step: 5, tabId: "tab-vitales", label: "Signos Vitales y Estado" },
-      { step: 6, tabId: "tab-pss", label: "Escala PSS y Severidad" },
+      { step: 6, tabId: "tab-pss", label: "Escalas Clínicas (PSS & SAD PERSONS)" },
       { step: 7, tabId: "tab-diagnostico", label: "Diagnóstico CIE-10" },
       { step: 8, tabId: "tab-plan", label: "Plan y Cierre" },
       { step: 9, tabId: "tab-casos", label: "Casos Registrados" },
@@ -2146,6 +2280,7 @@
       inicializarTiempos();
       actualizarContadorCasos();
       calcularPssAutomatico();
+      setupSadPersonsTele();
       manejarCambioDestino();
       configurarSincronizacionDni();
       initCie10Autocomplete();
@@ -2739,6 +2874,11 @@
         renderizarGaleriaAnexos();
         inicializarTiempos();
         calcularPssAutomatico();
+        if (typeof SAD_FACTORS_TELE !== "undefined") {
+          SAD_FACTORS_TELE.forEach(factor => setSadCheckbox(factor.id, false));
+          sincronizarIntencionalidadConSad();
+          calculateSadPersonsTele();
+        }
         manejarCambioDestino();
         document.querySelectorAll(".input-error-required").forEach(el => el.classList.remove("input-error-required"));
         document.querySelectorAll(".section-validation-banner").forEach(b => b.style.display = "none");
@@ -2965,6 +3105,184 @@
         }
       } else {
         box.style.display = "none";
+      }
+    }
+
+    // =========================================================================
+    // ESCALA SAD PERSONS: ESTRATIFICACIÓN DE RIESGO SUICIDA EN TELEMEDICINA
+    // =========================================================================
+    const SAD_FACTORS_TELE = [
+      { id: "sad_sex_male", letter: "S", title: "Sexo masculino", desc: "Varón (+1 punto)" },
+      { id: "sad_age", letter: "A", title: "Edad < 19 o > 45 años", desc: "Grupos etarios con mayor letalidad / vulnerabilidad (+1 punto)" },
+      { id: "sad_depression", letter: "D", title: "Depresión / Desesperanza", desc: "Presencia clínica de ánimo deprimido o trastorno afectivo (+1 punto)" },
+      { id: "sad_prev_attempt", letter: "P", title: "Intento previo de suicidio", desc: "Antecedente de intoxicación o conductas autolesivas previas (+1 punto)" },
+      { id: "sad_ethanol", letter: "E", title: "Abuso de alcohol o sustancias", desc: "Consumo problemático agudo o crónico de alcohol o drogas (+1 punto)" },
+      { id: "sad_rational_loss", letter: "R", title: "Pérdida de pensamiento racional", desc: "Psicosis, ideas delirantes o juicio severamente alterado (+1 punto)" },
+      { id: "sad_support_lacking", letter: "S", title: "Falta de soporte social", desc: "Aislamiento, vive solo o sin red familiar continente (+1 punto)" },
+      { id: "sad_organized_plan", letter: "O", title: "Plan estructurado / letal", desc: "Planificación previa, selección letal de tóxico o nota de despedida (+1 punto)" },
+      { id: "sad_no_spouse", letter: "N", title: "Sin pareja / no cónyuge", desc: "Soltero(a), divorciado(a) o viudo(a) sin pareja estable (+1 punto)" },
+      { id: "sad_sickness", letter: "S", title: "Enfermedad somática crónica", desc: "Patología médica crónica dolorosa, terminal o incapacitante (+1 punto)" }
+    ];
+
+    function setupSadPersonsTele() {
+      const container = document.getElementById("sad_persons_items_container");
+      if (!container) return;
+
+      container.innerHTML = "";
+
+      SAD_FACTORS_TELE.forEach(factor => {
+        const row = document.createElement("div");
+        row.className = "sad-item-row";
+        row.innerHTML = `
+          <div style="display:flex; align-items:center;">
+            <span class="sad-letter-badge">${factor.letter}</span>
+            <div>
+              <span class="sad-label-text">${factor.letter} — ${factor.title}</span>
+              <span class="sad-label-desc">${factor.desc}</span>
+            </div>
+          </div>
+          <label class="sad-switch">
+            <input type="checkbox" id="${factor.id}">
+            <span class="sad-slider"></span>
+          </label>
+        `;
+
+        row.querySelector("input").addEventListener("change", () => {
+          calculateSadPersonsTele();
+        });
+
+        container.appendChild(row);
+      });
+
+      // Reactividad automática con Sexo
+      const sexoSelect = document.getElementById("sexo");
+      if (sexoSelect) {
+        sexoSelect.addEventListener("change", () => {
+          sincronizarFiliacionConSad();
+        });
+      }
+
+      // Reactividad automática con Edad
+      const edadInput = document.getElementById("edad_anios");
+      if (edadInput) {
+        edadInput.addEventListener("input", () => {
+          sincronizarFiliacionConSad();
+        });
+      }
+
+      // Reactividad automática con Intencionalidad
+      const intencionSelect = document.getElementById("intencionalidad");
+      if (intencionSelect) {
+        intencionSelect.addEventListener("change", () => {
+          sincronizarIntencionalidadConSad();
+        });
+      }
+
+      sincronizarFiliacionConSad();
+      sincronizarIntencionalidadConSad();
+      calculateSadPersonsTele();
+    }
+
+    function sincronizarFiliacionConSad() {
+      const sexoSelect = document.getElementById("sexo");
+      if (sexoSelect) {
+        const isMale = (sexoSelect.value || "").trim().toLowerCase() === "masculino";
+        setSadCheckbox("sad_sex_male", isMale);
+      }
+
+      const edadInput = document.getElementById("edad_anios");
+      if (edadInput) {
+        const edad = parseInt(edadInput.value, 10);
+        const isRiskAge = !isNaN(edad) && (edad < 19 || edad > 45);
+        setSadCheckbox("sad_age", isRiskAge);
+      }
+
+      calculateSadPersonsTele();
+    }
+
+    function sincronizarIntencionalidadConSad() {
+      const intencionSelect = document.getElementById("intencionalidad");
+      const val = intencionSelect?.value || "";
+      const isAutolitic = val.includes("Autolítica") || val.includes("Suicida");
+
+      const badge = document.getElementById("sad_auto_badge");
+      const card = document.getElementById("sad_persons_container");
+
+      if (isAutolitic) {
+        if (badge) badge.style.display = "inline-block";
+        if (card) card.classList.add("autolitic-alert");
+      } else {
+        if (badge) badge.style.display = "none";
+        if (card) card.classList.remove("autolitic-alert");
+      }
+
+      calculateSadPersonsTele();
+    }
+
+    function setSadCheckbox(id, checked) {
+      const cb = document.getElementById(id);
+      if (cb) cb.checked = Boolean(checked);
+    }
+
+    function obtenerFactoresPresentesSad() {
+      const factores = [];
+      SAD_FACTORS_TELE.forEach(f => {
+        const cb = document.getElementById(f.id);
+        if (cb && cb.checked) {
+          factores.push(`${f.letter}: ${f.title}`);
+        }
+      });
+      return factores.join(" | ");
+    }
+
+    function calculateSadPersonsTele() {
+      let score = 0;
+      SAD_FACTORS_TELE.forEach(factor => {
+        const cb = document.getElementById(factor.id);
+        if (cb && cb.checked) {
+          score++;
+        }
+      });
+
+      const scoreDisplay = document.getElementById("sad_score_display");
+      const riskBadge = document.getElementById("sad_risk_badge");
+      const guidanceText = document.getElementById("sad_guidance_text");
+
+      if (scoreDisplay) {
+        scoreDisplay.textContent = `${score} / 10 puntos`;
+        scoreDisplay.dataset.score = score;
+      }
+
+      let riskLevel = "";
+      let badgeClass = "";
+      let guidance = "";
+
+      if (score <= 2) {
+        riskLevel = "Riesgo Leve";
+        badgeClass = "sad-risk-bajo";
+        guidance = "Manejo ambulatorio / observación local segura en la IPRESS si se garantiza soporte y contención familiar continua. Citar a control de salud mental ambulatorio y retiro preventivo de tóxicos o medicamentos del hogar.";
+      } else if (score >= 3 && score <= 4) {
+        riskLevel = "Riesgo Moderado";
+        badgeClass = "sad-risk-moderado";
+        guidance = "Observación médica en la IPRESS bajo supervisión estrecha y acompañamiento familiar permanente 24 horas. Derivación prioritaria a consulta ambulatoria especializada por Psiquiatría / Psicología. Custodia estricta de fármacos por un adulto responsable.";
+      } else if (score >= 5 && score <= 6) {
+        riskLevel = "Riesgo Alto";
+        badgeClass = "sad-risk-alto";
+        guidance = "Alto riesgo de repetición autolesiva. Mantener supervisión estricta 1:1 sin dejar solo al paciente ni acceso a objetos o sustancias lesivas. Coordinar evaluación presencial urgente por médico psiquiatra o solicitar referencia a hospital de apoyo.";
+      } else {
+        riskLevel = "Riesgo Crítico";
+        badgeClass = "sad-risk-critico";
+        guidance = "EMERGENCIA PSIQUIÁTRICA VITAL: Criterio de internamiento hospitalario inmediato y vigilancia 1:1 ininterrumpida. Si la IPRESS no cuenta con servicio de psiquiatría o camas seguras, gestionar transferencia inmediata a hospital de mayor complejidad (HNCH).";
+      }
+
+      if (riskBadge) {
+        riskBadge.className = `sad-risk-badge ${badgeClass}`;
+        riskBadge.textContent = `${riskLevel} (${score} pts)`;
+        riskBadge.dataset.level = riskLevel;
+      }
+
+      if (guidanceText) {
+        guidanceText.innerHTML = `<b>Recomendación para IPRESS remitente:</b> ${guidance}`;
       }
     }
 
@@ -3382,9 +3700,26 @@
         pupilas: document.getElementById("pupilas")?.value || "Isocóricas y fotorreactivas",
         glucemia_mgdl: document.getElementById("glucemia_mgdl")?.value || "",
         hallazgos_examen_remoto: document.getElementById("hallazgos_examen_remoto")?.value.trim() || "",
-        // 6. PSS
+        // 6. Escalas: PSS & SAD PERSONS
         pss_puntaje: document.getElementById("pssScoreVal")?.textContent || "0",
         pss_nivel: document.getElementById("pssScoreText")?.textContent || "PSS 0: NINGUNO",
+        sad_score: Number(document.getElementById("sad_score_display")?.dataset?.score || 0),
+        sad_risk_level: document.getElementById("sad_risk_badge")?.dataset?.level || "Riesgo Leve",
+        sad_clinical_guidance: document.getElementById("sad_guidance_text")?.innerText || "",
+        sad_factores_presentes: typeof obtenerFactoresPresentesSad === "function" ? obtenerFactoresPresentesSad() : "",
+        sad_persons_score: Number(document.getElementById("sad_score_display")?.dataset?.score || 0),
+        sad_persons_nivel: document.getElementById("sad_risk_badge")?.dataset?.level || "Riesgo Leve",
+        sad_persons_factores_presentes: typeof obtenerFactoresPresentesSad === "function" ? obtenerFactoresPresentesSad() : "",
+        sad_sex_male: document.getElementById("sad_sex_male")?.checked ? 1 : 0,
+        sad_age: document.getElementById("sad_age")?.checked ? 1 : 0,
+        sad_depression: document.getElementById("sad_depression")?.checked ? 1 : 0,
+        sad_prev_attempt: document.getElementById("sad_prev_attempt")?.checked ? 1 : 0,
+        sad_ethanol: document.getElementById("sad_ethanol")?.checked ? 1 : 0,
+        sad_rational_loss: document.getElementById("sad_rational_loss")?.checked ? 1 : 0,
+        sad_support_lacking: document.getElementById("sad_support_lacking")?.checked ? 1 : 0,
+        sad_organized_plan: document.getElementById("sad_organized_plan")?.checked ? 1 : 0,
+        sad_no_spouse: document.getElementById("sad_no_spouse")?.checked ? 1 : 0,
+        sad_sickness: document.getElementById("sad_sickness")?.checked ? 1 : 0,
         // 7. CIE-10
         diagnostico_1: document.getElementById("diagnostico_1")?.value.trim() || "",
         cie10_1: document.getElementById("cie10_1")?.value.trim() || "",
@@ -3722,6 +4057,13 @@
       <td><b>${escapeHtml(data.pss_nivel)}</b> (Puntaje PSS: ${escapeHtml(data.pss_puntaje)})</td>
     </tr>
     <tr>
+      <th>ESCALA SAD PERSONS</th>
+      <td colspan="3">
+        <b>${escapeHtml(data.sad_risk_level || data.sad_persons_nivel || "Riesgo Leve")}</b> (${escapeHtml(data.sad_score ?? data.sad_persons_score ?? 0)}/10 puntos)${data.sad_factores_presentes ? ` · <b>Factores presentes:</b> ${escapeHtml(data.sad_factores_presentes)}` : ""}
+        ${data.sad_clinical_guidance ? `<div style="margin-top: 3px; font-size: 7.5pt; color: #334155;"><b>Recomendación remitente:</b> ${escapeHtml(data.sad_clinical_guidance)}</div>` : ""}
+      </td>
+    </tr>
+    <tr>
       <th>EXAMEN SEGMENTARIO</th>
       <td colspan="3">${escapeHtml(data.hallazgos_examen_remoto || "Sin hallazgos focales descritos")}</td>
     </tr>
@@ -3946,6 +4288,25 @@
       document.getElementById("conclusion_destino").value = caso.conclusion_destino || "Manejo ambulatorio / local en la IPRESS de origen";
       if (document.getElementById("prioridad_ambulancia")) document.getElementById("prioridad_ambulancia").value = caso.prioridad_ambulancia || "Prioridad I (Roja - Emergencia Vital / Ambulancia Tipo III - SAMU)";
       if (document.getElementById("soporte_traslado")) document.getElementById("soporte_traslado").value = caso.soporte_traslado || "";
+
+      // 8. Escalas Clínicas (PSS y SAD PERSONS)
+      if (document.getElementById("pss_gastro") && caso.pss_gastro !== undefined) document.getElementById("pss_gastro").value = caso.pss_gastro;
+      if (document.getElementById("pss_respiratorio") && caso.pss_respiratorio !== undefined) document.getElementById("pss_respiratorio").value = caso.pss_respiratorio;
+      if (document.getElementById("pss_nervioso") && caso.pss_nervioso !== undefined) document.getElementById("pss_nervioso").value = caso.pss_nervioso;
+      if (document.getElementById("pss_cardio") && caso.pss_cardio !== undefined) document.getElementById("pss_cardio").value = caso.pss_cardio;
+      if (document.getElementById("pss_metabolico") && caso.pss_metabolico !== undefined) document.getElementById("pss_metabolico").value = caso.pss_metabolico;
+      if (document.getElementById("pss_local") && caso.pss_local !== undefined) document.getElementById("pss_local").value = caso.pss_local;
+      calcularPssAutomatico();
+
+      if (typeof SAD_FACTORS_TELE !== "undefined") {
+        SAD_FACTORS_TELE.forEach(factor => {
+          const val = caso[factor.id];
+          const isChecked = Boolean(val === 1 || val === "1" || val === true || (caso.sad_factores_presentes && caso.sad_factores_presentes.includes(factor.title)));
+          setSadCheckbox(factor.id, isChecked);
+        });
+        sincronizarIntencionalidadConSad();
+        calculateSadPersonsTele();
+      }
 
       evaluarSignosVitales();
       manejarCambioDestino();

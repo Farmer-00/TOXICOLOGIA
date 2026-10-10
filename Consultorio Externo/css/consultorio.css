@@ -1153,5 +1153,31 @@ body {
   transform: translateY(-1px);
 }
 
+/* ==========================================================================
+   BOTONES DE ACCIÓN FINAL ESTANDARIZADOS (TRÍO INSTITUCIONAL)
+   ========================================================================== */
+.btn-ce-final {
+  background: #ffffff !important;
+  border: 1.5px solid #17365d !important;
+  color: #17365d !important;
+  font-weight: 700 !important;
+  padding: 8px 18px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.btn-ce-final:hover {
+  background: #eef6ff !important;
+  border-color: #0e2238 !important;
+  color: #0e2238 !important;
+}
+
 
 

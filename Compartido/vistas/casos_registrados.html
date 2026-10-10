@@ -220,13 +220,17 @@
           <button type="button" id="btnExportarJson" class="btn btn-secondary btn-sm" title="Descargar base estructurada completa en JSON">
             📦 Descargar Respaldo JSON
           </button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;font-weight:700;display:inline-flex;align-items:center;margin:0;" title="Subir un archivo de respaldo JSON para restaurar todas las atenciones">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;margin:0;" title="Subir un archivo de respaldo JSON para restaurar todas las atenciones">
             📥 Cargar Respaldo JSON
             <input type="file" id="inputImportarRespaldoJson" accept=".json" style="display:none;">
           </label>
-          <button type="button" id="btnSincronizarCarpetasPdf" class="btn btn-outline btn-sm" style="font-weight:700;display:none;" title="Escanear carpetas de PDFs físicos e importar reportes sueltos que no estén en la base de datos">
+          <button type="button" id="btnSincronizarCarpetasPdf" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;" title="Escanear carpetas de PDFs físicos e importar reportes sueltos que no estén en la base de datos">
             🔄 Escanear Carpetas de PDFs
           </button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;margin:0;" title="Importar reportes clínicos en PDF directamente desde cualquier carpeta de Windows">
+            📂 Importar PDFs Sueltos
+            <input type="file" id="inputImportarPdfsDirecto" accept=".pdf" multiple style="display:none;">
+          </label>
           <button type="button" id="btnActualizarTabla" class="btn btn-secondary btn-sm" title="Refrescar lista desde la base de datos">
             🔄
           </button>
@@ -350,11 +354,10 @@
       verificarServicioLocal();
       configurarEventos();
 
-      // Control de visibilidad de herramientas exclusivas para Administrador
-      const esAdmin = verificarSiEsAdmin();
+      // El botón de escaneo de PDFs está siempre visible para todos los usuarios
       const btnSyncPdfs = document.getElementById("btnSincronizarCarpetasPdf");
       if (btnSyncPdfs) {
-        btnSyncPdfs.style.display = esAdmin ? "inline-flex" : "none";
+        btnSyncPdfs.style.display = "inline-flex";
       }
 
       // Suscripción reactiva ante cambios en almacenamiento
@@ -535,15 +538,10 @@
       document.getElementById("btnExportarCsv").addEventListener("click", () => MotorAlmacenamiento.descargarMatrizCsv());
       document.getElementById("btnExportarJson").addEventListener("click", () => MotorAlmacenamiento.descargarRespaldoJson());
 
-      // Sincronización y Escaneo de Carpetas Físicas de PDFs (Solo Administrador)
+      // Sincronización y Escaneo de Carpetas Físicas de PDFs (Disponible para todos los usuarios)
       const btnSyncPdfs = document.getElementById("btnSincronizarCarpetasPdf");
       if (btnSyncPdfs) {
         btnSyncPdfs.addEventListener("click", async function () {
-          if (!verificarSiEsAdmin()) {
-            alert("Acceso denegado: Esta herramienta es exclusiva para el rol Administrador.");
-            return;
-          }
-
           const btn = this;
           const textoOriginal = btn.innerHTML;
           btn.disabled = true;
@@ -566,6 +564,34 @@
           } finally {
             btn.disabled = false;
             btn.innerHTML = textoOriginal;
+          }
+        });
+      }
+
+      // Importación Directa de PDFs Sueltos desde cualquier carpeta (sin requerir microservicio)
+      const inputImportarPdfsDirecto = document.getElementById("inputImportarPdfsDirecto");
+      if (inputImportarPdfsDirecto) {
+        inputImportarPdfsDirecto.addEventListener("change", function (e) {
+          const files = Array.from(e.target.files || []);
+          if (!files || files.length === 0) return;
+
+          try {
+            const res = MotorAlmacenamiento.importarArchivosPdfDirecto(files);
+            if (res && res.ok) {
+              cargarDatos();
+              if (res.importados > 0) {
+                mostrarToast(`✅ Se importaron ${res.importados} caso(s) clínico(s) desde los archivos PDF seleccionados.`, "success");
+              } else {
+                mostrarToast("ℹ️ Los archivos seleccionados ya se encontraban registrados en la base de datos.", "info");
+              }
+            } else {
+              alert(`No se pudo completar la importación de PDFs:\n${res?.error || "Error al procesar archivos."}`);
+            }
+          } catch (err) {
+            console.error("Error al importar PDFs directos:", err);
+            alert(`Error al procesar los archivos PDF:\n${err.message}`);
+          } finally {
+            inputImportarPdfsDirecto.value = "";
           }
         });
       }

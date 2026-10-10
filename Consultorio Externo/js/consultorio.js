@@ -470,7 +470,7 @@ function syncStepperButtons(activeTabId) {
 
   if (stickySave) {
     if (tabIndex === 7) {
-      stickySave.style.boxShadow = "0 0 14px rgba(124, 58, 237, 0.5)";
+      stickySave.style.boxShadow = "0 2px 8px rgba(23, 54, 93, 0.25)";
     } else {
       stickySave.style.boxShadow = "";
     }
@@ -971,6 +971,7 @@ function calculateSadPersons() {
   const scoreDisplay = document.getElementById("sad_score_display");
   const riskBadge = document.getElementById("sad_risk_badge");
   const guidanceText = document.getElementById("sad_guidance_text");
+  const alertaEl = document.getElementById("alertaSadCriticoCE");
 
   if (scoreDisplay) scoreDisplay.textContent = `${score} / 10 puntos`;
 
@@ -982,18 +983,58 @@ function calculateSadPersons() {
     riskLevel = "Riesgo Leve";
     badgeClass = "sad-risk-bajo";
     guidance = "Manejo ambulatorio seguro. Mantener cita de control toxicológico programado y apoyo familiar. Reforzar adherencia y restricción preventiva de tóxicos domésticos.";
+    if (alertaEl) {
+      alertaEl.style.display = "none";
+      alertaEl.innerHTML = "";
+    }
   } else if (score >= 3 && score <= 4) {
     riskLevel = "Riesgo Moderado";
     badgeClass = "sad-risk-moderado";
     guidance = "Consulta ambulatoria especializada prioritaria con Psiquiatría / Salud Mental. Contención familiar estricta; delegar a un adulto responsable la custodia de todos los medicamentos en el hogar.";
+    if (alertaEl) {
+      alertaEl.style.display = "none";
+      alertaEl.innerHTML = "";
+    }
   } else if (score >= 5 && score <= 6) {
     riskLevel = "Riesgo Alto";
     badgeClass = "sad-risk-alto";
-    guidance = "Riesgo significativo de repetición. Se recomienda interconsulta urgente o derivación inmediata a Emergencia Psiquiátrica. No dejar solo al paciente.";
+    guidance = "Riesgo significativo de repetición. Se recomienda interconsulta urgente o derivación inmediata a Emergencia Psiquiátrica. No dejar solo al paciente (acompañamiento 1:1).";
+    if (alertaEl) {
+      alertaEl.innerHTML = `
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="font-size:26px;line-height:1">🚨</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#991b1b;margin-bottom:4px;">
+              🚨 ALERTA SAD PERSONS ALTO (${score}/10 PUNTOS): Riesgo Suicida Significativo
+            </div>
+            <div style="font-size:12px;color:#7f1d1d;line-height:1.4">
+              <b>Conducta Obligatoria:</b> Solicitar Interconsulta Presencial urgente a Psiquiatría / Salud Mental. Mantener supervisión médica y de enfermería/familiar continua 1:1. Retiro estricto de psicofármacos y elementos lesivos en el hogar.
+            </div>
+          </div>
+        </div>
+      `;
+      alertaEl.style.display = "block";
+    }
   } else {
     riskLevel = "Riesgo Muy Alto / Crítico";
     badgeClass = "sad-risk-critico";
-    guidance = "EMERGENCIA: Criterio de internamiento psiquiátrico inmediato y acompañamiento permanente 24 horas. Retiro total de sustancias tóxicas, objetos cortantes y fármacos.";
+    guidance = "EMERGENCIA PSIQUIÁTRICA: Criterio de internamiento psiquiátrico inmediato y acompañamiento permanente 24 horas. Retiro total de sustancias tóxicas, objetos cortantes y fármacos.";
+    if (alertaEl) {
+      alertaEl.innerHTML = `
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="font-size:26px;line-height:1">🚨</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#991b1b;margin-bottom:4px;">
+              🚨 ALERTA CRÍTICA SUICIDA (${score}/10 PUNTOS): Criterio de Vigilancia Continua 24h
+            </div>
+            <div style="font-size:12px;color:#7f1d1d;line-height:1.4">
+              <b>Emergencia Psiquiátrica Inmediata:</b> Requiere acompañamiento presencial permanente 24 horas y pase inmediato a servicio de Emergencia Psiquiátrica bajo custodia. No dejar solo al paciente bajo ninguna circunstancia.
+            </div>
+          </div>
+        </div>
+      `;
+      alertaEl.style.display = "block";
+    }
   }
 
   currentCase.sad_risk_level = riskLevel;
@@ -1352,14 +1393,14 @@ function esUsuarioAdmin() {
 // ==========================================================================
 // GUARDADO DE CASOS EN LA CAPA UNIFICADA (MotorAlmacenamiento)
 // ==========================================================================
-function saveConsultationCase() {
+function saveConsultationCase(silencioso = false) {
   const c = getFormData();
 
   if (!c.nombre_paciente || !c.dni) {
     alert("Por favor, consigne al menos el Nombre del Paciente y el DNI antes de guardar.");
     switchTab("tab-identificacion");
     document.getElementById("nombre_paciente")?.focus();
-    return;
+    return false;
   }
 
   if (!c.case_id && !c.id) {
@@ -1418,9 +1459,12 @@ function saveConsultationCase() {
   }
 
   unsavedChanges = false;
-  alert(`✓ Atención de Consultorio Externo guardada exitosamente en la Base de Datos Unificada HNCH.\nID: ${c.case_id}\nModalidad: ${c.modalidad}\nPaciente: ${c.nombre_paciente}`);
+  if (!silencioso) {
+    alert(`✓ Atención de Consultorio Externo guardada exitosamente en la Base de Datos Unificada HNCH.\nID: ${c.case_id}\nModalidad: ${c.modalidad}\nPaciente: ${c.nombre_paciente}`);
+  }
   renderCasesTable();
   updateKpiSummary();
+  return true;
 }
 
 function resetConsultationForm() {
@@ -1644,6 +1688,16 @@ function setupPdfActions() {
     btnPdfInforme.addEventListener("click", () => generatePdfDocument("informe"));
   }
 
+  const btnPreview = document.getElementById("btn_preview_ce");
+  if (btnPreview) {
+    btnPreview.addEventListener("click", () => generatePdfDocument("informe"));
+  }
+
+  const btnImprimir = document.getElementById("btn_imprimir_ce");
+  if (btnImprimir) {
+    btnImprimir.addEventListener("click", () => guardarEImprimirDirectoCE());
+  }
+
   const btnPdfReceta = document.getElementById("btn_pdf_receta_ce");
   if (btnPdfReceta) {
     btnPdfReceta.addEventListener("click", () => generatePdfDocument("receta"));
@@ -1664,6 +1718,25 @@ function setupPdfActions() {
   if (modalPrint) {
     modalPrint.addEventListener("click", () => { window.print(); });
   }
+}
+
+function guardarEImprimirDirectoCE() {
+  const c = getFormData();
+  if (!c.nombre_paciente || !c.dni) {
+    alert("Por favor, consigne al menos el Nombre del Paciente y el DNI antes de guardar e imprimir.");
+    switchTab("tab-identificacion");
+    document.getElementById("nombre_paciente")?.focus();
+    return;
+  }
+
+  const ok = saveConsultationCase(true);
+  if (!ok) return;
+
+  generatePdfDocument("informe");
+
+  setTimeout(() => {
+    window.print();
+  }, 400);
 }
 
 window.printCaseDirect = function(caseId) {
@@ -1786,6 +1859,7 @@ window.generatePdfDocument = generatePdfDocument;
 window.saveConsultationCase = saveConsultationCase;
 window.guardarCaso = saveConsultationCase;
 window.emitirDocumento = generatePdfDocument;
+window.guardarEImprimirDirectoCE = guardarEImprimirDirectoCE;
 
 function openModalPreview(html, filename) {
   const modal = document.getElementById("preview_modal");

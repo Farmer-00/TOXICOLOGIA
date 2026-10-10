@@ -4,12 +4,16 @@
 
 ---
 
-## 📌 ESTRUCTURA DEL SISTEMA MULTI-AGENTE
-- **00. CENTRO DE CONTROL**: Orquestador principal, auditoría de repositorio y sincronización Git.
-- **01. COMPARTIDO**: Mantenimiento del núcleo transversal (`Compartido/`, estilos base, almacenamiento centralizado, buscador DNI, catálogos CIE-10, autenticación).
+## 📌 ESTRUCTURA DEL SISTEMA MULTI-AGENTE Y FLUJO DE TRABAJO
+- **00. CENTRO DE CONTROL**: Arquitecto y supervisor de integridad. Formula y entrega los prompts técnicos en **una sola ventanita limpia por conversación** (un único bloque de código sin sub-bloques anidados) claramente clasificados para cada conversación destinataria. NO modifica código directamente ni despacha órdenes en segundo plano. Gestiona la auditoría del repositorio y la sincronización Git ("Guarda todo").
+- **01. COMPARTIDO**: Mantenimiento del núcleo transversal (`Compartido/`, estilos base, almacenamiento centralizado, buscador DNI, catálogos CIE-10, autenticación, `index.html`, `login.html`).
 - **02. CONSULTA EXTERNA**: Desarrollo modular exclusivo de `Consultorio Externo/` y generación de sus PDFs.
 - **03. TELEINTERCONSULTA**: Desarrollo modular exclusivo de `Teleinterconsulta/` y generación de sus PDFs.
 - **04. INTERCONSULTA**: Desarrollo modular exclusivo de `Interconsulta/` y generación de sus PDFs.
+
+> **Regla de Formato y Comunicación:**
+> 1. Los prompts emitidos por el Centro de Control se presentan siempre en **una sola ventanita continua** por conversación para facilitar el copiado en un solo clic.
+> 2. Las conversaciones modulares `01`, `02`, `03` y `04` responden de manera limpia, directa y técnica sin repetir ni citar obligatoriamente el prompt recibido al inicio de sus respuestas.
 
 ---
 
@@ -23,11 +27,10 @@
 
 ---
 
-### [2026-09-29 19:52] - Activación del Protocolo de Visibilidad de Órdenes
+### [2026-09-29 19:52] - Protocolo de Visibilidad de Órdenes (REVOCADO)
 - **Emisor:** Centro de Control
 - **Destinatarios:** Los 4 agentes modulares.
-- **Instrucción:** Impresión obligatoria de bloque de cita con orden recibida al inicio de cada respuesta.
-- **Estado:** ✅ Confirmado y en vigor en los 4 chats.
+- **Estado:** ⛔ REVOCADO el 2026-09-30 por orden expresa del usuario. Las conversaciones modulares ya NO deben repetir ni citar obligatoriamente la orden recibida al inicio de sus respuestas.
 
 ---
 
@@ -65,4 +68,14 @@
   3. Verificación de diseño limpio A4 sin formulario web, fondos blancos puros (#ffffff), firmas institucionales calibradas y verificación automatizada de integridad con `pypdf`.
 - **Estado:** ✅ Completado y auditado con éxito.
 
+### [2026-09-30 21:25] - Revocación de Despacho Automático y Protocolo de Visibilidad
+- **Emisor:** Centro de Control
+- **Destinatarios:** `01. COMPARTIDO`, `02. CONSULTA EXTERNA`, `03. TELEINTERCONSULTA`, `04. INTERCONSULTA`.
+- **Resolución:**
+  1. Se revoca la orden de despacho/ejecución automática en segundo plano desde esta conversación.
+  2. Se restablece formalmente el flujo de trabajo manual original: `00. CENTRO DE CONTROL` genera y presenta los prompts técnicos en ventanas/bloques de código markdown independientes, identificando a la conversación destinataria para que el usuario los copie y pegue.
+  3. Se anula la exigencia de que las conversaciones modulares impriman obligatoriamente el prompt recibido al inicio de sus respuestas; responderán directamente a lo solicitado.
+- **Estado:** ✅ En vigor en todo el proyecto.
+
 ---
+

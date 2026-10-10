@@ -1335,18 +1335,36 @@
      * - INFORME_TOX_45892104_HNCH-CE-20261006-1001.pdf
      */
     parsearMetadataPdfFisico: function (archivoObj) {
-      const filename = typeof archivoObj === "string" ? archivoObj : (archivoObj.filename || "");
+      const filename = typeof archivoObj === "string" ? archivoObj : (archivoObj.filename || archivoObj.name || "");
       const modalidadSugerida = typeof archivoObj === "object" ? (archivoObj.modalidad || "") : "";
       const base = filename.replace(/\.pdf$/i, "").trim();
 
-      // 1. Extraer o inferir modalidad
+      // 1. Extraer o inferir modalidad (Soporte prioritario: CE_INFORME -> CONSULTORIO_EXTERNO)
       let modalidad = "INTERCONSULTA";
       const baseUpper = base.toUpperCase();
-      if (baseUpper.includes("_TIC_") || baseUpper.includes("TELE") || modalidadSugerida.includes("TELE")) {
-        modalidad = "TELEINTERCONSULTA";
-      } else if (baseUpper.includes("_CE_") || baseUpper.includes("CONSULTORIO") || modalidadSugerida.includes("CONSULTORIO")) {
+      if (
+        baseUpper.startsWith("CE_INFORME") ||
+        baseUpper.startsWith("CE_") ||
+        baseUpper.includes("_CE_") ||
+        baseUpper.includes("CONSULTORIO") ||
+        modalidadSugerida.includes("CONSULTORIO")
+      ) {
         modalidad = "CONSULTORIO_EXTERNO";
-      } else if (baseUpper.includes("_IC_") || baseUpper.includes("INTERCONSULTA") || modalidadSugerida.includes("INTERCONSULTA")) {
+      } else if (
+        baseUpper.startsWith("TIC_INFORME") ||
+        baseUpper.startsWith("TIC_") ||
+        baseUpper.includes("_TIC_") ||
+        baseUpper.includes("TELE") ||
+        modalidadSugerida.includes("TELE")
+      ) {
+        modalidad = "TELEINTERCONSULTA";
+      } else if (
+        baseUpper.startsWith("IC_INFORME") ||
+        baseUpper.startsWith("IC_") ||
+        baseUpper.includes("_IC_") ||
+        baseUpper.includes("INTERCONSULTA") ||
+        modalidadSugerida.includes("INTERCONSULTA")
+      ) {
         modalidad = "INTERCONSULTA";
       }
 
@@ -1362,15 +1380,23 @@
         caseId = matchId[1].toUpperCase();
       }
 
-      // 3. Extraer fecha (ej. 20261006 o 20260930_005839)
-      let fechaIso = new Date().toISOString();
-      const matchFecha = base.match(/^((?:19|20)\d{2})(\d{2})(\d{2})(?:_(\d{2})(\d{2})(\d{2}))?/);
+      // 3. Extraer fecha (al inicio, al final o en cualquier parte: YYYYMMDD o YYYYMMDD_HHMMSS)
+      let fechaIso = (typeof archivoObj === "object" && archivoObj.modified) ? archivoObj.modified : new Date().toISOString();
       let fechaYmd = "";
-      let fechaPrefijo = "";
+      let fechaEncontrada = "";
+
+      // Formato A: Al inicio (^20261006_...)
+      const matchFechaInicio = base.match(/^((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:_(\d{2})(\d{2})(\d{2}))?/);
+      // Formato B: Al final (..._20261009$)
+      const matchFechaFin = base.match(/(?:_|-|\s)((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:_(\d{2})(\d{2})(\d{2}))?$/);
+      // Formato C: En cualquier parte con separadores
+      const matchFechaCualquiera = base.match(/(?:^|_|-|\s)((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:_(\d{2})(\d{2})(\d{2}))?(?=_|-|\s|\.|$)/);
+
+      const matchFecha = matchFechaInicio || matchFechaFin || matchFechaCualquiera;
       if (matchFecha) {
         const [_, y, m, d, hh, mm, ss] = matchFecha;
         fechaYmd = `${y}${m}${d}`;
-        fechaPrefijo = fechaYmd;
+        fechaEncontrada = fechaYmd;
         try {
           const dateObj = new Date(
             parseInt(y, 10),
@@ -1385,39 +1411,63 @@
           }
         } catch (_) {}
       } else {
-        const dNow = new Date();
-        fechaYmd = `${dNow.getFullYear()}${String(dNow.getMonth() + 1).padStart(2, "0")}${String(dNow.getDate()).padStart(2, "0")}`;
+        let dBase = new Date();
+        if (typeof archivoObj === "object" && archivoObj.modified) {
+          const dMod = new Date(archivoObj.modified);
+          if (!isNaN(dMod.getTime())) dBase = dMod;
+        }
+        fechaYmd = `${dBase.getFullYear()}${String(dBase.getMonth() + 1).padStart(2, "0")}${String(dBase.getDate()).padStart(2, "0")}`;
+        fechaIso = dBase.toISOString();
       }
 
-      // 4. Extraer DNI (secuencia de 8 dígitos que NO sea el prefijo de fecha al inicio)
+      // 4. Extraer DNI / Documento (8 o más dígitos ubicados en cualquier parte)
       let dni = "";
-      const regexDni = /(?:^|_)([0-9]{8})(?:_|\.|$)/g;
-      let matchDni;
-      while ((matchDni = regexDni.exec(base)) !== null) {
-        const candidate = matchDni[1];
-        if (matchDni.index === 0 && candidate === fechaPrefijo) {
+      const regexNumeros = /(?:^|_|-|\s)([0-9]{8,15})(?=_|-|\.|\s|$)/g;
+      let matchNum;
+      while ((matchNum = regexNumeros.exec(base)) !== null) {
+        const candidate = matchNum[1];
+        // Omitir si coincide exactamente con la fecha extraída
+        if (fechaEncontrada && candidate === fechaEncontrada) {
           continue;
         }
         dni = candidate;
         break;
       }
-
-      // 5. Extraer Apellidos / Nombre
-      let apellidos = "";
-      const partes = base.split("_");
-      if (partes.length >= 2) {
-        const ultimaParte = partes[partes.length - 1].trim();
-        if (ultimaParte && !/^\d+$/.test(ultimaParte) && !ultimaParte.toUpperCase().startsWith("HNCH")) {
-          apellidos = ultimaParte.toUpperCase();
+      if (!dni) {
+        const regex7 = /(?:^|_|-|\s)([0-9]{7})(?=_|-|\.|\s|$)/g;
+        let match7;
+        while ((match7 = regex7.exec(base)) !== null) {
+          if (fechaEncontrada && match7[1] === fechaEncontrada) continue;
+          dni = match7[1];
+          break;
         }
       }
-      if (!apellidos) {
-        const matchTxt = base.match(/[A-ZÁÉÍÓÚÑ]{4,}/g);
-        if (matchTxt) {
-          const ignorar = new Set(["INFORME", "CONSULTORIO", "EXTERNO", "INTERCONSULTA", "TELE", "TEST", "SIMULACION", "FINAL", "CERTIFICADO"]);
-          const filtrados = matchTxt.filter(w => !ignorar.has(w));
-          if (filtrados.length > 0) apellidos = filtrados[filtrados.length - 1];
-        }
+
+      // 5. Extraer Apellidos / Identificador del paciente (incluso en minúsculas)
+      let apellidos = "";
+      const tokensIgnorar = new Set([
+        "CE", "IC", "TIC", "INFORME", "INF", "CONSULTA", "CONSULTORIO", "EXTERNO", "EXTERNA",
+        "INTERCONSULTA", "TELE", "TELEINTERCONSULTA", "AMBULATORIA", "AMBULATORIO",
+        "1RA", "2DA", "3RA", "4TA", "5TA", "PRIMERA", "SEGUNDA", "TERCERA",
+        "CONTROL", "REEVALUACION", "REVALORACION", "EVOLUCION", "SEGUIMIENTO",
+        "TEST", "SIMULACION", "FINAL", "CERTIFICADO", "HNCH", "CIAT", "TOX",
+        "PACIENTE", "PDF", "DOC", "NUEVO", "NUEVA", "ALTA", "MEDICO", "EVALUACION"
+      ]);
+
+      const tokens = base.split(/[_\-\s]+/).map(t => t.trim()).filter(Boolean);
+      const candidatosTexto = [];
+
+      for (const tok of tokens) {
+        const tokUpper = tok.toUpperCase();
+        if (/^\d+$/.test(tok)) continue;
+        if (tokUpper.startsWith("HNCH") || tokUpper.startsWith("TOX")) continue;
+        if (tokensIgnorar.has(tokUpper)) continue;
+        if (tok.length < 2) continue;
+        candidatosTexto.push(tokUpper);
+      }
+
+      if (candidatosTexto.length > 0) {
+        apellidos = candidatosTexto.join(" ");
       }
 
       const nombrePaciente = apellidos
@@ -1460,8 +1510,97 @@
         destino_final: "Archivo físico documental",
         pss_puntaje_calculado: 1,
         pss: 1,
-        origen_importacion: "escaneo_carpetas_fisicas"
+        origen_importacion: (typeof archivoObj === "object" && archivoObj.origen) ? archivoObj.origen : "escaneo_carpetas_fisicas"
       };
+    },
+
+    /**
+     * Importa uno o múltiples archivos PDF seleccionados directamente por el usuario
+     * desde cualquier carpeta local, sin requerir microservicio activo.
+     * @param {Array<File|Object>} archivos Lista de objetos File o { name/filename, lastModified }
+     * @returns {Object} { ok: boolean, importados: number, total: number, nuevos: Array }
+     */
+    importarArchivosPdfDirecto: function (archivos) {
+      if (!Array.isArray(archivos) || archivos.length === 0) {
+        return { ok: false, error: "No se seleccionaron archivos para importar." };
+      }
+
+      try {
+        const casosActuales = this.obtenerCasos();
+
+        // Sets de búsqueda rápida para evitar duplicidad exacta de archivo
+        const nombresArchivosExistentes = new Set(
+          casosActuales.map(c => String(c.nombre_archivo_pdf || c.pdf_filename || "").trim().toLowerCase()).filter(Boolean)
+        );
+        const caseIdsExistentes = new Set(
+          casosActuales.map(c => String(c.case_id || c.id || "").trim().toUpperCase()).filter(Boolean)
+        );
+
+        const nuevosCasos = [];
+        const eliminadosActuales = obtenerCasosEliminados();
+        const setEliminados = new Set(eliminadosActuales);
+        const idsARestaurar = [];
+
+        for (const file of archivos) {
+          const fName = String(file.name || file.filename || "").trim();
+          if (!fName || !fName.toLowerCase().endsWith(".pdf")) continue;
+
+          const fNameLower = fName.toLowerCase();
+
+          // Si el archivo exacto ya está registrado, omitir duplicado
+          if (nombresArchivosExistentes.has(fNameLower)) {
+            continue;
+          }
+
+          const fileObj = {
+            filename: fName,
+            name: fName,
+            modified: file.lastModified ? new Date(file.lastModified).toISOString() : new Date().toISOString(),
+            origen: "importacion_directa_pdf"
+          };
+
+          const nuevoCaso = this.parsearMetadataPdfFisico(fileObj);
+
+          // Si el case_id colisiona con uno existente, generar un sufijo aleatorio
+          if (caseIdsExistentes.has(nuevoCaso.case_id.toUpperCase())) {
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            nuevoCaso.case_id = `${nuevoCaso.case_id}-${rand}`;
+            nuevoCaso.id = nuevoCaso.case_id;
+          }
+
+          if (setEliminados.has(nuevoCaso.case_id)) {
+            idsARestaurar.push(nuevoCaso.case_id);
+          }
+
+          nuevosCasos.push(nuevoCaso);
+          nombresArchivosExistentes.add(fNameLower);
+          caseIdsExistentes.add(nuevoCaso.case_id.toUpperCase());
+        }
+
+        if (nuevosCasos.length > 0) {
+          if (idsARestaurar.length > 0) {
+            const setRestaurar = new Set(idsARestaurar);
+            const filtradosEliminados = eliminadosActuales.filter(id => !setRestaurar.has(id));
+            localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(filtradosEliminados));
+          }
+
+          const fusionados = [...nuevosCasos, ...casosActuales];
+          this.guardarCasos(fusionados, { motivo: "importacion_directa_pdf" });
+        }
+
+        return {
+          ok: true,
+          importados: nuevosCasos.length,
+          total: casosActuales.length + nuevosCasos.length,
+          nuevos: nuevosCasos
+        };
+      } catch (err) {
+        console.error("Error al importar archivos PDF directo:", err);
+        return {
+          ok: false,
+          error: err.message || "Error al procesar los archivos PDF seleccionados."
+        };
+      }
     },
 
     /**
@@ -1524,14 +1663,16 @@
             continue;
           }
 
-          // Si el DNI ya existe con la misma modalidad, evitar duplicados falsos
+          // Si el DNI ya existe con la misma modalidad y misma fecha, evitar duplicados falsos
           const dniLimpio = nuevoCaso.dni_paciente;
           if (dniLimpio && dniLimpio.length >= 7 && dniLimpio !== "00000000") {
+            const fechaNuevo = (nuevoCaso.fecha_hora_registro || "").slice(0, 10);
             const yaRegistrado = casosActuales.some(c => {
               const cDni = String(c.dni_paciente || c.dni || c.numero_documento || "").trim();
               const cMod = clasificarMod(c.modalidad);
               const nMod = clasificarMod(nuevoCaso.modalidad);
-              return cDni === dniLimpio && cMod === nMod;
+              const cFecha = (c.fecha_hora_registro || "").slice(0, 10);
+              return cDni === dniLimpio && cMod === nMod && (cFecha && fechaNuevo && cFecha === fechaNuevo);
             });
             if (yaRegistrado) {
               continue;

@@ -596,6 +596,8 @@
                 Manejo ambulatorio seguro. Mantener cita de control toxicológico programado y apoyo familiar.
               </div>
             </div>
+
+            <div id="alertaSadCriticoCE" style="display:none; margin-top:14px; padding:12px; border-radius:6px; background:#fef2f2; border:1.5px solid #ef4444;"></div>
           </div>
 
           <div class="tab-stepper-bar">
@@ -806,6 +808,12 @@
               </label>
               <textarea id="examenes_solicitados_control" style="min-height:70px;" placeholder="Se actualiza automáticamente al marcar las casillas superiores o puede redactar solicitudes específicas."></textarea>
             </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+              <button type="button" class="btn-pdf-action" id="btn_pdf_receta_ce" onclick="generatePdfDocument('receta')" style="font-size:12.5px; padding:7px 14px;">
+                💊 Generar Receta & Dosajes (PDF)
+              </button>
+            </div>
           </div>
 
           <!-- PROGRAMACIÓN DE PRÓXIMA CITA -->
@@ -868,20 +876,23 @@
             </div>
           </div>
 
+          <div style="display:flex; justify-content:flex-end; margin-top:12px; margin-bottom:14px;">
+            <button type="button" class="btn-pdf-action" id="btn_pdf_contraref_ce" onclick="generatePdfDocument('contrareferencia')" style="font-size:12.5px; padding:7px 14px;">
+              🔄 Generar Contra-referencia (PDF)
+            </button>
+          </div>
+
           <div class="tab-stepper-bar">
             <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-primary-ce" id="btn_guardar_caso" onclick="saveConsultationCase()">
-                💾 Guardar Atención
+              <button type="button" class="btn-ce-final" id="btn_preview_ce" onclick="generatePdfDocument('informe')">
+                👁️ Vista previa
               </button>
-              <button type="button" class="btn-pdf-action" id="btn_pdf_informe_ce" onclick="generatePdfDocument('informe')">
-                📄 Generar Informe Clínico
+              <button type="button" class="btn-ce-final" id="btn_guardar_caso" onclick="saveConsultationCase()">
+                💾 Guardar
               </button>
-              <button type="button" class="btn-pdf-action" id="btn_pdf_receta_ce" onclick="generatePdfDocument('receta')">
-                💊 Receta & Dosajes
-              </button>
-              <button type="button" class="btn-pdf-action" id="btn_pdf_contraref_ce" onclick="generatePdfDocument('contrareferencia')">
-                🔄 Contra-referencia
+              <button type="button" class="btn-ce-final" id="btn_imprimir_ce" onclick="guardarEImprimirDirectoCE()">
+                🖨️ Guardar e imprimir
               </button>
             </div>
           </div>
