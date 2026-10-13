@@ -3816,37 +3816,30 @@
     }
 
     function ejecutarImpresionDirecta(htmlDoc) {
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.open();
-        printWindow.document.write(htmlDoc);
-        printWindow.document.close();
-        setTimeout(() => {
-          printWindow.focus();
-          printWindow.print();
-        }, 400);
-      } else {
-        // Fallback en iframe oculto si el bloqueador de popups impide window.open
-        let ifr = document.getElementById("printFallbackIframe");
-        if (!ifr) {
-          ifr = document.createElement("iframe");
-          ifr.id = "printFallbackIframe";
-          ifr.style.position = "fixed";
-          ifr.style.right = "0";
-          ifr.style.bottom = "0";
-          ifr.style.width = "0";
-          ifr.style.height = "0";
-          ifr.style.border = "0";
-          document.body.appendChild(ifr);
-        }
-        ifr.contentDocument.open();
-        ifr.contentDocument.write(htmlDoc);
-        ifr.contentDocument.close();
-        setTimeout(() => {
+      // Impresión nativa desatendida mediante iframe oculto sin abrir ventanas externas del navegador
+      let ifr = document.getElementById("printFallbackIframe");
+      if (!ifr) {
+        ifr = document.createElement("iframe");
+        ifr.id = "printFallbackIframe";
+        ifr.style.position = "fixed";
+        ifr.style.right = "0";
+        ifr.style.bottom = "0";
+        ifr.style.width = "0";
+        ifr.style.height = "0";
+        ifr.style.border = "0";
+        document.body.appendChild(ifr);
+      }
+      ifr.contentDocument.open();
+      ifr.contentDocument.write(htmlDoc);
+      ifr.contentDocument.close();
+      setTimeout(() => {
+        try {
           ifr.contentWindow.focus();
           ifr.contentWindow.print();
-        }, 400);
-      }
+        } catch (e) {
+          window.print();
+        }
+      }, 400);
     }
 
     function construirHtmlDocumentoImprimible(data) {

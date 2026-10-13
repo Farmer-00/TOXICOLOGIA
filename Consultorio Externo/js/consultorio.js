@@ -43,7 +43,7 @@ let currentCase = {
   distrito_procedencia: "SAN MARTIN DE PORRES",
   direccion: "",
   procedencia_tipo: "Domicilio",
-  medico_evaluador: "Moisés Torres Maure",
+  medico_evaluador: "",
   // Ocupacional & Exposición
   empresa_laboral: "",
   rubro_actividad: "Minería / Metalurgia",
@@ -186,10 +186,6 @@ document.addEventListener("DOMContentLoaded", () => {
   updateKpiSummary();
   setupBackButton();
   setupMedicosSincronizacion();
-
-  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
-  }
 });
 
 // ==========================================================================
@@ -197,13 +193,21 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================================================================
 function setupMedicosSincronizacion() {
   const repoblarMedicos = () => {
-    if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-      const select = document.getElementById("medico_evaluador");
-      const valorSeleccionado = select ? select.value : (currentCase ? currentCase.medico_evaluador : "");
-      MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador", valorSeleccionado);
-      if (select && select.value) {
-        currentCase.medico_evaluador = select.value;
+    const selEvaluador = document.getElementById("medico_evaluador");
+    if (selEvaluador && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+      const valPrev = selEvaluador.value || (currentCase ? currentCase.medico_evaluador : "");
+      selEvaluador.innerHTML = '<option value="">Seleccione Médico Evaluador...</option>' + medicos.map(m => {
+        const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
+        const txt = cmpRne ? (m.nombreCompleto + " (" + cmpRne + ")") : m.nombreCompleto;
+        return '<option value="' + m.nombreCompleto + '">' + txt + '</option>';
+      }).join("");
+      if (valPrev) {
+        selEvaluador.value = valPrev;
+      } else {
+        selEvaluador.value = "";
       }
+      if (currentCase) currentCase.medico_evaluador = selEvaluador.value;
     }
 
     const selSolicitante = document.getElementById("medico_solicitante");
@@ -415,7 +419,7 @@ function navigateStep(delta) {
   // Si avanza hacia adelante (delta > 0), validar obligatoriamente la sección actual
   if (delta > 0) {
     const isValid = validateActiveTab(currentTab);
-    if (!isValid) return; // BLOQUEA el avance
+    if (!isValid) return; // BLOQUEA el avance y resalta los campos en rojo silenciosamente
   }
 
   switchTab(targetId, true);
@@ -1403,6 +1407,28 @@ function saveConsultationCase(silencioso = false) {
     return false;
   }
 
+  if (!c.medico_evaluador || c.medico_evaluador.trim() === "") {
+    switchTab("tab-identificacion");
+    const selMed = document.getElementById("medico_evaluador");
+    if (selMed) {
+      selMed.classList.add("input-validation-error");
+      selMed.focus();
+      selMed.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return false;
+  }
+
+  if (!c.medico_solicitante || c.medico_solicitante.trim() === "") {
+    switchTab("tab-identificacion");
+    const selSol = document.getElementById("medico_solicitante");
+    if (selSol) {
+      selSol.classList.add("input-validation-error");
+      selSol.focus();
+      selSol.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return false;
+  }
+
   if (!c.case_id && !c.id) {
     c.case_id = "HNCH-CE-" + Date.now();
     c.id = c.case_id;
@@ -1474,8 +1500,15 @@ function resetConsultationForm() {
     case_id: null,
     sad_score: 0,
     sad_risk_level: "Bajo",
-    tipo_atencion_ce: "Primera Consulta Toxicológica"
+    tipo_atencion_ce: "Primera Consulta Toxicológica",
+    medico_evaluador: "",
+    medico_solicitante: ""
   };
+  const selMed = document.getElementById("medico_evaluador");
+  if (selMed) selMed.value = "";
+  const selSol = document.getElementById("medico_solicitante");
+  if (selSol) selSol.value = "";
+
   const boxEv = document.getElementById("box_evolucion_adherencia");
   if (boxEv) boxEv.style.display = "none";
 
@@ -1485,10 +1518,6 @@ function resetConsultationForm() {
   calculateSadPersons();
   checkAllergyWarning("");
   unsavedChanges = false;
-
-  if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.poblarSelectorMedicos === "function") {
-    MotorAlmacenamiento.poblarSelectorMedicos("medico_evaluador");
-  }
 
   switchTab("tab-identificacion");
 }
@@ -1720,17 +1749,26 @@ function setupPdfActions() {
   }
 }
 
+let _imprimiendoDirectoCE = false;
 function guardarEImprimirDirectoCE() {
+  if (_imprimiendoDirectoCE) return;
+  _imprimiendoDirectoCE = true;
+  setTimeout(() => { _imprimiendoDirectoCE = false; }, 2000);
+
   const c = getFormData();
   if (!c.nombre_paciente || !c.dni) {
     alert("Por favor, consigne al menos el Nombre del Paciente y el DNI antes de guardar e imprimir.");
     switchTab("tab-identificacion");
     document.getElementById("nombre_paciente")?.focus();
+    _imprimiendoDirectoCE = false;
     return;
   }
 
   const ok = saveConsultationCase(true);
-  if (!ok) return;
+  if (!ok) {
+    _imprimiendoDirectoCE = false;
+    return;
+  }
 
   generatePdfDocument("informe");
 
@@ -1748,6 +1786,28 @@ function generatePdfDocument(docType) {
   const c = getFormData();
   if (!c.nombre_paciente || !c.dni) {
     alert("Debe completar el nombre y DNI del paciente para generar el documento oficial.");
+    return;
+  }
+
+  if (!c.medico_evaluador || c.medico_evaluador.trim() === "") {
+    switchTab("tab-identificacion");
+    const selMed = document.getElementById("medico_evaluador");
+    if (selMed) {
+      selMed.classList.add("input-validation-error");
+      selMed.focus();
+      selMed.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return;
+  }
+
+  if (!c.medico_solicitante || c.medico_solicitante.trim() === "") {
+    switchTab("tab-identificacion");
+    const selSol = document.getElementById("medico_solicitante");
+    if (selSol) {
+      selSol.classList.add("input-validation-error");
+      selSol.focus();
+      selSol.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     return;
   }
 

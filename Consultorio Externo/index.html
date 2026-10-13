@@ -287,14 +287,13 @@
           <div class="form-grid-4" style="margin-top: 14px;">
             <div class="form-group required span-2">
               <label for="medico_evaluador">Médico Evaluador CIAT - HNCH</label>
-              <select id="medico_evaluador">
-                <!-- Poblado dinámicamente vía MotorAlmacenamiento.poblarSelectorMedicos -->
-                <option value="Dr. Moisés Torres Maure">Dr. Moisés Torres Maure (CMP: 34120 — RNE: 18940)</option>
+              <select id="medico_evaluador" required>
+                <option value="">Seleccione Médico Evaluador...</option>
               </select>
             </div>
-            <div class="form-group span-2">
+            <div class="form-group required span-2">
               <label for="medico_solicitante">Médico Solicitante / Derivante</label>
-              <select id="medico_solicitante">
+              <select id="medico_solicitante" required>
                 <option value="">Seleccione...</option>
               </select>
             </div>
@@ -810,7 +809,7 @@
             </div>
 
             <div style="display:flex; justify-content:flex-end; margin-top:10px;">
-              <button type="button" class="btn-pdf-action" id="btn_pdf_receta_ce" onclick="generatePdfDocument('receta')" style="font-size:12.5px; padding:7px 14px;">
+              <button type="button" class="btn-pdf-action" id="btn_pdf_receta_ce" style="font-size:12.5px; padding:7px 14px;">
                 💊 Generar Receta & Dosajes (PDF)
               </button>
             </div>
@@ -877,7 +876,7 @@
           </div>
 
           <div style="display:flex; justify-content:flex-end; margin-top:12px; margin-bottom:14px;">
-            <button type="button" class="btn-pdf-action" id="btn_pdf_contraref_ce" onclick="generatePdfDocument('contrareferencia')" style="font-size:12.5px; padding:7px 14px;">
+            <button type="button" class="btn-pdf-action" id="btn_pdf_contraref_ce" style="font-size:12.5px; padding:7px 14px;">
               🔄 Generar Contra-referencia (PDF)
             </button>
           </div>
@@ -885,13 +884,13 @@
           <div class="tab-stepper-bar">
             <button type="button" class="btn-stepper-prev" onclick="navigateStep(-1)">← Sección anterior</button>
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-ce-final" id="btn_preview_ce" onclick="generatePdfDocument('informe')">
+              <button type="button" class="btn-ce-final" id="btn_preview_ce">
                 👁️ Vista previa
               </button>
-              <button type="button" class="btn-ce-final" id="btn_guardar_caso" onclick="saveConsultationCase()">
+              <button type="button" class="btn-ce-final" id="btn_guardar_caso">
                 💾 Guardar
               </button>
-              <button type="button" class="btn-ce-final" id="btn_imprimir_ce" onclick="guardarEImprimirDirectoCE()">
+              <button type="button" class="btn-ce-final" id="btn_imprimir_ce">
                 🖨️ Guardar e imprimir
               </button>
             </div>

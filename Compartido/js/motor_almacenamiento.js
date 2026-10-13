@@ -1169,27 +1169,49 @@
       const nombreArchivo = `INFORME_TOX_${safeHc}_${safeId}.pdf`;
       const html = this.generarHtmlImpresionCaso(caso);
 
-      // Intentar generación desatendida vía microservicio Edge Headless
+      // Intentar generación desatendida vía microservicio Edge Headless (sin abrir visor externo)
       const stServicio = await this.verificarMicroservicio();
       if (stServicio.online) {
-        const res = await this.generarPdfMicroservicio(html, nombreArchivo, subcarpeta, true);
-        if (res.ok) return { ok: true, metodo: "microservicio", ruta: res.ruta, subcarpeta, nombre: nombreArchivo };
+        const res = await this.generarPdfMicroservicio(html, nombreArchivo, subcarpeta, false);
+        if (res.ok) {
+          // Imprimir directamente en la misma ventana de la aplicación (.bat / app)
+          this.ejecutarImpresionIframeDirecto(html);
+          return { ok: true, metodo: "microservicio", ruta: res.ruta, subcarpeta, nombre: nombreArchivo };
+        }
       }
 
-      // Fallback: Abrir ventana de impresión nativa en el navegador
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
-        setTimeout(() => {
-          printWindow.focus();
-          printWindow.print();
-        }, 300);
-        return { ok: true, metodo: "impresion_navegador", subcarpeta, nombre: nombreArchivo };
-      }
+      // Fallback: Impresión directa en la misma ventana de la aplicación (.bat) sin abrir navegadores externos
+      this.ejecutarImpresionIframeDirecto(html);
+      return { ok: true, metodo: "impresion_directa", subcarpeta, nombre: nombreArchivo };
+    },
 
-      return { ok: false, error: "No se pudo abrir la ventana de impresión ni conectar con el microservicio" };
+    /**
+     * Dispara el diálogo nativo de impresión directamente en la ventana activa mediante iframe oculto
+     */
+    ejecutarImpresionIframeDirecto: function (html) {
+      let ifr = document.getElementById("hnchPrintHiddenIframe");
+      if (!ifr) {
+        ifr = document.createElement("iframe");
+        ifr.id = "hnchPrintHiddenIframe";
+        ifr.style.position = "fixed";
+        ifr.style.right = "0";
+        ifr.style.bottom = "0";
+        ifr.style.width = "0";
+        ifr.style.height = "0";
+        ifr.style.border = "0";
+        document.body.appendChild(ifr);
+      }
+      ifr.contentDocument.open();
+      ifr.contentDocument.write(html);
+      ifr.contentDocument.close();
+      setTimeout(() => {
+        try {
+          ifr.contentWindow.focus();
+          ifr.contentWindow.print();
+        } catch (e) {
+          window.print();
+        }
+      }, 350);
     },
 
     /* ==========================================================================

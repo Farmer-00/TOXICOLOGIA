@@ -3633,7 +3633,7 @@ function guardarInterconsulta(generarPdf = false){
     if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarPdfMicroservicio === "function") {
       MotorAlmacenamiento.generarPdfMicroservicio(htmlContenido, nombreArchivo, "Interconsulta/Generacion PDF Interconsulta/", false);
     }
-    previsualizarInforme(record);
+    imprimirDocumentoOficial(record);
   } else {
     alert(`¡Interconsulta guardada y registrada con éxito en el navegador!\n\nCódigo: ${record.case_id}\nPaciente: ${record.nombre_paciente}\nCama: ${record.cama_ubicacion}\nModalidad: INTERCONSULTA`);
   }
@@ -4287,7 +4287,7 @@ function archivarPdfEnServicio(r){
   if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarPdfMicroservicio === "function") {
     MotorAlmacenamiento.generarPdfMicroservicio(htmlContenido, nombreArchivo, "Interconsulta/Generacion PDF Interconsulta/", false);
   }
-  previsualizarInforme(r);
+  imprimirDocumentoOficial(r);
 }
 window.archivarPdfEnServicio = archivarPdfEnServicio;
 
