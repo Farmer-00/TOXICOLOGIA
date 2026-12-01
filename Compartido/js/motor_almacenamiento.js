@@ -1272,6 +1272,7 @@
         version: APP_VERSION,
         reason: motivo,
         count: records.length,
+        correlativos: sincronizarCorrelativosDesdeCasos(records),
         records: records,
         metadata: {
           generated: new Date().toISOString(),

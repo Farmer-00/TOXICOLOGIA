@@ -18,8 +18,8 @@
   const WEBHOOK_KEY = "HNCH_TOX_SOPORTE_WEBHOOK_URL";
   const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzLBvxDhMCfZoFYajpBppTRYTedxKAaku6ATw6eIegreF5GobbuMQokZ23Vkzcdog-K/exec";
   const MAX_ERRORS = 60;
-  const LOCAL_BUILD_FALLBACK = "20261201-05";
-  const LOCAL_VERSION_FALLBACK = "2.1.4";
+  const LOCAL_BUILD_FALLBACK = "20261201-07";
+  const LOCAL_VERSION_FALLBACK = "2.1.6";
 
   function calcularRutaRaiz() {
     let rawPath = window.location.pathname.replace(/\\/g, "/");
@@ -262,6 +262,9 @@
     if (copia.contacto_whatsapp) copia.contacto_whatsapp = "900000000";
     if (copia.contacto_email) copia.contacto_email = "anonimo@hnch.local";
     if (copia.direccion) copia.direccion = "[DIRECCION_ANONIMIZADA]";
+    if (copia.nombre_archivo_pdf) copia.nombre_archivo_pdf = `ANON_PDF_${cod}.pdf`;
+    if (copia.pdf_filename) copia.pdf_filename = `ANON_PDF_${cod}.pdf`;
+    if (copia.ruta_pdf_fisico) copia.ruta_pdf_fisico = `[RUTA_ANONIMIZADA]/ANON_PDF_${cod}.pdf`;
 
     // No incluir imágenes Base64 pesadas en el paquete de diagnóstico (solo su conteo y tamaño)
     if (Array.isArray(copia.anexos)) {
@@ -396,7 +399,7 @@
     }
 
     const errores = leerLogErrores();
-    const webhookConfigurado = !!(localStorage.getItem(WEBHOOK_KEY) || "").trim();
+    const webhookConfigurado = !!(((localStorage.getItem(WEBHOOK_KEY) || "").trim()) || DEFAULT_WEBHOOK_URL);
 
     modal.innerHTML = `
       <div style="background:#ffffff;border-radius:14px;max-width:540px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.28);overflow:hidden;border:1px solid #cbd5e1;">

@@ -1,6 +1,6 @@
 {
-  "version": "2.1.5",
-  "build": "20261201-06",
+  "version": "2.1.6",
+  "build": "20261201-07",
   "fecha": "2026-12-01",
-  "notas": "Verificación real de respuesta JSON al enviar reportes a Google Drive (sin falsos positivos)"
+  "notas": "Blindaje PowerShell 5.1 (UTF-8 y correlativos), anonimización de rutas PDF, permiso modulo_evo, validación completa Teleinterconsulta y escapeHtml"
 }

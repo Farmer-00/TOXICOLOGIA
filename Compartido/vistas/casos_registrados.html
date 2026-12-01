@@ -933,7 +933,9 @@
         return;
       }
 
-      casoSeleccionado = caso;
+      casoSeleccionado = { ...caso };
+      const _escF = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.escapeHtml === "function") ? MotorAlmacenamiento.escapeHtml : (v => String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+      Object.keys(caso).forEach(k => { if (typeof caso[k] === "string") caso[k] = _escF(caso[k]); });
       const subcarpeta = MotorAlmacenamiento.obtenerSubcarpetaPdf(caso.modalidad);
 
       document.getElementById("modalFichaTitulo").textContent = `Ficha Clínica: ${caso.nombre_paciente || "Sin nombre"} — [${caso.modalidad || "Interconsulta"}]`;

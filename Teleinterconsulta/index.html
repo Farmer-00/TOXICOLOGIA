@@ -2429,7 +2429,7 @@
       }
       if (!sesion) {
         try {
-          const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
           if (raw) sesion = JSON.parse(raw);
         } catch (e) {}
       }
@@ -3599,9 +3599,13 @@
     }
 
     function guardarTeleinterconsulta(mostrarAlerta = true) {
-      // Validar paso actual antes de guardar
-      if (!validarSeccion(currentStepIndex)) {
-        return false;
+      // Validar secuencialmente todas las 8 secciones clínicas antes de guardar
+      for (let s = 0; s < 8; s++) {
+        if (!validarSeccion(s)) {
+          if (typeof irAPaso === "function") irAPaso(s);
+          else activarTabPorId(SECCIONES_STEPS[s]);
+          return false;
+        }
       }
 
       const data = recopilarDatosFormulario();
@@ -3615,7 +3619,7 @@
       }
       if (!sesion) {
         try {
-          const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
           if (raw) sesion = JSON.parse(raw);
         } catch (e) {}
       }
@@ -3825,7 +3829,7 @@
       }
       if (!sesion) {
         try {
-          const raw = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
           if (raw) sesion = JSON.parse(raw);
         } catch (e) {}
       }

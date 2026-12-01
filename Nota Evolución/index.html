@@ -10,7 +10,12 @@
   <script src="../Compartido/js/soporte_remoto.js"></script>
   <script>
     if (typeof Autenticacion !== "undefined") {
-      Autenticacion.verificarAccesoProtegido();
+      if (Autenticacion.verificarAccesoProtegido()) {
+        if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("modulo_evo")) {
+          alert("No cuenta con permisos para acceder al módulo de Nota de Evolución Clínica.");
+          window.location.href = "../index.html";
+        }
+      }
     }
   </script>
   <style>
@@ -1205,7 +1210,11 @@
       if (!select || typeof MotorAlmacenamiento === "undefined") return;
 
       const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
-      const valPrevio = valorSeleccionado !== undefined ? valorSeleccionado : select.value;
+      let valPrevio = valorSeleccionado !== undefined && valorSeleccionado !== "" ? valorSeleccionado : select.value;
+      if (!valPrevio && typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+        const ses = Autenticacion.obtenerSesionActual();
+        if (ses && ses.nombre) valPrevio = ses.nombre;
+      }
 
       select.innerHTML = '<option value="">Seleccione Médico Evaluador...</option>';
       medicos.forEach(m => {
@@ -2271,6 +2280,13 @@
 
       inicializarFechaHoraActual();
       poblarMedicosEvaluadoresEvo("");
+      window.addEventListener("hnch_usuarios_updated", () => poblarMedicosEvaluadoresEvo());
+      window.addEventListener("storage", (e) => {
+        if (e.key === "HNCH_TOX_USERS_LAST_UPDATE" || e.key === "HNCH_TOX_MEDICOS_EVALUADORES" || e.key === "HNCH_TOX_USUARIOS") {
+          poblarMedicosEvaluadoresEvo();
+        }
+      });
+      window.addEventListener("focus", () => poblarMedicosEvaluadoresEvo());
       actualizarContadorNotas();
 
       // Quitar borde rojo automáticamente al escribir o seleccionar

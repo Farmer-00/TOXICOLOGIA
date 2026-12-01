@@ -1996,7 +1996,11 @@ function getCommonPdfFooter(c) {
   `;
 }
 
-function buildInformeHtml(c) {
+function buildInformeHtml(rawCase) {
+  const _esc = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.escapeHtml === "function")
+    ? MotorAlmacenamiento.escapeHtml
+    : (v => String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+  const c = Object.fromEntries(Object.entries(rawCase || {}).map(([k, v]) => [k, typeof v === "string" ? _esc(v) : v]));
   const ordenesList = [];
   if (c.orden_perfil_hepatico) ordenesList.push("[✓] Perfil Hepático (TGO, TGP, Bilirrubinas)");
   if (c.orden_funcion_renal) ordenesList.push("[✓] Función Renal (Urea, Creatinina)");

@@ -3601,7 +3601,7 @@ function guardarInterconsulta(generarPdf = false){
   }
   if(!sesion){
     try {
-      sesion = JSON.parse(localStorage.getItem('HNCH_TOX_ACTIVE_SESSION') || localStorage.getItem('HNCH_ACTIVE_SESSION') || 'null');
+      sesion = JSON.parse(sessionStorage.getItem('HNCH_ACTIVE_SESSION') || 'null');
     } catch(e) { sesion = null; }
   }
 
@@ -3675,7 +3675,11 @@ function imprimirDocumentoOficial(record, nombreArchivoSugerido){
 }
 
 /* 12. Plantilla HTML Oficial para Imprimir / PDF */
-function generarDocumentoHtmlImprimible(r){
+function generarDocumentoHtmlImprimible(rawRec){
+  const _esc = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.escapeHtml === "function")
+    ? MotorAlmacenamiento.escapeHtml
+    : (v => String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+  const r = Object.fromEntries(Object.entries(rawRec || {}).map(([k, v]) => [k, typeof v === "string" ? _esc(v) : v]));
   const PSS_DEFS = [
     { id: "gastrointestinal", alt: null, nombre: "1. Tracto Gastrointestinal" },
     { id: "respiratorio", alt: null, nombre: "2. Sistema Respiratorio" },
@@ -4136,7 +4140,7 @@ window.cargarCasoParaEditar = function(caseId){
   }
   if (!sesionActiva) {
     try {
-      const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+      const rawSes = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
       if (rawSes) sesionActiva = JSON.parse(rawSes);
     } catch(e) {}
   }
@@ -4443,7 +4447,7 @@ function resetForm(){
   }
   if (!sesionActiva) {
     try {
-      const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+      const rawSes = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
       if (rawSes) sesionActiva = JSON.parse(rawSes);
     } catch(e) {}
   }

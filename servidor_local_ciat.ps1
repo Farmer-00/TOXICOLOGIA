@@ -13,13 +13,14 @@ $BaseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $BackupDir = Join-Path $BaseDir "Respaldo_Local"
 $BackupFile = Join-Path $BackupDir "Base_Toxicovigilancia_LATEST.json"
 
-# Asegurar carpetas locales de respaldo y PDFs de los 4 módulos
+$NotaEvoFolder = "Nota Evoluci$([char]0x00F3)n"
+# Asegurar carpetas locales de respaldo y PDFs de los 4 modulos (100% ASCII-safe para PowerShell 5.1)
 $SubcarpetasOficiales = @(
     "Respaldo_Local",
     "Interconsulta\Generacion PDF Interconsulta",
     "Teleinterconsulta\Generacion PDF Teleinterconsulta",
     "Consultorio Externo\Generacion PDF Consultorio Externo",
-    "Nota Evolución\Generacion PDF Nota Evolucion"
+    "$NotaEvoFolder\Generacion PDF Nota Evolucion"
 )
 foreach ($sub in $SubcarpetasOficiales) {
     $full = Join-Path $BaseDir $sub
@@ -61,8 +62,11 @@ function Resolve-SafeSubfolder($FolderRel) {
     $clean = $clean -replace "\\", "/"
     $clean = $clean.Trim("/")
     if ([string]::IsNullOrWhiteSpace($clean)) { return (Join-Path $BaseDir "Interconsulta\Generacion PDF Interconsulta") }
-    # Evitar path traversal
+    # Evitar path traversal y normalizar carpeta Nota Evolucion con tilde segura
     $clean = $clean -replace "\.\.", ""
+    if ($clean -match "^Nota Evoluci") {
+        $clean = "$NotaEvoFolder/Generacion PDF Nota Evolucion"
+    }
     $winRel = $clean -replace "/", "\"
     $dest = Join-Path $BaseDir $winRel
     if (-not (Test-Path $dest)) {
@@ -187,13 +191,16 @@ while ($Listener.IsListening) {
             "/backupdb" {
                 if (-not (Test-Path $BackupDir)) { New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null }
                 $tmpFile = "$BackupFile.tmp"
+                $recsArray = @()
+                if ($null -ne $payload.records) { $recsArray = @($payload.records) }
                 $saveObj = @{
                     tipo = "HNCH_TOX_RESPALDO_LOCAL_AUTO"
                     version = $payload.version
                     reason = $payload.reason
                     saved_at = (Get-Date).ToUniversalTime().ToString("o")
-                    count = @($payload.records).Count
-                    records = $payload.records
+                    count = $recsArray.Count
+                    correlativos = $payload.correlativos
+                    records = [object[]]$recsArray
                     metadata = $payload.metadata
                 }
                 $jsonOut = $saveObj | ConvertTo-Json -Depth 16
@@ -202,18 +209,21 @@ while ($Listener.IsListening) {
                 Send-JsonResponse $Res @{
                     ok = $true
                     path = $BackupFile
-                    count = @($payload.records).Count
+                    count = $recsArray.Count
                 }
             }
 
             "/backupread" {
                 if (-not (Test-Path $BackupFile)) {
-                    Send-JsonResponse $Res @{ ok = $false; error = "No existe respaldo físico en disco aún" }
+                    Send-JsonResponse $Res @{ ok = $false; error = "No existe respaldo fisico en disco aun" }
                 } else {
                     $bObj = Get-Content -Path $BackupFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                    $recsOut = @()
+                    if ($null -ne $bObj.records) { $recsOut = @($bObj.records) }
                     Send-JsonResponse $Res @{
                         ok = $true
-                        records = @($bObj.records)
+                        records = [object[]]$recsOut
+                        correlativos = $bObj.correlativos
                         path = $BackupFile
                     }
                 }
@@ -234,25 +244,12 @@ while ($Listener.IsListening) {
                 [System.IO.File]::WriteAllText($tempHtml, $finalHtml, [System.Text.Encoding]::UTF8)
 
                 $fileUri = ([System.Uri]$tempHtml).AbsoluteUri
-                $argsList = @(
-                    "--headless=new",
-                    "--disable-gpu",
-                    "--no-sandbox",
-                    "--no-pdf-header-footer",
-                    "--print-to-pdf=""$destPdf""",
-                    """$fileUri"""
-                )
-                $proc = Start-Process -FilePath $BrowserExe -ArgumentList $argsList -WindowStyle Hidden -PassThru -Wait
+                $argStrNew = "--headless=new --disable-gpu --no-sandbox --no-pdf-header-footer --print-to-pdf=`"$destPdf`" `"$fileUri`""
+                Start-Process -FilePath $BrowserExe -ArgumentList $argStrNew -WindowStyle Hidden -PassThru -Wait | Out-Null
                 if (-not (Test-Path $destPdf)) {
-                    # Fallback a --headless clásico para versiones anteriores de Edge/Chrome
-                    $argsLegacy = @(
-                        "--headless",
-                        "--disable-gpu",
-                        "--no-pdf-header-footer",
-                        "--print-to-pdf=""$destPdf""",
-                        """$fileUri"""
-                    )
-                    Start-Process -FilePath $BrowserExe -ArgumentList $argsLegacy -WindowStyle Hidden -PassThru -Wait | Out-Null
+                    # Fallback a --headless clasico para versiones anteriores de Edge/Chrome
+                    $argStrLegacy = "--headless --disable-gpu --no-pdf-header-footer --print-to-pdf=`"$destPdf`" `"$fileUri`""
+                    Start-Process -FilePath $BrowserExe -ArgumentList $argStrLegacy -WindowStyle Hidden -PassThru -Wait | Out-Null
                 }
                 if (Test-Path $tempHtml) { Remove-Item $tempHtml -Force }
 
@@ -292,7 +289,7 @@ while ($Listener.IsListening) {
                     @{ rel = "Interconsulta\Generacion PDF Interconsulta"; mod = "INTERCONSULTA" },
                     @{ rel = "Teleinterconsulta\Generacion PDF Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
                     @{ rel = "Consultorio Externo\Generacion PDF Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
-                    @{ rel = "Nota Evolución\Generacion PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" }
+                    @{ rel = "$NotaEvoFolder\Generacion PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" }
                 )
                 foreach ($m in $mapa) {
                     $dir = Join-Path $BaseDir $m.rel
