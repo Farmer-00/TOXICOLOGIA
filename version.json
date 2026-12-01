@@ -1,6 +1,6 @@
 {
-  "version": "2.1.1",
-  "build": "20261201-02",
+  "version": "2.1.2",
+  "build": "20261201-03",
   "fecha": "2026-12-01",
-  "notas": "Botón Reportar Error en 1 clic directo con descarga automática de diagnóstico anonimizado"
+  "notas": "Avisos en parte superior central y mensajes simplificados de Actualizado / Error en actualizar"
 }

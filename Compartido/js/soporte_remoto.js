@@ -125,10 +125,23 @@
     });
   }
 
+  function mostrarAvisoSuperiorCentral(titulo, subtitulo = "", tipo = "ok", duracionMs = 4500) {
+    const prev = document.getElementById("hnchToastSuperiorCentral");
+    if (prev) prev.remove();
+    const borderCol = tipo === "error" ? "#ef4444" : "#10b981";
+    const bgCol = tipo === "error" ? "#7f1d1d" : "#0b2545";
+    const toast = document.createElement("div");
+    toast.id = "hnchToastSuperiorCentral";
+    toast.style.cssText = `position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99999;background:${bgCol};color:#ffffff;padding:12px 20px;border-radius:10px;border-bottom:4px solid ${borderCol};box-shadow:0 12px 32px rgba(0,0,0,0.32);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;max-width:460px;text-align:center;line-height:1.45;`;
+    toast.innerHTML = `<div style="font-weight:800;font-size:13.5px;">${titulo}</div>` + (subtitulo ? `<div style="color:#e2e8f0;font-size:12px;margin-top:3px;">${subtitulo}</div>` : "");
+    document.body.appendChild(toast);
+    setTimeout(() => { try { toast.remove(); } catch (e) {} }, duracionMs);
+  }
+
   async function verificarActualizacionRemota(mostrarSiActualizado = false) {
     if (!esContextoWeb()) {
       if (mostrarSiActualizado) {
-        alert("ℹ️ Está ejecutando el sistema desde archivo local (file://).\n\nPara usar la actualización remota en 1 clic, abra el sistema desde su enlace web institucional (GitHub Pages).");
+        mostrarAvisoSuperiorCentral("❌ Error en actualizar", "", "error", 3500);
       }
       return { disponible: false, modoLocal: true };
     }
@@ -144,7 +157,7 @@
       if (!buildLocal) {
         localStorage.setItem(BUILD_KEY, info.build || LOCAL_BUILD_FALLBACK);
         if (mostrarSiActualizado) {
-          alert(`✅ El sistema ya se encuentra en la última versión.\n\nVersión: ${info.version || LOCAL_VERSION_FALLBACK}\nCompilación: ${info.build || LOCAL_BUILD_FALLBACK}\nFecha: ${info.fecha || "—"}`);
+          mostrarAvisoSuperiorCentral("✅ Actualizado", "", "ok", 3000);
         }
         return { disponible: false, info };
       }
@@ -152,20 +165,18 @@
       if (info.build && info.build !== buildLocal) {
         mostrarBannerActualizacion(info);
         if (mostrarSiActualizado) {
-          if (confirm(`🆕 ¡Hay una nueva actualización disponible!\n\nVersión: ${info.version}\nNovedades: ${info.notas || "Mejoras y correcciones"}\n\nSus casos y usuarios guardados NO se perderán.\n¿Desea actualizar ahora?`)) {
-            actualizarSistemaAhora(info.build);
-          }
+          actualizarSistemaAhora(info.build);
         }
         return { disponible: true, info };
       }
 
       if (mostrarSiActualizado) {
-        alert(`✅ El sistema ya está actualizado.\n\nVersión: ${info.version}\nCompilación: ${info.build}\nFecha: ${info.fecha || "—"}`);
+        mostrarAvisoSuperiorCentral("✅ Actualizado", "", "ok", 3000);
       }
       return { disponible: false, info };
     } catch (err) {
       if (mostrarSiActualizado) {
-        alert("⚠️ No se pudo conectar con GitHub para buscar actualizaciones (posiblemente sin conexión a internet).\n\nEl sistema sigue operando normalmente en modo offline.");
+        mostrarAvisoSuperiorCentral("❌ Error en actualizar", "", "error", 3500);
       }
       return { disponible: false, error: err.message };
     }
@@ -215,7 +226,8 @@
       if (buildAGuardar) {
         localStorage.setItem(BUILD_KEY, buildAGuardar);
       }
-      // 4. Recargar desde red limpiando caché
+      // 4. Marcar recarga exitosa y recargar desde red limpiando caché
+      try { sessionStorage.setItem("HNCH_TOX_JUST_UPDATED", "1"); } catch (e) {}
       const url = new URL(window.location.href);
       url.searchParams.set("_upd", Date.now().toString());
       window.location.replace(url.toString());
@@ -353,14 +365,12 @@
     if (webhookUrl) {
       enviarPaqueteAWebhook("Reporte directo en 1 clic (detalles por WhatsApp)", true).catch(() => {});
     }
-    const toast = document.createElement("div");
-    toast.style.cssText = "position:fixed;bottom:22px;right:22px;z-index:99999;background:#0b2545;color:#ffffff;padding:12px 16px;border-radius:10px;border-left:5px solid #10b981;box-shadow:0 12px 30px rgba(0,0,0,0.28);font-family:'Segoe UI',system-ui,sans-serif;font-size:12.5px;max-width:380px;line-height:1.45;";
-    toast.innerHTML = `
-      <div style="font-weight:800;margin-bottom:3px;">✅ Diagnóstico descargado (anonimizado)</div>
-      <div style="color:#cbd5e1;font-size:11.5px;">Envíe el archivo <b>Diagnostico_CIAT_*.json</b> por WhatsApp junto con su audio o foto. (${(pkg.errores_registrados || []).length} error(es) técnico(s) adjunto(s)).</div>
-    `;
-    document.body.appendChild(toast);
-    setTimeout(() => { try { toast.remove(); } catch (e) {} }, 6000);
+    mostrarAvisoSuperiorCentral(
+      "✅ Diagnóstico descargado (anonimizado)",
+      `Envíe el archivo <b>Diagnostico_CIAT_*.json</b> por WhatsApp junto con su audio o foto.`,
+      "ok",
+      6000
+    );
     return pkg;
   }
 
@@ -484,6 +494,12 @@
      ========================================================================== */
   document.addEventListener("DOMContentLoaded", function () {
     registrarServiceWorker();
+    try {
+      if (sessionStorage.getItem("HNCH_TOX_JUST_UPDATED") === "1") {
+        sessionStorage.removeItem("HNCH_TOX_JUST_UPDATED");
+        mostrarAvisoSuperiorCentral("✅ Actualizado", "", "ok", 3500);
+      }
+    } catch (e) {}
     // Comprobar silenciosamente si hay actualización en GitHub Pages
     if (esContextoWeb()) {
       setTimeout(() => { verificarActualizacionRemota(false); }, 1200);
