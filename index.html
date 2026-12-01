@@ -996,7 +996,7 @@
       const btnUpd = document.getElementById("btnActualizarSistemaRemoto");
       if (btnUpd) btnUpd.addEventListener("click", () => window.SoporteRemoto && window.SoporteRemoto.verificarActualizacionRemota(true));
       const btnRep = document.getElementById("btnReportarErrorRemoto");
-      if (btnRep) btnRep.addEventListener("click", () => window.SoporteRemoto && window.SoporteRemoto.abrirModalDiagnostico());
+      if (btnRep) btnRep.addEventListener("click", () => window.SoporteRemoto && window.SoporteRemoto.reportarErrorDirecto());
     });
   </script>
 

@@ -347,6 +347,23 @@
     }
   }
 
+  function reportarErrorDirecto() {
+    const pkg = descargarPaqueteDiagnostico("Reporte directo en 1 clic (detalles por WhatsApp)", true);
+    const webhookUrl = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+    if (webhookUrl) {
+      enviarPaqueteAWebhook("Reporte directo en 1 clic (detalles por WhatsApp)", true).catch(() => {});
+    }
+    const toast = document.createElement("div");
+    toast.style.cssText = "position:fixed;bottom:22px;right:22px;z-index:99999;background:#0b2545;color:#ffffff;padding:12px 16px;border-radius:10px;border-left:5px solid #10b981;box-shadow:0 12px 30px rgba(0,0,0,0.28);font-family:'Segoe UI',system-ui,sans-serif;font-size:12.5px;max-width:380px;line-height:1.45;";
+    toast.innerHTML = `
+      <div style="font-weight:800;margin-bottom:3px;">✅ Diagnóstico descargado (anonimizado)</div>
+      <div style="color:#cbd5e1;font-size:11.5px;">Envíe el archivo <b>Diagnostico_CIAT_*.json</b> por WhatsApp junto con su audio o foto. (${(pkg.errores_registrados || []).length} error(es) técnico(s) adjunto(s)).</div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => { try { toast.remove(); } catch (e) {} }, 6000);
+    return pkg;
+  }
+
   /* ==========================================================================
      4. MODAL AMIGABLE PARA EL MÉDICO ("REPORTAR ERROR / DIAGNÓSTICO")
      ========================================================================== */
@@ -488,6 +505,7 @@
     descargarPaqueteDiagnostico,
     enviarPaqueteAWebhook,
     abrirModalDiagnostico,
+    reportarErrorDirecto,
     configurarWebhook: function (url) {
       try { localStorage.setItem(WEBHOOK_KEY, String(url || "").trim()); } catch (e) {}
     },
