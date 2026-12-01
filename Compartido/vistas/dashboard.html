@@ -823,7 +823,7 @@
 
         let cLeve = 0, cMod = 0, cGrave = 0;
         casosFiltrados.forEach(c => {
-          const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+          const pss = parseInt(String(c.pss_puntaje_calculado ?? c.pss_score ?? c.pss_puntaje ?? c.pss ?? ""), 10);
           const pop = parseInt(String(c.pop_score || ""), 10);
           if (pss >= 3 || pop >= 8) cGrave++;
           else if (pss === 2 || (pop >= 4 && pop <= 7)) cMod++;
@@ -848,19 +848,21 @@
         }
 
         // Barras Horizontales con Semáforo
-        const padX = 24;
+        const padX = 18;
+        const labelColW = 178;
+        const valueColW = 74;
         const padTop = 30;
         const barH = 26;
         const gap = 24;
         const maxVal = Math.max(...datos.map(d => d.valor), 1);
-        const dispW = width - padX * 2 - 130;
+        const dispW = Math.max(width - padX * 2 - labelColW - valueColW, 80);
 
         datos.forEach((d, i) => {
           const y = padTop + i * (barH + gap);
           const barW = Math.max((d.valor / maxVal) * dispW, (d.valor > 0 ? 8 : 2));
 
           // Etiqueta a la izquierda
-          ctx.font = "bold 12px 'Segoe UI', sans-serif";
+          ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
           ctx.fillStyle = "#334155";
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
@@ -869,23 +871,23 @@
           // Barra de fondo gris
           ctx.fillStyle = "#f1f5f9";
           ctx.beginPath();
-          ctx.roundRect(padX + 130, y, dispW, barH, 5);
+          ctx.roundRect(padX + labelColW, y, dispW, barH, 5);
           ctx.fill();
 
           // Barra coloreada
           if (d.valor > 0) {
             ctx.fillStyle = d.color;
             ctx.beginPath();
-            ctx.roundRect(padX + 130, y, barW, barH, 5);
+            ctx.roundRect(padX + labelColW, y, barW, barH, 5);
             ctx.fill();
           }
 
           // Valor y porcentaje a la derecha
           const p = Math.round((d.valor / total) * 100);
-          ctx.font = "bold 12px 'Segoe UI', sans-serif";
+          ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
           ctx.fillStyle = d.valor > 0 ? d.color : "#94a3b8";
           ctx.textAlign = "left";
-          ctx.fillText(`${d.valor} (${p}%)`, padX + 130 + barW + 8, y + barH / 2);
+          ctx.fillText(`${d.valor} (${p}%)`, padX + labelColW + barW + 8, y + barH / 2);
         });
 
         // Leyenda

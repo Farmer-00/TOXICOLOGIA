@@ -2113,7 +2113,7 @@ function buildInformeHtml(c) {
       </div>
     ` : ''}
 
-    <div class="section-hdr">4. LABORATORIO DE CONTROL TOXICOLÓGICO Y GENERAL</div>
+    <div class="section-hdr">${(c.sad_score > 0 || c.antecedente_autolesion === "Sí") ? 4 : 3}. LABORATORIO DE CONTROL TOXICOLÓGICO Y GENERAL</div>
     <table>
       <tr>
         <th>DOSAJES ESPECÍFICOS:</th>
@@ -2131,7 +2131,7 @@ function buildInformeHtml(c) {
       ${c.comparativa_previos ? `<tr><th>ANTECEDENTES Y COMPARATIVA PREVIA:</th><td>${c.comparativa_previos}</td></tr>` : ''}
     </table>
 
-    <div class="section-hdr">5. DIAGNÓSTICO CIE-10 Y ANÁLISIS INTEGRAL</div>
+    <div class="section-hdr">${(c.sad_score > 0 || c.antecedente_autolesion === "Sí") ? 5 : 4}. DIAGNÓSTICO CIE-10 Y ANÁLISIS INTEGRAL</div>
     <div style="font-size:9pt; margin-bottom:6px;">
       <b>Diagnóstico Principal:</b> ${c.dx_principal || ''} [CIE-10: <b>${c.cie10_principal || ''}</b>] — Certeza: ${c.certeza_dx_1 || ''}<br>
       ${c.dx_secundario ? `<b>Diagnóstico Secundario:</b> ${c.dx_secundario} [CIE-10: ${c.cie10_secundario}]<br>` : ''}
@@ -2140,7 +2140,7 @@ function buildInformeHtml(c) {
       ${c.analisis_toxicologico || 'Evaluación médica ambulatoria completada satisfactoriamente.'}
     </div>
 
-    <div class="section-hdr">6. PLAN TERAPÉUTICO Y ÓRDENES DE EXÁMENES AUXILIARES DE CONTROL</div>
+    <div class="section-hdr">${(c.sad_score > 0 || c.antecedente_autolesion === "Sí") ? 6 : 5}. PLAN TERAPÉUTICO Y ÓRDENES DE EXÁMENES AUXILIARES DE CONTROL</div>
     <div style="font-size:8.5pt; white-space:pre-line; margin-bottom:8px;">
       ${c.plan_terapeutico || 'Seguimiento por consultorio externo.'}
     </div>

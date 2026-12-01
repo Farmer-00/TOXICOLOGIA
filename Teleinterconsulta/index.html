@@ -4033,7 +4033,7 @@
     </tr>
     <tr>
       <th>MÉDICO SOLICITANTE IPRESS</th>
-      <td colspan="3"><b>${escapeHtml(data.medico_solicitante || "No especificado")}</b></td>
+      <td colspan="3"><b>${escapeHtml(data.medico_solicitante || "No especificado")}</b>${data.medico_cmp ? ` · CMP: <b>${escapeHtml(data.medico_cmp)}</b>` : ""}${data.medico_cargo ? ` (${escapeHtml(data.medico_cargo)})` : ""}</td>
     </tr>
     <tr>
       <th>CONTACTO DIRECTO</th>
@@ -4112,7 +4112,7 @@
       <th>ESCALA SAD PERSONS</th>
       <td colspan="3">
         <b>${escapeHtml(data.sad_risk_level || data.sad_persons_nivel || "Riesgo Leve")}</b> (${escapeHtml(data.sad_score ?? data.sad_persons_score ?? 0)}/10 puntos)${data.sad_factores_presentes ? ` · <b>Factores presentes:</b> ${escapeHtml(data.sad_factores_presentes)}` : ""}
-        ${data.sad_clinical_guidance ? `<div style="margin-top: 3px; font-size: 7.5pt; color: #334155;"><b>Recomendación remitente:</b> ${escapeHtml(data.sad_clinical_guidance)}</div>` : ""}
+        ${data.sad_clinical_guidance ? `<div style="margin-top: 3px; font-size: 7.5pt; color: #334155;"><b>Recomendación remitente:</b> ${escapeHtml(String(data.sad_clinical_guidance).replace(/^Recomendaci[oó]n\s+(?:para\s+IPRESS\s+)?remitente:\s*/i, ""))}</div>` : ""}
       </td>
     </tr>
     <tr>

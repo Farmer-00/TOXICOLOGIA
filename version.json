@@ -1,6 +1,6 @@
 {
-  "version": "2.1.2",
-  "build": "20261201-03",
+  "version": "2.1.3",
+  "build": "20261201-04",
   "fecha": "2026-12-01",
-  "notas": "Avisos en parte superior central y mensajes simplificados de Actualizado / Error en actualizar"
+  "notas": "Lanzador .bat + microservicio local nativo PowerShell (:8765), corrección de vista previa en Interconsulta y ajustes visuales A4/Dashboard"
 }

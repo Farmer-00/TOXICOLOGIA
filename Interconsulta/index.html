@@ -3402,7 +3402,7 @@ function initFormActions(){
     }
   });
 
-  document.getElementById("btnPrevisualizarPdf")?.addEventListener("click", previsualizarInforme);
+  document.getElementById("btnPrevisualizarPdf")?.addEventListener("click", () => previsualizarInforme());
   document.getElementById("btnGuardarLocal")?.addEventListener("click", () => guardarInterconsulta(false));
   document.getElementById("btnGuardarYArchivarPdf")?.addEventListener("click", () => guardarInterconsulta(true));
 
