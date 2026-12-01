@@ -170,6 +170,17 @@ function obtenerCasosConsultorio() {
 // INICIALIZACIÓN
 // ==========================================================================
 document.addEventListener("DOMContentLoaded", () => {
+  if (typeof Autenticacion !== "undefined") {
+    if (!Autenticacion.verificarAccesoProtegido()) return;
+    if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("modulo_ce")) {
+      alert("No cuenta con permisos para acceder al módulo de Consultorio Externo.");
+      window.location.href = "../index.html";
+      return;
+    }
+    if (typeof Autenticacion.renderizarBarraSesion === "function") {
+      Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+    }
+  }
   initDateTime();
   setupTabs();
   setupTipoAtencionListener();
@@ -205,21 +216,19 @@ function setupMedicosSincronizacion() {
       if (valPrev) {
         selEvaluador.value = valPrev;
       } else {
-        selEvaluador.value = "";
+        // Autoseleccionar al médico con sesión activa si figura en el catálogo
+        let autoselect = "";
+        if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
+          const ses = Autenticacion.obtenerSesionActual();
+          if (ses && ses.nombre) {
+            const normSes = String(ses.nombre).trim().toLowerCase();
+            const match = medicos.find(m => String(m.nombreCompleto || "").trim().toLowerCase() === normSes || String(m.nombreCompleto || "").trim().toLowerCase().includes(normSes));
+            if (match) autoselect = match.nombreCompleto;
+          }
+        }
+        selEvaluador.value = autoselect;
       }
       if (currentCase) currentCase.medico_evaluador = selEvaluador.value;
-    }
-
-    const selSolicitante = document.getElementById("medico_solicitante");
-    if (selSolicitante && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
-      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
-      const valPrev = selSolicitante.value;
-      selSolicitante.innerHTML = '<option value="">Seleccione...</option>' + medicos.map(m => {
-        const cmpRne = [m.cmp ? "CMP: " + m.cmp : "", m.rne ? "RNE: " + m.rne : ""].filter(Boolean).join(" — ");
-        const txt = cmpRne ? (m.nombreCompleto + " (" + cmpRne + ")") : m.nombreCompleto;
-        return '<option value="' + txt + '">' + txt + '</option>';
-      }).join("");
-      if (valPrev) selSolicitante.value = valPrev;
     }
   };
 
@@ -251,14 +260,7 @@ function setupMedicosSincronizacion() {
     }
   });
 
-  // 4. Verificación reactiva ligera en segundo plano
-  setInterval(() => {
-    const actualTimestamp = localStorage.getItem("HNCH_TOX_USERS_LAST_UPDATE") || "";
-    if (actualTimestamp && actualTimestamp !== ultimoTimestamp) {
-      ultimoTimestamp = actualTimestamp;
-      repoblarMedicos();
-    }
-  }, 2500);
+  // Sincronización reactiva completada mediante eventos hnch_usuarios_updated, storage y focus
 }
 
 function initDateTime() {
@@ -431,8 +433,8 @@ function switchTab(targetId, force = false) {
   const currentIndex = CLINICAL_TABS_ORDER.indexOf(currentId);
   const targetIndex = CLINICAL_TABS_ORDER.indexOf(targetId);
 
-  // Si se intenta saltar hacia adelante sin force, evaluar campos de la sección activa
-  if (!force && targetIndex > currentIndex && currentIndex !== -1) {
+  // Si se intenta saltar hacia adelante sin force (excepto hacia la pestaña de Casos Registrados)
+  if (!force && targetId !== "tab-casos" && targetIndex > currentIndex && currentIndex !== -1) {
     const isValid = validateActiveTab(currentTab);
     if (!isValid) return false;
   }
@@ -693,7 +695,7 @@ function displayDniHistoryResults(dni, perfil) {
 
   // Desplegar la lista de todos los episodios históricos (Línea de tiempo)
   perfil.episodios.forEach((rec, idx) => {
-    const flujo = rec.tipoModalidad === "teleinterconsulta" ? "Teleinterconsulta" : rec.tipoModalidad === "consultorio" ? "Consultorio externo" : "Interconsulta Hospitalaria";
+    const flujo = rec.tipoModalidad === "nota_evolucion" ? "Nota de Evolución" : rec.tipoModalidad === "teleinterconsulta" ? "Teleinterconsulta" : rec.tipoModalidad === "consultorio" ? "Consultorio externo" : "Interconsulta Hospitalaria";
     const fecha = rec.fecha || "Fecha no registrada";
     const agente = rec.agente || "No especificado";
     const cie = rec.cie10 || "";
@@ -1719,7 +1721,7 @@ function setupPdfActions() {
 
   const btnPreview = document.getElementById("btn_preview_ce");
   if (btnPreview) {
-    btnPreview.addEventListener("click", () => generatePdfDocument("informe"));
+    btnPreview.addEventListener("click", () => generatePdfDocument("informe", { soloVistaPrevia: true }));
   }
 
   const btnImprimir = document.getElementById("btn_imprimir_ce");
@@ -1745,7 +1747,13 @@ function setupPdfActions() {
     modalClose.addEventListener("click", () => { modal.style.display = "none"; });
   }
   if (modalPrint) {
-    modalPrint.addEventListener("click", () => { window.print(); });
+    modalPrint.addEventListener("click", () => {
+      const prevTitle = document.title;
+      const pdfName = (currentCase && currentCase.nombre_archivo_pdf) ? currentCase.nombre_archivo_pdf.replace(/\.pdf$/i, "") : "";
+      if (pdfName) document.title = pdfName;
+      window.print();
+      if (pdfName) setTimeout(() => { document.title = prevTitle; }, 1000);
+    });
   }
 }
 
@@ -1773,7 +1781,11 @@ function guardarEImprimirDirectoCE() {
   generatePdfDocument("informe");
 
   setTimeout(() => {
+    const prevTitle = document.title;
+    const pdfName = (currentCase && currentCase.nombre_archivo_pdf) ? currentCase.nombre_archivo_pdf.replace(/\.pdf$/i, "") : "";
+    if (pdfName) document.title = pdfName;
     window.print();
+    if (pdfName) setTimeout(() => { document.title = prevTitle; }, 1000);
   }, 400);
 }
 
@@ -1782,7 +1794,8 @@ window.printCaseDirect = function(caseId) {
   generatePdfDocument("informe");
 };
 
-function generatePdfDocument(docType) {
+function generatePdfDocument(docType, opciones = {}) {
+  const soloVistaPrevia = !!(opciones && opciones.soloVistaPrevia);
   const c = getFormData();
   if (!c.nombre_paciente || !c.dni) {
     alert("Debe completar el nombre y DNI del paciente para generar el documento oficial.");
@@ -1796,17 +1809,6 @@ function generatePdfDocument(docType) {
       selMed.classList.add("input-validation-error");
       selMed.focus();
       selMed.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    return;
-  }
-
-  if (!c.medico_solicitante || c.medico_solicitante.trim() === "") {
-    switchTab("tab-identificacion");
-    const selSol = document.getElementById("medico_solicitante");
-    if (selSol) {
-      selSol.classList.add("input-validation-error");
-      selSol.focus();
-      selSol.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     return;
   }
@@ -1840,9 +1842,15 @@ function generatePdfDocument(docType) {
     filePrefix = `CE_CONTRAREFERENCIA_${c.dni}`;
   }
 
-  const cleanSurname = (c.nombre_paciente.split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "");
-  const dateTag = (c.fecha_hora_atencion || "").slice(0, 10).replace(/-/g, "");
-  const filename = `${filePrefix}_${cleanSurname}_${dateTag}.pdf`;
+  const sufijoCe = docType === "receta" ? "RECETA" : (docType === "contrareferencia" ? "CONTRAREFERENCIA" : "");
+  const filename = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarNombreArchivoPdf === "function")
+    ? MotorAlmacenamiento.generarNombreArchivoPdf(c, sufijoCe)
+    : `${filePrefix}_${(c.nombre_paciente.split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "")}_${(c.fecha_hora_atencion || "").slice(0, 10).replace(/-/g, "")}.pdf`;
+
+  if (soloVistaPrevia) {
+    openModalPreview(htmlContent, filename);
+    return;
+  }
 
   // Metadatos de PDF adjuntados antes de guardar en almacenamiento
   c.nombre_archivo_pdf = filename;
@@ -1860,6 +1868,8 @@ function generatePdfDocument(docType) {
   try {
     if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.guardarCaso === "function") {
       MotorAlmacenamiento.guardarCaso(c);
+      currentCase.case_id = c.case_id;
+      currentCase.id = c.id;
     } else {
       const todos = obtenerTodosLosCasosUnificados();
       const idx = todos.findIndex(x => (x.case_id || x.id) === (c.case_id || c.id));
@@ -2111,7 +2121,7 @@ function buildInformeHtml(c) {
           ${c.plomo_sangre ? `Pb-S: <b>${c.plomo_sangre} µg/dL</b>; ` : ''}
           ${c.mercurio_orina_sangre ? `Hg: <b>${c.mercurio_orina_sangre}</b>; ` : ''}
           ${c.arsenico_orina ? `As en orina: <b>${c.arsenico_orina}</b>; ` : ''}
-          ${c.colinesterasa_serica ? `Colinesterasa: <b>${c.colinesterasa_serica} U/L</b>; ` : ''}
+          ${c.colinesterasa_serica ? `Colinesterasa: <b>${String(c.colinesterasa_serica).toUpperCase().includes('U/L') ? c.colinesterasa_serica : c.colinesterasa_serica + ' U/L'}</b>; ` : ''}
         </td>
       </tr>
       <tr>

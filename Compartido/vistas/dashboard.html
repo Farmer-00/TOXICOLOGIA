@@ -312,13 +312,14 @@
       <div class="controls-header">
         <div class="controls-title">
           <span>🎛️ Filtro Interactivo de Modalidades Asistenciales</span>
-          <span style="font-size:11.5px;font-weight:400;color:#64748b;">(Seleccione 1, 2 o los 3 módulos simultáneamente)</span>
+          <span style="font-size:11.5px;font-weight:400;color:#64748b;">(Seleccione 1, 2, 3 o los 4 módulos simultáneamente)</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="preset-btn" id="btnPresetTodos">✓ Todos los Módulos</button>
           <button type="button" class="preset-btn" id="btnPresetInter">🏥 Solo Interconsulta</button>
           <button type="button" class="preset-btn" id="btnPresetTele">📞 Solo Teleinterconsulta</button>
           <button type="button" class="preset-btn" id="btnPresetConsult">🩺 Solo Consultorio</button>
+          <button type="button" class="preset-btn" id="btnPresetEvo">📝 Solo Evolución</button>
         </div>
       </div>
 
@@ -336,6 +337,10 @@
           <label class="module-checkbox-btn active" id="lblCheckConsult">
             <input type="checkbox" id="chkConsultorio" checked>
             <span>🩺 Consultorio Externo</span>
+          </label>
+          <label class="module-checkbox-btn active" id="lblCheckEvo">
+            <input type="checkbox" id="chkEvolucion" checked>
+            <span>📝 Nota de Evolución</span>
           </label>
         </div>
 
@@ -392,13 +397,22 @@
         <span class="kpi-desc">Seguimiento y patología ocupacional</span>
       </div>
 
+      <div class="kpi-stat-card" style="border-left:4px solid #6366f1;">
+        <span class="kpi-label">📝 Nota de Evolución</span>
+        <div class="kpi-value-row">
+          <span class="kpi-number" id="kpiEvoNum" style="color:#4338ca;">0</span>
+          <span class="kpi-pct" id="kpiEvoPct" style="color:#4338ca;">0%</span>
+        </div>
+        <span class="kpi-desc">Evolución clínica diaria SOAP</span>
+      </div>
+
       <div class="kpi-stat-card critico">
         <span class="kpi-label">⚠️ Casos Críticos</span>
         <div class="kpi-value-row">
           <span class="kpi-number" id="kpiCriticosNum" style="color:#dc2626;">0</span>
           <span class="kpi-pct" id="kpiCriticosPct" style="color:#dc2626;">0%</span>
         </div>
-        <span class="kpi-desc">Escala PSS $\ge$ 3 o POP Grave</span>
+        <span class="kpi-desc">Escala PSS ≥ 3 o POP Grave</span>
       </div>
     </section>
 
@@ -461,7 +475,7 @@
               <th>Modalidad Asistencial</th>
               <th style="text-align:center;">Total Casos</th>
               <th style="text-align:center;">% del Segmento</th>
-              <th style="text-align:center;">Casos Críticos (PSS $\ge$ 3)</th>
+              <th style="text-align:center;">Casos Críticos (PSS ≥ 3)</th>
               <th style="text-align:center;">Pediatría (&lt; 18a)</th>
               <th>Agente Más Frecuente</th>
               <th style="text-align:center;">Acción</th>
@@ -476,13 +490,23 @@
 
   </main>
 
-  <!-- Capa de Datos y Persistencia Compartida -->
+  <!-- Capa de Datos y Autenticación Compartida -->
+  <script src="../js/autenticacion.js"></script>
   <script src="../js/motor_almacenamiento.js"></script>
 
   <!-- Lógica Reactiva del Dashboard -->
   <script>
     (function () {
       "use strict";
+
+      if (typeof Autenticacion !== "undefined") {
+        if (!Autenticacion.verificarAccesoProtegido()) return;
+        if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("dashboard")) {
+          alert("No cuenta con permisos para acceder al Dashboard Epidemiológico.");
+          window.location.href = "../../index.html";
+          return;
+        }
+      }
 
       // Estado Global del Dashboard
       let todosLosCasos = [];
@@ -493,23 +517,26 @@
       const chkInter = document.getElementById("chkInterconsulta");
       const chkTele = document.getElementById("chkTeleinterconsulta");
       const chkConsult = document.getElementById("chkConsultorio");
+      const chkEvo = document.getElementById("chkEvolucion");
 
       const lblInter = document.getElementById("lblCheckInter");
       const lblTele = document.getElementById("lblCheckTele");
       const lblConsult = document.getElementById("lblCheckConsult");
+      const lblEvo = document.getElementById("lblCheckEvo");
 
       const filtroTemporal = document.getElementById("filtroTemporal");
       const btnRefrescar = document.getElementById("btnRefrescar");
       const btnToggleGrafico = document.getElementById("btnToggleTipoGrafico");
 
       // Presets
-      document.getElementById("btnPresetTodos").addEventListener("click", () => setModulos(true, true, true));
-      document.getElementById("btnPresetInter").addEventListener("click", () => setModulos(true, false, false));
-      document.getElementById("btnPresetTele").addEventListener("click", () => setModulos(false, true, false));
-      document.getElementById("btnPresetConsult").addEventListener("click", () => setModulos(false, false, true));
+      document.getElementById("btnPresetTodos").addEventListener("click", () => setModulos(true, true, true, true));
+      document.getElementById("btnPresetInter").addEventListener("click", () => setModulos(true, false, false, false));
+      document.getElementById("btnPresetTele").addEventListener("click", () => setModulos(false, true, false, false));
+      document.getElementById("btnPresetConsult").addEventListener("click", () => setModulos(false, false, true, false));
+      document.getElementById("btnPresetEvo")?.addEventListener("click", () => setModulos(false, false, false, true));
 
       // Eventos de Filtro
-      [chkInter, chkTele, chkConsult].forEach(chk => {
+      [chkInter, chkTele, chkConsult, chkEvo].filter(Boolean).forEach(chk => {
         chk.addEventListener("change", function () {
           actualizarClasesCheckboxes();
           procesarYRenderizar();
@@ -527,10 +554,11 @@
         });
       }
 
-      function setModulos(inter, tele, consult) {
+      function setModulos(inter, tele, consult, evo) {
         chkInter.checked = inter;
         chkTele.checked = tele;
         chkConsult.checked = consult;
+        if (chkEvo) chkEvo.checked = evo !== undefined ? evo : true;
         actualizarClasesCheckboxes();
         procesarYRenderizar();
       }
@@ -539,6 +567,7 @@
         lblInter.classList.toggle("active", chkInter.checked);
         lblTele.classList.toggle("active", chkTele.checked);
         lblConsult.classList.toggle("active", chkConsult.checked);
+        if (lblEvo && chkEvo) lblEvo.classList.toggle("active", chkEvo.checked);
       }
 
       /**
@@ -546,6 +575,7 @@
        */
       function clasificarModalidad(m) {
         const str = String(m || "").toLowerCase();
+        if (str.includes("evolucion") || str.includes("evolución") || str.includes("evo")) return "nota_evolucion";
         if (str.includes("tele")) return "teleinterconsulta";
         if (str.includes("consultorio") || str.includes("ambulatorio")) return "consultorio";
         return "interconsulta";
@@ -566,16 +596,18 @@
         const selInter = chkInter.checked;
         const selTele = chkTele.checked;
         const selConsult = chkConsult.checked;
+        const selEvo = chkEvo ? chkEvo.checked : true;
         const rango = filtroTemporal.value;
 
         const ahora = new Date();
 
         casosFiltrados = todosLosCasos.filter(c => {
-          // 1. Filtro por Modalidad (Selección múltiple de 1, 2 o 3)
+          // 1. Filtro por Modalidad (Selección múltiple de 1 a 4)
           const mod = clasificarModalidad(c.modalidad);
           if (mod === "interconsulta" && !selInter) return false;
           if (mod === "teleinterconsulta" && !selTele) return false;
           if (mod === "consultorio" && !selConsult) return false;
+          if (mod === "nota_evolucion" && !selEvo) return false;
 
           // 2. Filtro Temporal
           if (rango !== "todos") {
@@ -608,15 +640,16 @@
         const totalSel = casosFiltrados.length;
         const pctSel = totalBase > 0 ? Math.round((totalSel / totalBase) * 100) : 0;
 
-        let cInter = 0, cTele = 0, cConsult = 0, cCrit = 0;
+        let cInter = 0, cTele = 0, cConsult = 0, cEvo = 0, cCrit = 0;
 
         casosFiltrados.forEach(c => {
           const mod = clasificarModalidad(c.modalidad);
           if (mod === "interconsulta") cInter++;
           else if (mod === "teleinterconsulta") cTele++;
           else if (mod === "consultorio") cConsult++;
+          else if (mod === "nota_evolucion") cEvo++;
 
-          const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+          const pss = parseInt(String(c.pss_puntaje_calculado ?? c.pss_score ?? c.pss_puntaje ?? c.pss ?? ""), 10);
           const pop = parseInt(String(c.pop_score || ""), 10);
           if (pss >= 3 || pop >= 8) cCrit++;
         });
@@ -633,6 +666,9 @@
 
         document.getElementById("kpiConsultNum").textContent = cConsult;
         document.getElementById("kpiConsultPct").textContent = totalSel > 0 ? `${Math.round((cConsult / totalSel) * 100)}%` : "0%";
+
+        if (document.getElementById("kpiEvoNum")) document.getElementById("kpiEvoNum").textContent = cEvo;
+        if (document.getElementById("kpiEvoPct")) document.getElementById("kpiEvoPct").textContent = totalSel > 0 ? `${Math.round((cEvo / totalSel) * 100)}%` : "0%";
 
         document.getElementById("kpiCriticosNum").textContent = cCrit;
         document.getElementById("kpiCriticosPct").textContent = totalSel > 0 ? `${Math.round((cCrit / totalSel) * 100)}%` : "0%";
@@ -662,20 +698,22 @@
         const { ctx, width, height } = configurarCanvasHiDPI(canvas);
         ctx.clearRect(0, 0, width, height);
 
-        let cInter = 0, cTele = 0, cConsult = 0;
+        let cInter = 0, cTele = 0, cConsult = 0, cEvo = 0;
         casosFiltrados.forEach(c => {
           const mod = clasificarModalidad(c.modalidad);
           if (mod === "interconsulta") cInter++;
           else if (mod === "teleinterconsulta") cTele++;
           else if (mod === "consultorio") cConsult++;
+          else if (mod === "nota_evolucion") cEvo++;
         });
 
-        const total = cInter + cTele + cConsult;
+        const total = cInter + cTele + cConsult + cEvo;
         const datos = [
           { label: "Interconsulta", valor: cInter, color: "#17365d" },
           { label: "Teleinterconsulta", valor: cTele, color: "#0284c7" },
-          { label: "Consultorio Externo", valor: cConsult, color: "#0d9488" }
-        ].filter(d => d.valor > 0 || (chkInter.checked && d.label.includes("Inter")) || (chkTele.checked && d.label.includes("Tele")) || (chkConsult.checked && d.label.includes("Consultorio")));
+          { label: "Consultorio Externo", valor: cConsult, color: "#0d9488" },
+          { label: "Nota de Evolución", valor: cEvo, color: "#6366f1" }
+        ].filter(d => d.valor > 0 || (chkInter.checked && d.label === "Interconsulta") || (chkTele.checked && d.label === "Teleinterconsulta") || (chkConsult.checked && d.label === "Consultorio Externo") || (chkEvo && chkEvo.checked && d.label === "Nota de Evolución"));
 
         if (total === 0) {
           ctx.font = "13px 'Segoe UI', sans-serif";
@@ -943,7 +981,8 @@
         const modalidades = [
           { clave: "interconsulta", nombre: "🏥 Interconsulta Hospitalaria", badge: "badge-interconsulta" },
           { clave: "teleinterconsulta", nombre: "📞 Teleinterconsulta", badge: "badge-teleinterconsulta" },
-          { clave: "consultorio", nombre: "🩺 Consultorio Externo", badge: "badge-consultorio" }
+          { clave: "consultorio", nombre: "🩺 Consultorio Externo", badge: "badge-consultorio" },
+          { clave: "nota_evolucion", nombre: "📝 Nota de Evolución", badge: "badge-interconsulta" }
         ];
 
         tbody.innerHTML = modalidades.map(m => {
@@ -956,7 +995,7 @@
           const agentes = {};
 
           sub.forEach(c => {
-            const pss = parseInt(String(c.pss_puntaje_calculado || c.pss || ""), 10);
+            const pss = parseInt(String(c.pss_puntaje_calculado ?? c.pss_score ?? c.pss_puntaje ?? c.pss ?? ""), 10);
             const pop = parseInt(String(c.pop_score || ""), 10);
             if (pss >= 3 || pop >= 8) crit++;
 

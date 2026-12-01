@@ -7,6 +7,7 @@
   <link rel="icon" type="image/x-icon" href="../Centro_Toxicologico_HNCH.ico">
   <link rel="stylesheet" href="../Compartido/css/estilos_base.css">
   <link rel="stylesheet" href="css/consultorio.css">
+  <script src="../Compartido/js/soporte_remoto.js"></script>
 </head>
 <body>
 
@@ -25,7 +26,8 @@
           </div>
         </div>
       </div>
-      <div class="header-actions">
+      <div class="header-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="barraSesionUsuario"></div>
         <a href="../index.html" class="btn-portal-back" id="btn-portal-principal">
           ← Volver al Portal Principal
         </a>
@@ -291,11 +293,9 @@
                 <option value="">Seleccione Médico Evaluador...</option>
               </select>
             </div>
-            <div class="form-group required span-2">
-              <label for="medico_solicitante">Médico Solicitante / Derivante</label>
-              <select id="medico_solicitante" required>
-                <option value="">Seleccione...</option>
-              </select>
+            <div class="form-group span-2">
+              <label for="medico_solicitante">Médico Solicitante / Derivante (opcional)</label>
+              <input type="text" id="medico_solicitante" placeholder="Nombre del médico que deriva o refiere (dejar vacío si es espontánea)" autocomplete="off">
             </div>
           </div>
 
@@ -356,7 +356,7 @@
           <div class="form-grid-3" style="margin-top: 14px;">
             <div class="form-group required">
               <label for="agente_principal">Agente Principal Sospechoso / Confirmado</label>
-              <input type="text" id="agente_principal" value="Plomo" required>
+              <input type="text" id="agente_principal" placeholder="Ej. Plomo, Mercurio, Organofosforados..." required>
             </div>
 
             <div class="form-group required">
@@ -487,7 +487,7 @@
 
             <div class="form-group required">
               <label for="talla_cm">Talla (cm o m)</label>
-              <input type="number" id="talla_cm" step="0.1" min="30" max="250" placeholder="Ej. 170" required>
+              <input type="number" id="talla_cm" step="0.01" min="0.4" max="250" placeholder="Ej. 170 o 1.70" required>
             </div>
 
             <div class="form-group">
@@ -696,13 +696,13 @@
           <div class="form-grid-3">
             <div class="form-group required span-2" style="position:relative">
               <label for="dx_principal">Diagnóstico Principal</label>
-              <input type="text" id="dx_principal" value="Efecto tóxico del plomo y sus compuestos" autocomplete="off" placeholder="Escriba desde 1 letra (ej. plomo, paracetamol...)">
+              <input type="text" id="dx_principal" autocomplete="off" placeholder="Escriba desde 1 letra (ej. plomo, paracetamol...)">
               <div class="cie-autocomplete-dropdown" id="dx_principal_dropdown" style="display:none"></div>
             </div>
 
             <div class="form-group required" style="position:relative">
               <label for="cie10_principal">CIE-10 Principal</label>
-              <input type="text" id="cie10_principal" value="T56.0" autocomplete="off" placeholder="Ej. T56.0" style="font-weight:700; color:#17365d;">
+              <input type="text" id="cie10_principal" autocomplete="off" placeholder="Ej. T56.0" style="font-weight:700; color:#17365d;">
               <div class="cie-autocomplete-dropdown" id="cie10_principal_dropdown" style="display:none"></div>
             </div>
 

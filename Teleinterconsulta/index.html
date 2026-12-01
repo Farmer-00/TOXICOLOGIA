@@ -15,6 +15,7 @@
   <script src="../Compartido/js/motor_almacenamiento.js"></script>
   <script src="../Compartido/js/buscador_dni.js"></script>
   <script src="../Compartido/js/autenticacion.js"></script>
+  <script src="../Compartido/js/soporte_remoto.js"></script>
 
   <!-- 3. ESTILOS ESPECIALIZADOS DE TELEMEDICINA Y PESTAÑAS CLÍNICAS (INSPIRADOS EN CONSULTORIO EXTERNO) -->
   <style>
@@ -1096,7 +1097,8 @@
           <p>Telemedicina Toxicológica a Distancia · Asistencia Sincrónica y Asincrónica a IPRESS</p>
         </div>
       </div>
-      <div class="header-actions">
+      <div class="header-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="barraSesionUsuario"></div>
         <!-- BOTÓN OFICIAL DE RETORNO AL PORTAL PRINCIPAL -->
         <a href="../index.html" class="btn-portal-back" id="btn-portal-principal" title="Volver al Portal Principal del Sistema V2.0">
           ← Volver al Portal Principal
@@ -1309,9 +1311,7 @@
             <!-- Médico Consultante a Distancia (Nombre, CMP, Tel/WhatsApp) -->
             <div class="form-group form-field required col-span-2">
               <label for="medico_solicitante">Médico Solicitante IPRESS (Nombre completo) *</label>
-              <input type="text" id="medico_solicitante" class="form-control" placeholder="Digite el nombre del médico solicitante IPRESS..." required autocomplete="off"><select id="medico_solicitante_old" style="display:none">
-                <option value="">Seleccione...</option>
-              </select>
+              <input type="text" id="medico_solicitante" class="form-control" placeholder="Digite el nombre del médico solicitante IPRESS..." required autocomplete="off">
             </div>
 
             <div class="form-field required">
@@ -2277,6 +2277,17 @@
     // Inicialización al cargar la página
     document.addEventListener("DOMContentLoaded", () => {
       migrarCasosAisladosSiExisten();
+      if (typeof Autenticacion !== "undefined") {
+        if (!Autenticacion.verificarAccesoProtegido()) return;
+        if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("modulo_tic")) {
+          alert("No cuenta con permisos para acceder al módulo de Teleinterconsulta.");
+          window.location.href = "../index.html";
+          return;
+        }
+        if (typeof Autenticacion.renderizarBarraSesion === "function") {
+          Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+        }
+      }
       inicializarTiempos();
       actualizarContadorCasos();
       calcularPssAutomatico();
@@ -2290,7 +2301,7 @@
       }
       if (!sesionActiva) {
         try {
-          const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          const rawSes = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
           if (rawSes) sesionActiva = JSON.parse(rawSes);
         } catch(e) {}
       }
@@ -2370,7 +2381,7 @@
         }
         if (!sesionActiva) {
           try {
-            const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+            const rawSes = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
             if (rawSes) sesionActiva = JSON.parse(rawSes);
           } catch(e) {}
         }
@@ -2792,7 +2803,11 @@
         }
       }
 
-      if (perfil && perfil.totalEpisodios > 0) {
+      const totalEpisodios = perfil
+        ? Number(perfil.totalEpisodios ?? perfil.estadisticas?.total ?? (Array.isArray(perfil.episodios) ? perfil.episodios.length : 0))
+        : 0;
+
+      if (perfil && totalEpisodios > 0) {
         if (perfil.nombreCompleto && !document.getElementById("nombre_paciente").value) {
           document.getElementById("nombre_paciente").value = perfil.nombreCompleto;
         }
@@ -2834,8 +2849,8 @@
         `).join("");
 
         const encabezadoAlerta = tieneAtencionEnLima
-          ? `⚠️ Paciente derivado de provincia con atención previa en Lima / HNCH registrada (${perfil.totalEpisodios} episodio(s) previo(s))`
-          : `⚠️ Paciente con atenciones previas registradas (${perfil.totalEpisodios} episodio(s) en HNCH)`;
+          ? `⚠️ Paciente derivado de provincia con atención previa en Lima / HNCH registrada (${totalEpisodios} episodio(s) previo(s))`
+          : `⚠️ Paciente con atenciones previas registradas (${totalEpisodios} episodio(s) en HNCH)`;
 
         banner.innerHTML = `
           <div style="width: 100%;">
@@ -2897,7 +2912,7 @@
         }
         if (!sesionActiva) {
           try {
-            const rawSes = localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+            const rawSes = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
             if (rawSes) sesionActiva = JSON.parse(rawSes);
           } catch(e) {}
         }
@@ -2928,6 +2943,34 @@
     // GESTIÓN DE IMÁGENES Y ANEXOS REMITIDOS
     // =========================================================================
 
+    function comprimirImagenDataUrl(rawDataUrl, maxDim, calidad, callback) {
+      const img = new Image();
+      img.onload = function () {
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL("image/jpeg", calidad);
+          callback(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+        } catch (err) {
+          callback(rawDataUrl);
+        }
+      };
+      img.onerror = function () { callback(rawDataUrl); };
+      img.src = rawDataUrl;
+    }
+
     function procesarImagenesAdjuntas(event) {
       const files = event.target.files;
       if (!files || !files.length) return;
@@ -2936,15 +2979,17 @@
         if (!file.type.startsWith("image/")) return;
         const reader = new FileReader();
         reader.onload = e => {
-          const nuevoAnexo = {
-            id: "IMG_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
-            filename: file.name,
-            dataUrl: e.target.result,
-            tipo: deducirTipoAnexo(file.name),
-            descripcion: ""
-          };
-          attachmentsList.push(nuevoAnexo);
-          renderizarGaleriaAnexos();
+          comprimirImagenDataUrl(e.target.result, 1024, 0.72, function (optimizedDataUrl) {
+            const nuevoAnexo = {
+              id: "IMG_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+              filename: file.name,
+              dataUrl: optimizedDataUrl,
+              tipo: deducirTipoAnexo(file.name),
+              descripcion: ""
+            };
+            attachmentsList.push(nuevoAnexo);
+            renderizarGaleriaAnexos();
+          });
         };
         reader.readAsDataURL(file);
       });
@@ -3703,6 +3748,12 @@
         // 6. Escalas: PSS & SAD PERSONS
         pss_puntaje: document.getElementById("pssScoreVal")?.textContent || "0",
         pss_nivel: document.getElementById("pssScoreText")?.textContent || "PSS 0: NINGUNO",
+        pss_gastro: document.getElementById("pss_gastro")?.value || "0",
+        pss_respiratorio: document.getElementById("pss_respiratorio")?.value || "0",
+        pss_nervioso: document.getElementById("pss_nervioso")?.value || "0",
+        pss_cardio: document.getElementById("pss_cardio")?.value || "0",
+        pss_metabolico: document.getElementById("pss_metabolico")?.value || "0",
+        pss_local: document.getElementById("pss_local")?.value || "0",
         sad_score: Number(document.getElementById("sad_score_display")?.dataset?.score || 0),
         sad_risk_level: document.getElementById("sad_risk_badge")?.dataset?.level || "Riesgo Leve",
         sad_clinical_guidance: document.getElementById("sad_guidance_text")?.innerText || "",
@@ -3782,10 +3833,10 @@
       data.nombre_usuario_registro = sesion && sesion.nombre ? sesion.nombre : "Administrador";
       data.fecha_hora_generacion_pdf = new Date().toISOString();
 
-      const cleanSurname = (String(data.nombre_paciente || "PACIENTE").split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "");
-      const dateTag = (data.fecha_solicitud || data.fecha_hora_atencion || new Date().toISOString()).slice(0, 10).replace(/-/g, "");
-      const dniTag = String(data.dni || data.dni_paciente || data.numero_documento || "SINDNI").replace(/[^a-zA-Z0-9]/g, "");
-      const filename = "TELEINTERCONSULTA_" + (data.id || data.case_id || "TIC") + "_" + dniTag + "_" + cleanSurname + "_" + dateTag + ".pdf";
+      const filename = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarNombreArchivoPdf === "function")
+        ? MotorAlmacenamiento.generarNombreArchivoPdf(data)
+        : ("TELEINTERCONSULTA_" + (data.id || data.case_id || "TIC") + "_" + String(data.dni || data.dni_paciente || data.numero_documento || "SINDNI").replace(/[^a-zA-Z0-9]/g, "") + "_" + (String(data.nombre_paciente || "PACIENTE").split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "") + "_" + (data.fecha_hora_solicitud || data.fecha_hora_atencion || new Date().toISOString()).slice(0, 10).replace(/-/g, "") + ".pdf");
+      data.nombre_archivo_pdf = filename;
 
       const htmlDoc = construirHtmlDocumentoImprimible(data);
 
@@ -3812,10 +3863,16 @@
       }
 
       // 4. Mostrar vista de impresión nativa en el navegador
-      ejecutarImpresionDirecta(htmlDoc);
+      ejecutarImpresionDirecta(htmlDoc, filename);
     }
 
-    function ejecutarImpresionDirecta(htmlDoc) {
+    function ejecutarImpresionDirecta(htmlDoc, nombreArchivoSugerido = "") {
+      const tituloLimpio = nombreArchivoSugerido ? String(nombreArchivoSugerido).replace(/\.pdf$/i, "").trim() : "";
+      const htmlFinal = (tituloLimpio && /<title>[\s\S]*?<\/title>/i.test(htmlDoc))
+        ? htmlDoc.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(tituloLimpio)}</title>`)
+        : htmlDoc;
+      const tituloPrevio = document.title;
+      if (tituloLimpio) document.title = tituloLimpio;
       // Impresión nativa desatendida mediante iframe oculto sin abrir ventanas externas del navegador
       let ifr = document.getElementById("printFallbackIframe");
       if (!ifr) {
@@ -3830,14 +3887,16 @@
         document.body.appendChild(ifr);
       }
       ifr.contentDocument.open();
-      ifr.contentDocument.write(htmlDoc);
+      ifr.contentDocument.write(htmlFinal);
       ifr.contentDocument.close();
       setTimeout(() => {
         try {
           ifr.contentWindow.focus();
           ifr.contentWindow.print();
+          if (tituloLimpio) setTimeout(() => { document.title = tituloPrevio; }, 1200);
         } catch (e) {
           window.print();
+          if (tituloLimpio) setTimeout(() => { document.title = tituloPrevio; }, 1200);
         }
       }, 400);
     }
@@ -4203,17 +4262,17 @@
       document.getElementById("ipress_provincia").value = caso.ipress_provincia || caso.provincia_procedencia || "";
       document.getElementById("ipress_distrito").value = caso.ipress_distrito || caso.distrito_procedencia || "";
       const selMedSol = document.getElementById("medico_solicitante");
-      if (selMedSol && caso.medico_solicitante) {
-        const existe = Array.from(selMedSol.options).some(o => o.value === caso.medico_solicitante);
-        if (!existe) {
-          const opt = document.createElement("option");
-          opt.value = caso.medico_solicitante;
-          opt.textContent = caso.medico_solicitante;
-          selMedSol.appendChild(opt);
+      if (selMedSol) {
+        if (selMedSol.tagName === "SELECT" && caso.medico_solicitante) {
+          const existe = Array.from(selMedSol.options || []).some(o => o.value === caso.medico_solicitante);
+          if (!existe) {
+            const opt = document.createElement("option");
+            opt.value = caso.medico_solicitante;
+            opt.textContent = caso.medico_solicitante;
+            selMedSol.appendChild(opt);
+          }
         }
-        selMedSol.value = caso.medico_solicitante;
-      } else if (selMedSol) {
-        selMedSol.value = "";
+        selMedSol.value = caso.medico_solicitante || "";
       }
       document.getElementById("medico_cmp").value = caso.medico_cmp || "";
       document.getElementById("medico_cargo").value = caso.medico_cargo || "Médico SERUMS";
@@ -4290,6 +4349,10 @@
       if (document.getElementById("pss_metabolico") && caso.pss_metabolico !== undefined) document.getElementById("pss_metabolico").value = caso.pss_metabolico;
       if (document.getElementById("pss_local") && caso.pss_local !== undefined) document.getElementById("pss_local").value = caso.pss_local;
       calcularPssAutomatico();
+      // Restaurar el destino clínico guardado para que el recálculo de PSS no lo sobrescriba
+      if (caso.conclusion_destino && document.getElementById("conclusion_destino")) {
+        document.getElementById("conclusion_destino").value = caso.conclusion_destino;
+      }
 
       if (typeof SAD_FACTORS_TELE !== "undefined") {
         SAD_FACTORS_TELE.forEach(factor => {

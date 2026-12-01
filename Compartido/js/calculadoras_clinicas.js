@@ -389,6 +389,10 @@
     },
 
     // Métodos directos de conveniencia
+    PSS_SISTEMAS: PSS_SISTEMAS,
+    PSS_GRADOS: PSS_GRADOS,
+    POP_COMPONENTES: POP_COMPONENTES,
+    SAD_PERSONS_ITEMS: SAD_PERSONS_ITEMS,
     calcularPSS: calcularPSS,
     calcularPOP: calcularPOP,
     calcularSadPersons: calcularSadPersons,

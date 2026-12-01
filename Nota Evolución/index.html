@@ -7,6 +7,7 @@
   <link rel="icon" type="image/x-icon" href="../Centro_Toxicologico_HNCH.ico">
   <link rel="stylesheet" href="../Compartido/css/estilos_base.css">
   <script src="../Compartido/js/autenticacion.js"></script>
+  <script src="../Compartido/js/soporte_remoto.js"></script>
   <script>
     if (typeof Autenticacion !== "undefined") {
       Autenticacion.verificarAccesoProtegido();
@@ -656,7 +657,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="badge_estado_edicion" style="display:none; background:#dbeafe; color:#1e40af; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:6px;"></span>
-        <button type="button" class="btn-step" id="btn_simular_paso_a_paso_evo" style="height:38px; padding:0 14px; font-size:12px; background:#0f766e; color:#ffffff;" title="Simular llenado clínico paso a paso (Pasos 1 al 4) y generar PDF">
+        <button type="button" class="btn-step" id="btn_simular_paso_a_paso_evo" style="display:none;" title="Simular llenado clínico paso a paso (Pasos 1 al 4) y generar PDF">
           ▶️ Simular Llenado Paso a Paso
         </button>
         <button type="button" class="btn-step btn-prev" id="btn_clear_form_evo" style="height:38px; padding:0 14px; font-size:12px;">
@@ -899,7 +900,7 @@
                 <input type="text" id="lab_hto" class="param-input" placeholder="Ej. 41.2">
               </div>
               <div class="param-cell">
-                <div class="param-header"><span class="param-label">Plaquetas</span><span class="param-unit">x10³/uL</span></div>
+                <div class="param-header"><span class="param-label">Plaquetas</span><span class="param-unit">/uL</span></div>
                 <input type="text" id="lab_plaquetas" class="param-input" placeholder="Ej. 245000">
               </div>
               <div class="param-cell">
@@ -1997,10 +1998,9 @@
       if (!validarCamposObligatoriosEvo()) return;
 
       const registro = recolectarRegistroEvolucion();
-      const safeDni = String(registro.dni_paciente || registro.historia_clinica || "SIN_DOC").replace(/[^\w-]/g, "");
-      const safeApellido = String(registro.nombre_paciente || "PACIENTE").split(/[,\s]+/)[0].replace(/[^\w]/g, "").toUpperCase() || "PACIENTE";
-      const fechaYmd = String(registro.fecha_evolucion || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
-      const nombreArchivo = `${fechaYmd}_EVO_INFORME_${safeDni}_${safeApellido}.pdf`;
+      const nombreArchivo = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarNombreArchivoPdf === "function")
+        ? MotorAlmacenamiento.generarNombreArchivoPdf(registro)
+        : `${String(registro.fecha_evolucion || new Date().toISOString().slice(0, 10)).replace(/-/g, "")}_EVO_INFORME_${String(registro.dni_paciente || registro.historia_clinica || "SIN_DOC").replace(/[^\w-]/g, "")}_${String(registro.nombre_paciente || "PACIENTE").split(/[,\s]+/)[0].replace(/[^\w]/g, "").toUpperCase() || "PACIENTE"}.pdf`;
 
       registro.nombre_archivo_pdf = nombreArchivo;
       registro.pdf_filename = nombreArchivo;
@@ -2026,7 +2026,7 @@
 
       if (imprimir) {
         mostrarToastEvo("🖨️ Nota guardada. Iniciando impresión oficial A4...", "#16a34a");
-        MotorAlmacenamiento.ejecutarImpresionIframeDirecto(htmlPdf);
+        MotorAlmacenamiento.ejecutarImpresionIframeDirecto(htmlPdf, nombreArchivo);
       } else {
         mostrarToastEvo(`✅ Nota de Evolución guardada (${registro.case_id})`, "#0284c7");
       }
@@ -2300,6 +2300,12 @@
             if (elDx) elDx.value = item.title || item.nombre || "";
             if (elCie) elCie.value = item.code || item.codigo || "";
           });
+          CatalogoCIE10.adjuntarAutocompletado(`cie10_${i}`, function (item) {
+            const elDx = document.getElementById(`diagnostico_${i}`);
+            const elCie = document.getElementById(`cie10_${i}`);
+            if (elDx) elDx.value = item.title || item.nombre || "";
+            if (elCie) elCie.value = item.code || item.codigo || "";
+          });
         }
       }
 
@@ -2328,6 +2334,7 @@
 
       // Botón limpiar formulario
       document.getElementById("btn_clear_form_evo")?.addEventListener("click", () => {
+        if (!confirm("¿Está seguro de que desea limpiar todos los campos de la nota de evolución en curso?")) return;
         limpiarFormularioEvolucion();
         goToStep(1);
       });

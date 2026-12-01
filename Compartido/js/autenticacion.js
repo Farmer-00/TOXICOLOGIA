@@ -181,7 +181,7 @@
    * Calcula la ruta relativa adecuada hacia un recurso destino según la profundidad del archivo actual
    */
   function calcularRutaRelativa(recurso) {
-    const path = window.location.pathname.replace(/\\/g, "/");
+    const path = (function () { try { return decodeURIComponent(window.location.pathname.replace(/\\/g, "/")); } catch (e) { return window.location.pathname.replace(/\\/g, "/"); } })();
     // Si estamos en Compartido/vistas/
     if (path.includes("/compartido/vistas/") || path.includes("/Compartido/vistas/")) {
       return "../../" + recurso;
@@ -1475,7 +1475,7 @@
             todosCasos.forEach(c => {
               const uReg = String(c.usuario_registro || c.registrado_por || c.creado_por || c.usuario_creador || "").trim().toLowerCase();
               const cDni = String(c.dni_usuario || c.medico_dni || "").trim();
-              const medEval = String(c.medico_evaluador || "").trim();
+              const medEval = String(c.medico_evaluador || c.medico_consultor_ciat || "").trim();
               const medUnidad = String(c.medico_unidad_evaluador || "").trim();
               const medEvalLimpio = limpiarCadena(medEval).toLowerCase();
               const medUnidadLimpio = limpiarCadena(medUnidad).toLowerCase();
@@ -1512,7 +1512,7 @@
                 casos.forEach(c => {
                   const uReg = String(c.usuario_registro || c.registrado_por || c.creado_por || c.usuario_creador || "").trim().toLowerCase();
                   const cDni = String(c.dni_usuario || c.medico_dni || "").trim();
-                  const medEval = String(c.medico_evaluador || "").trim();
+                  const medEval = String(c.medico_evaluador || c.medico_consultor_ciat || "").trim();
                   const medUnidad = String(c.medico_unidad_evaluador || "").trim();
                   const medEvalLimpio = limpiarCadena(medEval).toLowerCase();
                   const medUnidadLimpio = limpiarCadena(medUnidad).toLowerCase();

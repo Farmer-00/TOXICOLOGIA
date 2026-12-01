@@ -159,6 +159,10 @@
           <small>Consultorio Externo</small>
           <b id="statJefaturaConsult">0</b>
         </div>
+        <div class="directorate-stat-item">
+          <small>Notas de Evolución</small>
+          <b id="statJefaturaEvo">0</b>
+        </div>
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -334,15 +338,48 @@
       <div id="mantenimientoResultado" style="margin-top:12px;font-size:12.5px;color:#334155;"></div>
     </div>
 
+    <!-- SECCIÓN 4: Soporte Remoto, Actualización desde GitHub y Visor de Diagnóstico -->
+    <div class="panel" style="border-left:5px solid #059669;">
+      <div class="panel-header">
+        <h3 class="panel-title">🌐 4. Actualización Remota (GitHub Pages) y Soporte Técnico</h3>
+      </div>
+      <p style="font-size:12.5px;color:#475569;margin-top:0;">
+        Actualice el sistema en 1 clic sin instalar programas ni perder datos, o cargue un archivo <code>Diagnostico_CIAT_*.json</code> recibido del hospital para inspeccionar errores y reproducir incidencias de forma segura.
+      </p>
+      <div class="btn-group" style="margin-bottom:14px;">
+        <button type="button" id="btnBuscarActRespaldo" class="btn btn-primary" style="background:#059669;border-color:#059669;">
+          🔄 Buscar y Aplicar Actualización
+        </button>
+        <button type="button" id="btnAbrirDiagRespaldo" class="btn btn-secondary">
+          🛠️ Generar Paquete de Diagnóstico (Anonimizado)
+        </button>
+        <label class="btn btn-secondary" style="cursor:pointer;margin:0;">
+          📂 Cargar Diagnóstico del Hospital (.json)
+          <input type="file" id="inputCargarDiagnosticoSoporte" accept=".json" style="display:none;">
+        </label>
+      </div>
+      <div id="visorDiagnosticoSoporte" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;font-size:12.5px;color:#1e293b;"></div>
+    </div>
+
   </div>
 
   <!-- Scripts del Núcleo Compartido -->
+  <script src="../js/autenticacion.js"></script>
   <script src="../js/motor_almacenamiento.js"></script>
+  <script src="../js/soporte_remoto.js"></script>
 
   <script>
     "use strict";
 
     document.addEventListener("DOMContentLoaded", function () {
+      if (typeof Autenticacion !== "undefined") {
+        if (!Autenticacion.verificarAccesoProtegido()) return;
+        if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("ver_respaldo")) {
+          alert("No cuenta con permisos para acceder a Respaldo y Configuración.");
+          window.location.href = "../../index.html";
+          return;
+        }
+      }
       actualizarDiagnostico();
       configurarEventos();
     });
@@ -356,10 +393,11 @@
       document.getElementById("txtLocalBytes").textContent = `${kb} KB`;
 
       // Desglose por modalidad asistencial
-      let cInter = 0, cTele = 0, cConsult = 0;
+      let cInter = 0, cTele = 0, cConsult = 0, cEvo = 0;
       casosLocales.forEach(c => {
         const m = String(c.modalidad || "").toLowerCase();
-        if (m.includes("tele")) cTele++;
+        if (m.includes("evolucion") || m.includes("evolución") || m.includes("evo")) cEvo++;
+        else if (m.includes("tele")) cTele++;
         else if (m.includes("consultorio") || m.includes("ambulatorio")) cConsult++;
         else cInter++;
       });
@@ -368,6 +406,7 @@
       document.getElementById("statJefaturaInter").textContent = cInter;
       document.getElementById("statJefaturaTele").textContent = cTele;
       document.getElementById("statJefaturaConsult").textContent = cConsult;
+      if (document.getElementById("statJefaturaEvo")) document.getElementById("statJefaturaEvo").textContent = cEvo;
 
       // 2. Diagnóstico de Microservicio Local
       const badgeMicro = document.getElementById("badgeMicroservicio");
@@ -488,6 +527,81 @@
       // Mantenimiento
       document.getElementById("btnVerificarIntegridad").addEventListener("click", verificarIntegridad);
       document.getElementById("btnDepurarFicticios").addEventListener("click", depurarFicticios);
+
+      // Soporte Remoto y Visor de Diagnósticos
+      document.getElementById("btnBuscarActRespaldo")?.addEventListener("click", () => {
+        if (window.SoporteRemoto) window.SoporteRemoto.verificarActualizacionRemota(true);
+      });
+      document.getElementById("btnAbrirDiagRespaldo")?.addEventListener("click", () => {
+        if (window.SoporteRemoto) window.SoporteRemoto.abrirModalDiagnostico();
+      });
+      document.getElementById("inputCargarDiagnosticoSoporte")?.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const diag = JSON.parse(ev.target.result);
+            if (!diag || diag.tipo !== "HNCH_TOX_DIAGNOSTICO_SOPORTE_V1") {
+              alert("El archivo seleccionado no corresponde a un Paquete de Diagnóstico CIAT válido.");
+              return;
+            }
+            const esc = MotorAlmacenamiento.escapeHtml || ((s) => String(s || ""));
+            const ent = diag.entorno || {};
+            const errs = Array.isArray(diag.errores_registrados) ? diag.errores_registrados : [];
+            const casosAnon = Array.isArray(diag.casos_anonimizados) ? diag.casos_anonimizados : [];
+            const visor = document.getElementById("visorDiagnosticoSoporte");
+            if (visor) {
+              visor.style.display = "block";
+              visor.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                  <strong style="color:#0b2545;font-size:13.5px;">📋 Diagnóstico Cargado (${esc(diag.fecha_generacion_local || "—")})</strong>
+                  <span class="badge sem-verde">Anonimizado: Sí · ${casosAnon.length} casos</span>
+                </div>
+                <div style="background:#fffbeb;border:1px solid #fde68a;padding:8px 10px;border-radius:6px;margin-bottom:10px;">
+                  <b>Descripción del médico:</b> ${esc(diag.descripcion_usuario || "—")}
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px;font-size:12px;">
+                  <div><b>Compilación:</b> ${esc(ent.version_local || "—")}</div>
+                  <div><b>Protocolo:</b> ${esc(ent.protocolo || "—")} (${ent.online ? "Online" : "Offline"})</div>
+                  <div><b>Uso localStorage:</b> ${esc(ent.uso_localstorage_kb || 0)} KB</div>
+                  <div><b>Total casos:</b> ${esc(ent.total_casos || 0)}</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                  <b>Errores JS capturados (${errs.length}):</b>
+                  ${errs.length === 0 ? '<div style="color:#059669;margin-top:4px;">✓ No se registraron excepciones de JavaScript.</div>' : `
+                    <div style="max-height:180px;overflow-y:auto;margin-top:6px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;">
+                      <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+                        <thead><tr style="background:#f1f5f9;"><th style="padding:5px;text-align:left;">Fecha</th><th style="padding:5px;text-align:left;">Módulo</th><th style="padding:5px;text-align:left;">Mensaje / Línea</th></tr></thead>
+                        <tbody>
+                          ${errs.map(er => `<tr style="border-top:1px solid #e2e8f0;"><td style="padding:5px;white-space:nowrap;">${esc(er.fecha_local)}</td><td style="padding:5px;">${esc(er.pagina)}</td><td style="padding:5px;color:#b91c1c;"><b>${esc(er.mensaje)}</b>${er.linea ? ` (L${esc(er.linea)})` : ""}</td></tr>`).join("")}
+                        </tbody>
+                      </table>
+                    </div>
+                  `}
+                </div>
+                ${casosAnon.length > 0 ? `
+                  <button type="button" id="btnImportarCasosDiagPrueba" class="btn btn-secondary btn-sm">
+                    🧪 Importar ${casosAnon.length} caso(s) anonimizados en esta PC para reproducir el error
+                  </button>
+                ` : ""}
+              `;
+              document.getElementById("btnImportarCasosDiagPrueba")?.addEventListener("click", () => {
+                if (!confirm("¿Desea fusionar los casos anonimizados del diagnóstico en el navegador de ESTA PC de pruebas para reproducir el error?")) return;
+                const r = MotorAlmacenamiento.importarJson(JSON.stringify({ records: casosAnon, correlativos: ent.correlativos || {} }));
+                if (r && r.ok) {
+                  alert(`✅ ${r.importados} caso(s) anonimizados cargados para pruebas.`);
+                  actualizarDiagnostico();
+                }
+              });
+            }
+          } catch (err) {
+            alert("No se pudo leer el archivo de diagnóstico: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
     }
 
     function procesarArchivoJson(file) {
@@ -534,18 +648,25 @@
 
     function depurarFicticios() {
       const casos = MotorAlmacenamiento.obtenerCasos();
-      const limpios = casos.filter(c => {
+      const esFicticio = (c) => {
         const nom = String(c.nombre_paciente || "").toUpperCase();
-        return !nom.includes("PACIENTE FICTICIO") && !nom.includes("TEST") && !nom.includes("PRUEBA DEMO");
-      });
+        const cid = String(c.case_id || "").toUpperCase();
+        return nom.includes("PACIENTE FICTICIO") || nom.includes("TEST") || nom.includes("PRUEBA DEMO") || cid === "HNCH-EVO-20261104-5001";
+      };
+      const aEliminar = casos.filter(esFicticio);
+      const limpios = casos.filter(c => !esFicticio(c));
 
-      const eliminados = casos.length - limpios.length;
+      const eliminados = aEliminar.length;
       if (eliminados === 0) {
         alert("No se detectaron casos de prueba o ficticios en la base actual.");
         return;
       }
 
       if (confirm(`Se detectaron ${eliminados} caso(s) de prueba o ficticios.\n\n¿Desea eliminarlos permanentemente?`)) {
+        aEliminar.forEach(c => {
+          if (c.case_id) MotorAlmacenamiento.registrarCasoEliminado(c.case_id);
+          if (c.id) MotorAlmacenamiento.registrarCasoEliminado(c.id);
+        });
         MotorAlmacenamiento.guardarCasos(limpios, { motivo: "depuracion_ficticios" });
         actualizarDiagnostico();
         alert(`Se han depurado ${eliminados} registros. La base actual contiene ${limpios.length} casos.`);

@@ -37,7 +37,7 @@
     { code: "T44.7", title: "Envenenamiento por antagonistas de receptores beta-adrenérgicos", keywords: "betabloqueadores propranolol atenolol bisoprolol bradicardia glucagon", categoria: "Medicamentos" },
     { code: "T46.0", title: "Envenenamiento por glucósidos estimulantes cardíacos y drogas similares", keywords: "digoxina digitalicos cubeta arritmia hiperpotasemia", categoria: "Medicamentos" },
     { code: "T46.1", title: "Envenenamiento por bloqueadores de los canales del calcio", keywords: "verapamilo diltiazem amlodipino nifedipino calcioantagonistas shock", categoria: "Medicamentos" },
-    { code: "T46.2", title: "Envenenamiento por otras drogas antidislítmicas", keywords: "amiodarona antiarritmicos lidocaina flecainida", categoria: "Medicamentos" },
+    { code: "T46.2", title: "Envenenamiento por otras drogas antiarrítmicas", keywords: "amiodarona antiarritmicos lidocaina flecainida", categoria: "Medicamentos" },
     { code: "T46.4", title: "Envenenamiento por inhibidores de la enzima convertidora de angiotensina", keywords: "enalapril captopril lisinopril ieca hipotension angioedema", categoria: "Medicamentos" },
     { code: "T50.9", title: "Envenenamiento por otras drogas, medicamentos y sustancias biológicas, y los no especificados", keywords: "medicamento no especificado farmaco polifarmacia", categoria: "Medicamentos" },
     { code: "T51.0", title: "Efecto tóxico del etanol", keywords: "etanol alcohol etilico embriaguez intoxicacion etilica", categoria: "Alcoholes y Glicoles" },
@@ -219,13 +219,6 @@
       if (!codigo) return null;
       const codBuscado = String(codigo).trim().toUpperCase();
       return CATALOGO_CIE10_DATOS.find(item => item.code.toUpperCase() === codBuscado) || null;
-    },
-
-    /**
-     * Retorna todos los diagnósticos registrados
-     */
-    obtenerTodos: function () {
-      return [...CATALOGO_CIE10_DATOS];
     },
 
     /**

@@ -1,0 +1,6 @@
+{
+  "version": "2.1.0",
+  "build": "20261201-01",
+  "fecha": "2026-12-01",
+  "notas": "Auditoría integral P0-P2, blindaje anti-reinicio de correlativos, modo offline PWA y diagnóstico remoto anonimizado"
+}

@@ -114,15 +114,17 @@
       let conteoAgudos = 0;
       let conteoTeleconsultas = 0;
       let conteoAmbulatorios = 0;
+      let conteoEvoluciones = 0;
 
       episodios.forEach(ep => {
         const clasif = clasificarEventoClinico(ep.modalidad);
         if (clasif.tipo === "interconsulta") conteoAgudos++;
         else if (clasif.tipo === "teleinterconsulta") conteoTeleconsultas++;
         else if (clasif.tipo === "consultorio") conteoAmbulatorios++;
+        else if (clasif.tipo === "nota_evolucion") conteoEvoluciones++;
 
         // Alergias documentadas
-        const al = ep.alergias_paciente || ep.alergias_medicamentosas || ep.antecedentes_alergias;
+        const al = ep.alergias_paciente || ep.ant_alergias || ep.alergias_medicamentosas || ep.antecedentes_alergias;
         if (al && String(al).trim() && !String(al).toLowerCase().includes("niega")) {
           alergiasSet.add(String(al).trim());
         }
@@ -169,11 +171,13 @@
         agentesHistoricos: Array.from(agentesPrevios),
 
         // Métricas longitudinales
+        totalEpisodios: episodios.length,
         estadisticas: {
           total: episodios.length,
           agudos: conteoAgudos,
           teleconsultas: conteoTeleconsultas,
-          ambulatorios: conteoAmbulatorios
+          ambulatorios: conteoAmbulatorios,
+          evoluciones: conteoEvoluciones
         },
 
         // Banderas clínicas transversales
@@ -198,9 +202,9 @@
             agente: ep.agente_principal || "No especificado",
             diagnostico: ep.diagnostico_1 || "Sin diagnóstico registrado",
             cie10: ep.cie10_1 || "",
-            severidad: ep.pss_descripcion_calculada || ep.pop_severidad || ep.severidad || "No evaluada",
-            medico: ep.medico_unidad_evaluador || ep.medico_solicitante || "CIAT HNCH",
-            destino: ep.destino_final || ep.recomendacion_principal || "En seguimiento",
+            severidad: ep.pss_descripcion_calculada || ep.pss_nivel || ep.pop_severidad || ep.severidad || "No evaluada",
+            medico: ep.medico_unidad_evaluador || ep.medico_evaluador || ep.medico_consultor_ciat || ep.medico_solicitante || "CIAT HNCH",
+            destino: ep.destino_final || ep.destino_recomendado || ep.conclusion_destino || ep.recomendacion_principal || "En seguimiento",
             datosCrudos: ep
           };
         }),
@@ -422,7 +426,7 @@
         const inpBuscarDoc = document.getElementById("buscarDocNumero");
         if (inpBuscarDoc) {
           aplicarValor(inpBuscarDoc);
-          const btnBuscarDoc = document.getElementById("btnBuscarDoc");
+          const btnBuscarDoc = document.getElementById("btnBuscarDni") || document.getElementById("btnBuscarDoc");
           if (btnBuscarDoc) setTimeout(() => btnBuscarDoc.click(), 50);
         }
         const inpNumDoc = document.getElementById("numero_documento");
@@ -449,6 +453,12 @@
           if (btnCeSearch) setTimeout(() => btnCeSearch.click(), 50);
         }
         const inpCeDni = document.getElementById("dni");
+        const inpEvoDni = document.getElementById("dni_paciente");
+        if (inpEvoDni && !inpBuscarDoc && !inpCeSearch) {
+          aplicarValor(inpEvoDni);
+          const btnEvoBuscar = document.getElementById("btnBuscarDni");
+          if (btnEvoBuscar) setTimeout(() => btnEvoBuscar.click(), 80);
+        }
         if (inpCeDni && !inpCeDni.value) {
           aplicarValor(inpCeDni);
         }

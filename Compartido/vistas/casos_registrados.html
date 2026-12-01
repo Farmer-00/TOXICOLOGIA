@@ -338,13 +338,13 @@
           sesion = Autenticacion.obtenerSesionActual();
         }
         if (!sesion) {
-          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION") || localStorage.getItem("HNCH_TOX_ACTIVE_SESSION");
+          const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION");
           if (raw) sesion = JSON.parse(raw);
         }
         if (sesion) {
           if (sesion.role === "admin" || sesion.username === "admin") return true;
           if (typeof Autenticacion !== "undefined" && typeof Autenticacion.tienePermiso === "function") {
-            return Autenticacion.tienePermiso("anular_casos") || Autenticacion.tienePermiso("ver_respaldo");
+            return Autenticacion.tienePermiso("anular_casos");
           }
         }
       } catch (e) {
@@ -354,6 +354,18 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
+      if (typeof Autenticacion !== "undefined") {
+        if (!Autenticacion.verificarAccesoProtegido()) return;
+        if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("ver_casos")) {
+          alert("No cuenta con permisos para acceder a Casos Registrados.");
+          window.location.href = "../../index.html";
+          return;
+        }
+        if (typeof Autenticacion.tienePermiso === "function" && !Autenticacion.tienePermiso("exportar_excel")) {
+          const btnExp = document.getElementById("btnExportarCsv");
+          if (btnExp) btnExp.style.display = "none";
+        }
+      }
       cargarDatos();
       verificarServicioLocal();
       configurarEventos();
@@ -428,8 +440,8 @@
       });
 
       // 2. Médicos del catálogo oficial de Autenticación
-      if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerMedicosCatalogo === "function") {
-        const catalogo = Autenticacion.obtenerMedicosCatalogo();
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
+        const catalogo = MotorAlmacenamiento.obtenerMedicosEvaluadores();
         if (Array.isArray(catalogo)) {
           catalogo.forEach(m => {
             const nom = m.nombreCompleto || `${m.prefijo || 'Dr(a).'} ${m.nombres || ''} ${m.apellidos || ''}`.trim();

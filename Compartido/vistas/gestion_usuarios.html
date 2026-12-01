@@ -728,6 +728,14 @@
                   <div style="font-size:11px;color:#64748b;font-weight:normal;">Soporte toxicológico a IPRESS regionales y nacionales.</div>
                 </div>
               </label>
+
+              <label style="font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="chkPermModuloEvo" style="width:17px;height:17px;margin-top:2px;">
+                <div>
+                  <strong>📝 Nota de Evolución Clínica</strong>
+                  <div style="font-size:11px;color:#64748b;font-weight:normal;">Seguimiento hospitalario diario en formato SOAP y A4.</div>
+                </div>
+              </label>
             </div>
           </div>
 
@@ -995,6 +1003,7 @@
       const chkPermModuloCe = document.getElementById("chkPermModuloCe");
       const chkPermModuloIc = document.getElementById("chkPermModuloIc");
       const chkPermModuloTic = document.getElementById("chkPermModuloTic");
+      const chkPermModuloEvo = document.getElementById("chkPermModuloEvo");
 
       const chkPermExportarExcel = document.getElementById("chkPermExportarExcel");
       const chkPermAnularCasos = document.getElementById("chkPermAnularCasos");
@@ -1093,7 +1102,7 @@
             const badgeExcel = p.exportar_excel ? '<span class="tool-badge active" title="Exportación a Excel habilitada">Excel</span>' : '<span class="tool-badge inactive" title="Exportación a Excel denegada">Excel</span>';
             const badgeDash = p.dashboard ? '<span class="tool-badge active" title="Dashboard epidemiológico habilitado">Dash</span>' : '<span class="tool-badge inactive" title="Dashboard epidemiológico denegado">Dash</span>';
             const badgeAnular = p.anular_casos ? '<span class="tool-badge active" title="Anulación de casos autorizada">Anular</span>' : '<span class="tool-badge inactive" title="Anulación de casos denegada">Anular</span>';
-            const badgeModulos = `<span class="tool-badge ${p.modulo_ic !== false ? 'active' : 'inactive'}" title="Interconsulta Hospitalaria">IC</span><span class="tool-badge ${p.modulo_tic !== false ? 'active' : 'inactive'}" title="Teleinterconsulta">TIC</span><span class="tool-badge ${p.modulo_ce !== false ? 'active' : 'inactive'}" title="Consultorio Externo">CE</span>`;
+            const badgeModulos = `<span class="tool-badge ${p.modulo_ic !== false ? 'active' : 'inactive'}" title="Interconsulta Hospitalaria">IC</span><span class="tool-badge ${p.modulo_tic !== false ? 'active' : 'inactive'}" title="Teleinterconsulta">TIC</span><span class="tool-badge ${p.modulo_ce !== false ? 'active' : 'inactive'}" title="Consultorio Externo">CE</span><span class="tool-badge ${p.modulo_evo !== false ? 'active' : 'inactive'}" title="Nota de Evolución">EVO</span>`;
 
             tr.innerHTML = `
               <td>
@@ -1300,6 +1309,7 @@
             chkPermModuloCe.checked = esAdmin ? true : (p.modulo_ce !== undefined ? !!p.modulo_ce : true);
             chkPermModuloIc.checked = esAdmin ? true : (p.modulo_ic !== undefined ? !!p.modulo_ic : true);
             chkPermModuloTic.checked = esAdmin ? true : (p.modulo_tic !== undefined ? !!p.modulo_tic : true);
+            if (chkPermModuloEvo) chkPermModuloEvo.checked = esAdmin ? true : (p.modulo_evo !== undefined ? !!p.modulo_evo : true);
 
             // BLOQUE C: ACCIONES Y AUDITORÍA
             chkPermExportarExcel.checked = esAdmin ? true : !!p.exportar_excel;
@@ -1309,7 +1319,7 @@
             const allCheckboxes = [
               chkPermDashboard, chkPermVerCasos, chkPermVerSeguimiento, chkPermVerRespaldo,
               chkPermVerUsuarios, chkPermVerMedicos, chkPermModuloCe, chkPermModuloIc,
-              chkPermModuloTic, chkPermExportarExcel, chkPermAnularCasos, chkPermEditarCasos
+              chkPermModuloTic, chkPermModuloEvo, chkPermExportarExcel, chkPermAnularCasos, chkPermEditarCasos
             ];
             allCheckboxes.forEach(chk => {
               if (chk) chk.disabled = esAdmin;
@@ -1556,13 +1566,14 @@
           dashboard: chkPermDashboard.checked,
           ver_casos: chkPermVerCasos.checked,
           ver_seguimiento: chkPermVerSeguimiento.checked,
-          ver_respaldo: chkPermRespaldo ? chkPermRespaldo.checked : chkPermVerRespaldo.checked,
+          ver_respaldo: chkPermVerRespaldo ? chkPermVerRespaldo.checked : false,
           ver_usuarios: chkPermVerUsuarios.checked,
           ver_medicos: chkPermVerMedicos.checked,
           // BLOQUE B: ACCESO A MÓDULOS CLÍNICOS
           modulo_ce: chkPermModuloCe.checked,
           modulo_ic: chkPermModuloIc.checked,
           modulo_tic: chkPermModuloTic.checked,
+          modulo_evo: chkPermModuloEvo ? chkPermModuloEvo.checked : true,
           // BLOQUE C: ACCIONES Y AUDITORÍA
           exportar_excel: chkPermExportarExcel.checked,
           anular_casos: chkPermAnularCasos.checked,

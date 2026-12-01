@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Toxicovigilancia HNCH — Portal Matriz V2.0</title>
   <link rel="icon" type="image/x-icon" href="Centro_Toxicologico_HNCH.ico">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b2545">
 
   <!-- Estilos base compartidos del sistema -->
   <link rel="stylesheet" href="Compartido/css/estilos_base.css">
@@ -644,12 +646,21 @@
         <a href="Compartido/vistas/gestion_usuarios.html" class="btn-topbar" id="btnAdminUsuarios" style="display:none;" title="Administrar Personal Médico y Usuarios">
           👥 Gestión de Usuarios
         </a>
+        <button type="button" class="btn-topbar" id="btnActualizarSistemaRemoto" style="cursor:pointer;background:rgba(16,185,129,0.22);border-color:rgba(16,185,129,0.55);" title="Buscar y aplicar actualizaciones desde GitHub sin perder datos">
+          🔄 Actualizar
+        </button>
+        <button type="button" class="btn-topbar" id="btnReportarErrorRemoto" style="cursor:pointer;background:rgba(245,158,11,0.2);border-color:rgba(245,158,11,0.55);" title="Generar diagnóstico técnico anonimizado para soporte remoto">
+          🛠️ Reportar Error
+        </button>
       </nav>
     </div>
   </header>
 
   <!-- 2. Contenedor Principal del Portal -->
   <main class="portal-main-container">
+
+    <!-- Aviso automático de actualización disponible desde GitHub Pages -->
+    <div id="bannerActualizacionRemota" style="display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#ecfdf5;border:1.5px solid #6ee7b7;border-left:6px solid #059669;padding:12px 16px;border-radius:10px;margin-bottom:16px;box-shadow:0 4px 12px rgba(5,150,105,0.1);"></div>
 
     <!-- 2.1. Hub de Búsqueda Rápida de Paciente (DNI / HC) y Línea de Tiempo Longitudinal -->
     <section class="search-hero-box">
@@ -686,8 +697,8 @@
           <a href="#" id="actLaunchEvolucion" class="btn-patient-act" style="background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;">
             📋 Nota de Evolución
           </a>
-          <span style="display:none;"><a>
-          <!-- actLaunchEvolucion --></span>
+          <a style="display:none;" aria-hidden="true">
+          <!-- fin -->
           </a>
           <a href="Compartido/vistas/seguimiento.html" id="actViewInSeguimiento" class="btn-patient-act" style="background:#eef6ff;border:1px solid #93c5fd;color:#1d4ed8;margin-left:auto;">
             🔍 Ver en Seguimiento Longitudinal
@@ -979,6 +990,15 @@
   <!-- 4. Capas de Lógica Compartida -->
   <script src="Compartido/js/motor_almacenamiento.js"></script>
   <script src="Compartido/js/buscador_dni.js"></script>
+  <script src="Compartido/js/soporte_remoto.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const btnUpd = document.getElementById("btnActualizarSistemaRemoto");
+      if (btnUpd) btnUpd.addEventListener("click", () => window.SoporteRemoto && window.SoporteRemoto.verificarActualizacionRemota(true));
+      const btnRep = document.getElementById("btnReportarErrorRemoto");
+      if (btnRep) btnRep.addEventListener("click", () => window.SoporteRemoto && window.SoporteRemoto.abrirModalDiagnostico());
+    });
+  </script>
 
   <!-- 5. Controlador Interactivo del Portal Matriz -->
   <script>
@@ -1022,7 +1042,7 @@
         let countHoy = 0;
         let countCriticos = 0;
 
-        const hoyStr = new Date().toISOString().slice(0, 10);
+        const hoyStr = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerFechaLocalISO === "function") ? MotorAlmacenamiento.obtenerFechaLocalISO() : new Date().toISOString().slice(0, 10);
 
         casos.forEach(c => {
           const mod = String(c.modalidad || "").toLowerCase();
@@ -1040,9 +1060,10 @@
           const fechaReg = String(c.fecha_hora_registro || c.fecha_ingreso || "").slice(0, 10);
           if (fechaReg === hoyStr) countHoy++;
 
+          const pssNum = parseInt(String(c.pss_puntaje_calculado ?? c.pss_score ?? c.pss_puntaje ?? c.pss ?? ""), 10);
           const pss = String(c.pss_descripcion_calculada || c.severidad || "").toLowerCase();
           const destino = String(c.destino_final || "").toLowerCase();
-          if (pss.includes("grave") || pss.includes("letal") || pss.includes("grado 3") || pss.includes("grado 4") || destino.includes("uci")) {
+          if (pssNum >= 3 || pss.includes("grave") || pss.includes("letal") || pss.includes("fatal") || pss.includes("grado 3") || pss.includes("grado 4") || destino.includes("uci")) {
             countCriticos++;
           }
         });
@@ -1146,7 +1167,7 @@
                 <span>ℹ️ Paciente no registra atenciones previas en CIAT HNCH</span>
               </div>
               <div style="font-size:12.5px;color:#64748b;line-height:1.45;">
-                No se encontraron antecedentes toxicológicos para "<strong>${query}</strong>". Puede iniciar una nueva atención clínica directamente seleccionando una de las 3 modalidades siguientes.
+                No se encontraron antecedentes toxicológicos para "<strong>${typeof MotorAlmacenamiento !== "undefined" && MotorAlmacenamiento.escapeHtml ? MotorAlmacenamiento.escapeHtml(query) : query}</strong>". Puede iniciar una nueva atención clínica directamente seleccionando una de las 4 modalidades siguientes.
               </div>
             </div>
           `;

@@ -17,6 +17,129 @@
   const CUSTOM_KEY = STORAGE_KEY + "_CUSTOM_FIELDS";
   const MEDICOS_KEY = "HNCH_TOX_MEDICOS_EVALUADORES";
   const DELETED_CASES_KEY = "HNCH_TOX_CASOS_ELIMINADOS";
+  const CORRELATIVOS_KEY = "HNCH_TOX_CORRELATIVOS";
+
+  function obtenerClaveModalidadCorrelativo(modalidad) {
+    const m = String(modalidad || "").toLowerCase();
+    if (m.includes("evolucion") || m.includes("evolución") || m.includes("evo")) return "NOTA_EVOLUCION";
+    if (m.includes("tele")) return "TELEINTERCONSULTA";
+    if (m.includes("consultorio") || m.includes("ambulatorio")) return "CONSULTORIO_EXTERNO";
+    return "INTERCONSULTA";
+  }
+
+  function prefijoPorModalidad(modalidad) {
+    const clave = obtenerClaveModalidadCorrelativo(modalidad);
+    if (clave === "NOTA_EVOLUCION") return "HNCH-EVO";
+    if (clave === "TELEINTERCONSULTA") return "HNCH-TIC";
+    if (clave === "CONSULTORIO_EXTERNO") return "HNCH-CE";
+    return "HNCH-IC";
+  }
+
+  function leerCorrelativos() {
+    try {
+      const raw = localStorage.getItem(CORRELATIVOS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === "object") ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function guardarCorrelativos(map) {
+    try { localStorage.setItem(CORRELATIVOS_KEY, JSON.stringify(map || {})); } catch (e) {}
+  }
+
+  function sincronizarCorrelativosDesdeCasos(listaCasos = [], correlativosEntrantes = null) {
+    const map = leerCorrelativos();
+    if (correlativosEntrantes && typeof correlativosEntrantes === "object") {
+      Object.keys(correlativosEntrantes).forEach(k => {
+        const v = parseInt(correlativosEntrantes[k], 10);
+        if (Number.isFinite(v) && v > (parseInt(map[k], 10) || 0)) map[k] = v;
+      });
+    }
+    const explorar = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(c => {
+        if (!c || typeof c !== "object") return;
+        const k = obtenerClaveModalidadCorrelativo(c.modalidad);
+        const n = parseInt(c.numero_correlativo, 10);
+        if (Number.isFinite(n) && n > (parseInt(map[k], 10) || 0)) map[k] = n;
+      });
+    };
+    explorar(listaCasos);
+    try {
+      const trash = JSON.parse(localStorage.getItem("HNCH_TOX_PAPELERA_HISTORICO") || "[]");
+      explorar(trash);
+    } catch {}
+    guardarCorrelativos(map);
+    return map;
+  }
+
+  function obtenerSiguienteCorrelativo(modalidad, listaCasos = []) {
+    const k = obtenerClaveModalidadCorrelativo(modalidad);
+    const map = sincronizarCorrelativosDesdeCasos(listaCasos);
+    const actual = parseInt(map[k], 10) || 0;
+    const siguiente = actual + 1;
+    map[k] = siguiente;
+    guardarCorrelativos(map);
+    return siguiente;
+  }
+
+  function normalizarTextoComparacion(txt) {
+    return String(txt || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase();
+  }
+
+  function sonPacientesDistintos(prev, nuevo) {
+    if (!prev || !nuevo) return false;
+    const dniPrev = String(prev.dni_paciente || prev.numero_documento || prev.dni || "").replace(/[^\w]/g, "").toUpperCase();
+    const dniNuevo = String(nuevo.dni_paciente || nuevo.numero_documento || nuevo.dni || "").replace(/[^\w]/g, "").toUpperCase();
+    if (dniPrev.length >= 6 && dniNuevo.length >= 6 && dniPrev !== dniNuevo) {
+      return true;
+    }
+    const nomPrev = normalizarTextoComparacion(prev.nombre_paciente);
+    const nomNuevo = normalizarTextoComparacion(nuevo.nombre_paciente);
+    if (!dniPrev && !dniNuevo && nomPrev.length >= 4 && nomNuevo.length >= 4 && nomPrev !== nomNuevo) {
+      const tokensPrev = new Set(nomPrev.split(" ").filter(w => w.length >= 3));
+      const tokensNuevo = nomNuevo.split(" ").filter(w => w.length >= 3);
+      const comparte = tokensNuevo.some(w => tokensPrev.has(w));
+      if (!comparte) return true;
+    }
+    return false;
+  }
+
+  function generarNombreArchivoPdf(caso, sufijoTipo = "") {
+    const c = caso || {};
+    const d = new Date();
+    const fechaRaw = c.fecha_evolucion || c.fecha_hora_interconsulta || c.fecha_hora_solicitud || c.fecha_hora_atencion || c.fecha_hora_registro || "";
+    let fechaYmd = "";
+    let horaHm = "";
+    const mIso = String(fechaRaw).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
+    if (mIso) {
+      fechaYmd = `${mIso[1]}${mIso[2]}${mIso[3]}`;
+      if (mIso[4] && mIso[5]) horaHm = `${mIso[4]}${mIso[5]}`;
+    }
+    if (!fechaYmd) {
+      fechaYmd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    }
+    if (!horaHm) {
+      const mHora = String(c.hora_evolucion || "").match(/^(\d{1,2}):(\d{2})/);
+      horaHm = mHora
+        ? `${String(mHora[1]).padStart(2, "0")}${mHora[2]}`
+        : `${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+    const clave = obtenerClaveModalidadCorrelativo(c.modalidad);
+    const etiquetaMod = clave === "NOTA_EVOLUCION" ? "EVOLUCION" : clave === "TELEINTERCONSULTA" ? "TELEINTERCONSULTA" : clave === "CONSULTORIO_EXTERNO" ? "CONSULTORIO" : "INTERCONSULTA";
+    const dniLimpio = String(c.dni_paciente || c.numero_documento || c.dni || c.historia_clinica || "SINDOC").replace(/[^\w]/g, "").toUpperCase() || "SINDOC";
+    const apellidoLimpio = normalizarTextoComparacion(c.nombre_paciente || "PACIENTE").split(" ").slice(0, 2).join("_").replace(/[^A-Z0-9_]/g, "") || "PACIENTE";
+    const extra = sufijoTipo ? `_${String(sufijoTipo).replace(/[^A-Za-z0-9]/g, "").toUpperCase()}` : "";
+    return `${fechaYmd}_${horaHm}_${etiquetaMod}${extra}_${dniLimpio}_${apellidoLimpio}.pdf`;
+  }
 
   /**
    * Obtiene la lista definitiva de identificadores de casos eliminados
@@ -145,7 +268,10 @@
     const mes = String(d.getMonth() + 1).padStart(2, "0");
     const dia = String(d.getDate()).padStart(2, "0");
     const rand = Math.floor(1000 + Math.random() * 9000);
-    return `${prefijo}-${anio}${mes}${dia}-${rand}`;
+    const hh = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    const ss = String(d.getSeconds()).padStart(2, "0");
+    return `${prefijo}-${anio}${mes}${dia}-${hh}${min}${ss}-${rand}`;
   }
 
   /**
@@ -158,7 +284,74 @@
   /**
    * Normaliza un registro para garantizar consistencia de campos clínicos base
    */
+  function escapeHtml(val) {
+    if (val === undefined || val === null) return "";
+    return String(val).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function obtenerFechaLocalISO(fecha) {
+    const d = fecha instanceof Date ? fecha : (fecha ? new Date(fecha) : new Date());
+    if (Number.isNaN(d.getTime())) return "";
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
   function normalizarRegistro(r) {
+    if (!r || typeof r !== "object") return null;
+    const item = { ...r };
+    if (!item.case_id && item.id) item.case_id = item.id;
+    if (!item.case_id) item.case_id = generarIdCaso();
+    if (!item.fecha_hora_registro) item.fecha_hora_registro = new Date().toISOString();
+
+    const doc = item.dni_paciente || item.numero_documento || item.dni || "";
+    if (doc) {
+      if (!item.dni_paciente) item.dni_paciente = doc;
+      if (!item.numero_documento) item.numero_documento = doc;
+      if (!item.dni) item.dni = doc;
+    }
+
+    const pssRaw = item.pss_puntaje_calculado ?? item.pss_score ?? item.pss_puntaje ?? item.pss;
+    if (pssRaw !== undefined && pssRaw !== null && String(pssRaw).trim() !== "") {
+      const mPss = String(pssRaw).match(/(\d+)/);
+      if (mPss) {
+        const pssNum = parseInt(mPss[1], 10);
+        if (Number.isFinite(pssNum) && pssNum >= 0 && pssNum <= 4) {
+          if (item.pss_puntaje_calculado === undefined || item.pss_puntaje_calculado === null || item.pss_puntaje_calculado === "") item.pss_puntaje_calculado = pssNum;
+          if (item.pss_score === undefined || item.pss_score === null || item.pss_score === "") item.pss_score = pssNum;
+          if (!item.pss_descripcion_calculada) {
+            const labelsPss = ["0 - Ninguno", "1 - Leve", "2 - Moderado", "3 - Grave", "4 - Fatal"];
+            item.pss_descripcion_calculada = item.pss_nivel || labelsPss[pssNum] || String(pssNum);
+          }
+        }
+      }
+    }
+
+    const medEval = item.medico_unidad_evaluador || item.medico_evaluador || item.medico_consultor_ciat || "";
+    if (medEval) {
+      if (!item.medico_unidad_evaluador) item.medico_unidad_evaluador = medEval;
+      if (!item.medico_evaluador) item.medico_evaluador = medEval;
+    }
+
+    const dest = item.destino_final || item.destino_recomendado || item.conclusion_destino || item.recomendacion_principal || "";
+    if (dest && !item.destino_final) item.destino_final = dest;
+
+    if (!item.via && item.via_exposicion) item.via = item.via_exposicion;
+    if (!item.gcs && (item.gcs_total || item.sv_glasgow)) item.gcs = item.gcs_total || item.sv_glasgow;
+    if (!item.imc_ce && item.imc_calculado) item.imc_ce = item.imc_calculado;
+    if (item.sad_persons_score === undefined && item.sad_score !== undefined) item.sad_persons_score = item.sad_score;
+    if (!item.sad_persons_nivel && item.sad_risk_level) item.sad_persons_nivel = item.sad_risk_level;
+    if (!item.alergias_paciente && (item.ant_alergias || item.alergias_medicamentosas || item.antecedentes_alergias)) {
+      item.alergias_paciente = item.ant_alergias || item.alergias_medicamentosas || item.antecedentes_alergias;
+    }
+    if (!item.plan_sugerencia_texto && (item.plan_sugerencias || item.plan_recomendaciones_texto || item.plan_p)) {
+      item.plan_sugerencia_texto = item.plan_sugerencias || item.plan_recomendaciones_texto || item.plan_p;
+    }
+    if (!item.analisis_toxicologico && (item.analisis_a || item.relato_clinico || item.motivo_consulta)) {
+      item.analisis_toxicologico = item.analisis_a || item.relato_clinico || item.motivo_consulta;
+    }
+    return item;
+  }
+
+  function _normalizarRegistroLegacyPlaceholder(r) {
     if (!r || typeof r !== "object") return null;
     const item = { ...r };
     if (!item.case_id && item.id) item.case_id = item.id;
@@ -672,6 +865,14 @@
     MICROSERVICE_TOKEN,
     APP_VERSION,
     CASOS_BASE_OPERATIVOS,
+    escapeHtml,
+    obtenerFechaLocalISO,
+    normalizarRegistro,
+    CORRELATIVOS_KEY,
+    generarIdCaso,
+    generarNombreArchivoPdf,
+    obtenerSiguienteCorrelativo,
+    sincronizarCorrelativosDesdeCasos,
 
     /**
      * Obtiene todos los casos guardados en el almacenamiento local.
@@ -708,7 +909,8 @@
         }
 
         // Semilla única del caso de prueba de Nota de Evolución (HNCH-EVO-20261104-5001)
-        if (localStorage.getItem("HNCH_EVO_DEMO_5001_SEEDED") !== "true") {
+        // Semilla automática desactivada en producción (HNCH-EVO-20261104-5001)
+        if (false) {
           localStorage.setItem("HNCH_EVO_DEMO_5001_SEEDED", "true");
           const casoEvoDemo = CASOS_BASE_OPERATIVOS.find(x => x.case_id === "HNCH-EVO-20261104-5001");
           if (casoEvoDemo && !eliminados.has("HNCH-EVO-20261104-5001") && !lista.some(x => x.case_id === "HNCH-EVO-20261104-5001")) {
@@ -761,6 +963,9 @@
         return true;
       } catch (err) {
         console.error("Error al guardar casos en localStorage:", err);
+        if (err && (err.name === "QuotaExceededError" || err.code === 22 || String(err).toLowerCase().includes("quota"))) {
+          try { alert("⚠️ Almacenamiento local lleno (límite del navegador alcanzado). Exporte un respaldo JSON en 'Respaldo y Configuración' o reduzca anexos fotográficos antes de guardar nuevos casos."); } catch (e) {}
+        }
         return false;
       }
     },
@@ -790,6 +995,27 @@
 
       const casos = this.obtenerCasos();
       const idx = casos.findIndex(c => c.case_id === norm.case_id);
+      if (idx >= 0 && sonPacientesDistintos(casos[idx], norm)) {
+        // Protección anti-sobrescritura: el case_id pertenecía a otro paciente distinto; generar nuevo ID único
+        const nuevoId = generarIdCaso(prefijoPorModalidad(norm.modalidad));
+        norm.case_id = nuevoId;
+        norm.id = nuevoId;
+        norm.numero_correlativo = obtenerSiguienteCorrelativo(norm.modalidad, casos);
+        caso.case_id = nuevoId;
+        caso.id = nuevoId;
+        caso.numero_correlativo = norm.numero_correlativo;
+        casos.unshift(norm);
+        return this.guardarCasos(casos, { motivo: "actualizacion_caso" });
+      }
+      if (idx >= 0) {
+        if (casos[idx].numero_correlativo && !norm.numero_correlativo) {
+          norm.numero_correlativo = casos[idx].numero_correlativo;
+          caso.numero_correlativo = norm.numero_correlativo;
+        }
+      } else if (!norm.numero_correlativo) {
+        norm.numero_correlativo = obtenerSiguienteCorrelativo(norm.modalidad, casos);
+        caso.numero_correlativo = norm.numero_correlativo;
+      }
 
       if (idx >= 0) {
         casos[idx] = { ...casos[idx], ...norm };
@@ -1086,6 +1312,7 @@
         const entrantes = data.records;
         const actuales = this.obtenerCasos();
         const fusionados = fusionarColecciones(actuales, entrantes);
+        sincronizarCorrelativosDesdeCasos(fusionados, (typeof parsed !== "undefined" && parsed?.correlativos) || (typeof data !== "undefined" && data?.correlativos) || null);
         this.guardarCasos(fusionados, { sincronizarMicroservicio: false });
 
         return {
@@ -1136,10 +1363,10 @@
      */
     obtenerSubcarpetaPdf: function (modalidad) {
       const m = String(modalidad || "").toLowerCase();
-      if (m.includes("tele")) return "Teleinterconsulta/Generación PDF Teleinterconsulta";
+      if (m.includes("tele")) return "Teleinterconsulta/Generacion PDF Teleinterconsulta";
       if (m.includes("evolucion") || m.includes("evolución") || m.includes("evo")) return "Nota Evolución/Generacion PDF Nota Evolucion";
-      if (m.includes("consultorio") || m.includes("ambulatorio")) return "Consultorio Externo/Generación PDF Consultorio Externo";
-      return "Interconsulta/Generación PDF Interconsulta";
+      if (m.includes("consultorio") || m.includes("ambulatorio")) return "Consultorio Externo/Generacion PDF Consultorio Externo";
+      return "Interconsulta/Generacion PDF Interconsulta";
     },
 
     /**
@@ -1153,7 +1380,7 @@
         }
         return this.generarHtmlImpresionNotaEvolucionCaso(caso);
       }
-      const v = (campo, defecto = "—") => caso[campo] !== undefined && caso[campo] !== null && String(caso[campo]).trim() !== "" ? caso[campo] : defecto;
+      const v = (campo, defecto = "—") => caso[campo] !== undefined && caso[campo] !== null && String(caso[campo]).trim() !== "" ? escapeHtml(caso[campo]) : defecto;
 
       const subcarpeta = this.obtenerSubcarpetaPdf(caso.modalidad);
       const modTitulo = String(caso.modalidad || "INTERCONSULTA HOSPITALARIA").toUpperCase();
@@ -1274,10 +1501,10 @@
      * Imprime o exporta a PDF un caso específico llamando al microservicio o con fallback en navegador
      */
     generarHtmlImpresionNotaEvolucionCaso: function (r) {
-      const v = (val, def = "—") => (val !== undefined && val !== null && String(val).trim() !== "") ? String(val).trim() : def;
+      const v = (val, def = "—") => (val !== undefined && val !== null && String(val).trim() !== "") ? escapeHtml(String(val).trim()) : def;
       const conU = (val, u) => {
         if (val === undefined || val === null || String(val).trim() === "") return "—";
-        const s = String(val).trim();
+        const s = escapeHtml(String(val).trim());
         return s.toLowerCase().includes(u.toLowerCase()) ? s : `${s} ${u}`;
       };
       const fStr = r.fecha_evolucion || (r.fecha_hora_registro ? String(r.fecha_hora_registro).slice(0, 10) : "");
@@ -1381,7 +1608,7 @@
       const subcarpeta = this.obtenerSubcarpetaPdf(caso.modalidad);
       const safeHc = String(caso.historia_clinica || caso.dni_paciente || "SIN_HC").replace(/[^\w-]/g, "");
       const safeId = String(caso.case_id || "ID").replace(/[^\w-]/g, "");
-      const nombreArchivo = `INFORME_TOX_${safeHc}_${safeId}.pdf`;
+      const nombreArchivo = this.generarNombreArchivoPdf(caso);
       const html = this.generarHtmlImpresionCaso(caso);
 
       // Intentar generación desatendida vía microservicio Edge Headless (sin abrir visor externo)
@@ -1390,20 +1617,26 @@
         const res = await this.generarPdfMicroservicio(html, nombreArchivo, subcarpeta, false);
         if (res.ok) {
           // Imprimir directamente en la misma ventana de la aplicación (.bat / app)
-          this.ejecutarImpresionIframeDirecto(html);
+          this.ejecutarImpresionIframeDirecto(html, nombreArchivo);
           return { ok: true, metodo: "microservicio", ruta: res.ruta, subcarpeta, nombre: nombreArchivo };
         }
       }
 
       // Fallback: Impresión directa en la misma ventana de la aplicación (.bat) sin abrir navegadores externos
-      this.ejecutarImpresionIframeDirecto(html);
+      this.ejecutarImpresionIframeDirecto(html, nombreArchivo);
       return { ok: true, metodo: "impresion_directa", subcarpeta, nombre: nombreArchivo };
     },
 
     /**
      * Dispara el diálogo nativo de impresión directamente en la ventana activa mediante iframe oculto
      */
-    ejecutarImpresionIframeDirecto: function (html) {
+    ejecutarImpresionIframeDirecto: function (html, nombreArchivoSugerido = "") {
+      const tituloLimpio = nombreArchivoSugerido ? String(nombreArchivoSugerido).replace(/\.pdf$/i, "").trim() : "";
+      const htmlConTitulo = (tituloLimpio && /<title>[\s\S]*?<\/title>/i.test(html))
+        ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(tituloLimpio)}</title>`)
+        : html;
+      const tituloOriginalDoc = document.title;
+      if (tituloLimpio) document.title = tituloLimpio;
       let ifr = document.getElementById("hnchPrintHiddenIframe");
       if (!ifr) {
         ifr = document.createElement("iframe");
@@ -1417,12 +1650,13 @@
         document.body.appendChild(ifr);
       }
       ifr.contentDocument.open();
-      ifr.contentDocument.write(html);
+      ifr.contentDocument.write(htmlConTitulo);
       ifr.contentDocument.close();
       setTimeout(() => {
         try {
           ifr.contentWindow.focus();
           ifr.contentWindow.print();
+          if (tituloLimpio) setTimeout(() => { document.title = tituloOriginalDoc; }, 1200);
         } catch (e) {
           window.print();
         }
@@ -1443,6 +1677,7 @@
         fecha_exportacion: new Date().toISOString(),
         version: APP_VERSION,
         conteo: casos.length,
+        correlativos: sincronizarCorrelativosDesdeCasos(casos),
         records: casos
       };
 
@@ -1551,6 +1786,7 @@
 
         const actuales = this.obtenerCasos();
         const fusionados = fusionarColecciones(actuales, entrantes);
+        sincronizarCorrelativosDesdeCasos(fusionados, (typeof parsed !== "undefined" && parsed?.correlativos) || (typeof data !== "undefined" && data?.correlativos) || null);
         this.guardarCasos(fusionados, { motivo: "restauracion_respaldo_json" });
 
         return {
@@ -1663,6 +1899,17 @@
         fechaIso = dBase.toISOString();
       }
 
+      // Extraer correlativo heredado si el PDF sigue formato antiguo (ej. INTERCONSULTA_0313_..., EVOLUCIÓN_0170_...)
+      let correlativoDetectado = null;
+      const matchCorr = base.match(/(?:INTERCONSULTA|EVOLUCI[OÓ]N|TELEINTERCONSULTA|CONSULTORIO)[_\-\s]+(\d{3,5})(?=[_\-\s]|$)/i);
+      if (matchCorr) {
+        const nCorr = parseInt(matchCorr[1], 10);
+        if (Number.isFinite(nCorr) && nCorr > 0) {
+          correlativoDetectado = nCorr;
+          sincronizarCorrelativosDesdeCasos([{ modalidad, numero_correlativo: nCorr }]);
+        }
+      }
+
       // 4. Extraer DNI / Documento (8 o más dígitos ubicados en cualquier parte)
       let dni = "";
       const regexNumeros = /(?:^|_|-|\s)([0-9]{8,15})(?=_|-|\.|\s|$)/g;
@@ -1697,7 +1944,7 @@
         "PACIENTE", "PDF", "DOC", "NUEVO", "NUEVA", "ALTA", "MEDICO", "EVALUACION"
       ]);
 
-      const tokens = base.split(/[_\-\s]+/).map(t => t.trim()).filter(Boolean);
+      const tokens = base.replace(/,/g, " ").split(/[_\-\s]+/).map(t => t.trim()).filter(Boolean);
       const candidatosTexto = [];
 
       for (const tok of tokens) {
@@ -1726,6 +1973,7 @@
         case_id: caseId,
         id: caseId,
         modalidad: modalidad,
+        numero_correlativo: correlativoDetectado,
         fecha_hora_registro: fechaIso,
         fecha_hora_generacion_pdf: (typeof archivoObj === "object" && archivoObj.modified) ? archivoObj.modified : fechaIso,
         nombre_archivo_pdf: filename,
