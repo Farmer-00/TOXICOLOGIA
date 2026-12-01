@@ -16,9 +16,10 @@
   const ERROR_LOG_KEY = "HNCH_TOX_ERROR_LOG";
   const BUILD_KEY = "HNCH_TOX_APP_BUILD";
   const WEBHOOK_KEY = "HNCH_TOX_SOPORTE_WEBHOOK_URL";
+  const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzLBvxDhMCfZoFYajpBppTRYTedxKAaku6ATw6eIegreF5GobbuMQokZ23Vkzcdog-K/exec";
   const MAX_ERRORS = 60;
-  const LOCAL_BUILD_FALLBACK = "20261201-01";
-  const LOCAL_VERSION_FALLBACK = "2.1.0";
+  const LOCAL_BUILD_FALLBACK = "20261201-05";
+  const LOCAL_VERSION_FALLBACK = "2.1.4";
 
   function calcularRutaRaiz() {
     let rawPath = window.location.pathname.replace(/\\/g, "/");
@@ -341,9 +342,12 @@
   }
 
   async function enviarPaqueteAWebhook(descripcionUsuario, incluirCasos) {
-    const webhookUrl = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+    const webhookUrl = ((localStorage.getItem(WEBHOOK_KEY) || "").trim()) || DEFAULT_WEBHOOK_URL;
     if (!webhookUrl) {
       return { ok: false, error: "No hay URL de envío automático configurada." };
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return { ok: false, error: "Sin conexión a internet" };
     }
     const pkg = construirPaqueteDiagnostico(descripcionUsuario, incluirCasos);
     try {
@@ -359,19 +363,15 @@
     }
   }
 
-  function reportarErrorDirecto() {
-    const pkg = descargarPaqueteDiagnostico("Reporte directo en 1 clic (detalles por WhatsApp)", true);
-    const webhookUrl = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
-    if (webhookUrl) {
-      enviarPaqueteAWebhook("Reporte directo en 1 clic (detalles por WhatsApp)", true).catch(() => {});
+  async function reportarErrorDirecto() {
+    mostrarAvisoSuperiorCentral("⏳ Enviando reporte...", "", "ok", 4000);
+    const res = await enviarPaqueteAWebhook("Reporte automático en 1 clic (detalles por WhatsApp)", true);
+    if (res && res.ok) {
+      mostrarAvisoSuperiorCentral("✅ Reporte enviado", "Puede avisar por WhatsApp con su audio o foto.", "ok", 4500);
+    } else {
+      mostrarAvisoSuperiorCentral("❌ Error al reportar", "Verifique su conexión a internet e intente nuevamente.", "error", 4500);
     }
-    mostrarAvisoSuperiorCentral(
-      "✅ Diagnóstico descargado (anonimizado)",
-      `Envíe el archivo <b>Diagnostico_CIAT_*.json</b> por WhatsApp junto con su audio o foto.`,
-      "ok",
-      6000
-    );
-    return pkg;
+    return res;
   }
 
   /* ==========================================================================
