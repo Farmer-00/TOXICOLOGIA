@@ -1,6 +1,6 @@
 {
-  "version": "2.1.4",
-  "build": "20261201-05",
+  "version": "2.1.5",
+  "build": "20261201-06",
   "fecha": "2026-12-01",
-  "notas": "Envío automático en 1 clic de reportes de error directo a Google Drive (sin descargar archivos al usuario)"
+  "notas": "Verificación real de respuesta JSON al enviar reportes a Google Drive (sin falsos positivos)"
 }

@@ -351,13 +351,22 @@
     }
     const pkg = construirPaqueteDiagnostico(descripcionUsuario, incluirCasos);
     try {
-      await fetch(webhookUrl, {
+      const res = await fetch(webhookUrl, {
         method: "POST",
-        mode: "no-cors",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(pkg)
       });
-      return { ok: true, pkg };
+      if (!res.ok) {
+        return { ok: false, error: "HTTP " + res.status };
+      }
+      const txt = await res.text();
+      let data = null;
+      try { data = JSON.parse(txt); } catch (e) {}
+      if (data && data.ok === true) {
+        return { ok: true, pkg, filename: data.filename || "" };
+      }
+      return { ok: false, error: (data && data.error) ? data.error : "Google Apps Script no confirmó el guardado (revise acceso 'Cualquier persona')" };
     } catch (err) {
       return { ok: false, error: err.message || "Error de red al enviar diagnóstico" };
     }
