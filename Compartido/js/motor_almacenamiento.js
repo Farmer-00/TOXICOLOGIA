@@ -558,6 +558,103 @@
       pss_puntaje_calculado: 0,
       pss: 0,
       plan_manejo: "Colinesterasa de control en 5,400 U/L (recuperación satisfactoria). Examen neurológico normal sin signos de neuropatía retardada. Restricción de agroquímicos x 30 días."
+    },
+    {
+      case_id: "HNCH-EVO-20261104-5001",
+      id: "HNCH-EVO-20261104-5001",
+      modalidad: "NOTA_EVOLUCION",
+      fecha_hora_registro: "2026-11-04T13:45:00.000Z",
+      fecha_evolucion: "2026-11-04",
+      hora_evolucion: "08:45",
+      usuario_registro: "gvilca",
+      nombre_usuario_registro: "Dr. Gerson Vilca Ayllon",
+      fecha_hora_generacion_pdf: "2026-11-04T13:45:00.000Z",
+      nombre_archivo_pdf: "20261104_EVO_INFORME_43918205_MENDOZA.pdf",
+      pdf_filename: "20261104_EVO_INFORME_43918205_MENDOZA.pdf",
+      subcarpeta_pdf: "Nota Evolución/Generacion PDF Nota Evolucion",
+      edad_anios: "38",
+      sexo: "Masculino",
+      cama: "18",
+      cama_ubicacion: "18",
+      dni_paciente: "43918205",
+      dni: "43918205",
+      numero_documento: "43918205",
+      nombre_paciente: "MENDOZA SALAZAR, ROBERTO CARLOS",
+      historia_clinica: "2026-94815",
+      dia_evolucion: "Día 2 de Hospitalización",
+      subjetivo_s: "Paciente en su 2do día de hospitalización por intoxicación aguda por carbamatos (Metomilo). Refiere marcada mejoría clínica respecto al ingreso; niega sialorrea, niega náuseas, vómitos o dolor abdominal. Refiere adecuada tolerancia a líquidos orales claros y descanso nocturno reparador sin disnea ni fasciculaciones.",
+      sv_pa: "118/74",
+      pas: "118",
+      pad: "74",
+      sv_fc: "76",
+      fc: "76",
+      sv_fr: "17",
+      fr: "17",
+      sv_temp: "36.7",
+      temperatura: "36.7",
+      sv_sato2: "98",
+      spo2: "98",
+      sv_fio2: "21",
+      fio2: "21",
+      sv_peso: "71.5",
+      peso_kg: "71.5",
+      sv_glasgow: "15/15",
+      gcs: "15/15",
+      bh_acumulado_prev: "+380",
+      bh_egresos: "1920",
+      bh_total: "+240",
+      ef_neurologico: "Lúcido, orientado en tiempo, espacio y persona (LOTEP), Glasgow 15/15, pupilas isocóricas 3 mm fotorreactivas, sin fasciculaciones ni déficit motor.",
+      ef_orofaringe: "Mucosas orales húmedas, rosadas, sin sialorrea ni lesiones cáusticas.",
+      ef_cardiovascular: "Ruidos cardíacos rítmicos, regulares, de buen tono e intensidad, no soplos, pulsos periféricos simétricos.",
+      ef_respiratorio: "Murmullo vesicular pasa bien en ambos campos pulmonares, sin roncantes ni sibilantes, sin broncorrea.",
+      ef_abdomen: "Blando, depresible, no doloroso a la palpación superficial ni profunda, ruidos hidroaéreos normoactivos.",
+      ef_gu_diuresis: "Diuresis espontánea conservada clara: 1450 mL/24h (flujo urinario 0.84 mL/kg/h).",
+      ef_extremidades_piel: "Piel tibia, normocrómica, elástica, llenado capilar < 2 segundos, sin edemas periféricos.",
+      lab_hb: "14.1",
+      hemoglobina: "14.1",
+      lab_hto: "42.5",
+      lab_plaquetas: "238000",
+      plaquetas: "238000",
+      lab_leuc: "8200",
+      leucocitos: "8200",
+      lab_pcr: "3.8",
+      lab_hgt: "96",
+      lab_na: "140",
+      lab_k: "4.2",
+      lab_cl: "104",
+      lab_ca: "9.4",
+      aga_ph: "7.41",
+      aga_pco2: "37.8",
+      aga_hco3: "24.1",
+      aga_eb: "-0.4",
+      aga_lactato: "1.10",
+      lab_pafi: "395",
+      lab_urea: "28",
+      urea: "28",
+      lab_creatinina: "0.86",
+      creatinina: "0.86",
+      lab_otros: "Colinesterasa sérica de control: 5,920 U/L (en ascenso progresivo) | EKG: Ritmo sinusal FC 76 lpm, QTc 408 ms.",
+      analisis_a: "Paciente varón de 38 años en su 2do día de evolución hospitalaria por intoxicación aguda por carbamato (Metomilo), cursando con resolución completa del toxíndrome colinérgico tras destete exitoso de atropina hace 18 horas. Hemodinámicamente estable, ventilando espontáneamente a FiO2 ambiental con PaFi 395, equilibrio ácido-base compensado (pH 7.41, lactato 1.10 mmol/L), función renal preservada (Cr 0.86 mg/dL) y recuperación progresiva de actividad de colinesterasa sérica (5,920 U/L). Sin signos de síndrome intermedio ni compromiso neurológico.",
+      analisis_toxicologico: "Paciente varón de 38 años en su 2do día de evolución hospitalaria por intoxicación aguda por carbamato (Metomilo), cursando con resolución completa del toxíndrome colinérgico tras destete exitoso de atropina hace 18 horas. Hemodinámicamente estable, ventilando espontáneamente a FiO2 ambiental con PaFi 395, equilibrio ácido-base compensado (pH 7.41, lactato 1.10 mmol/L), función renal preservada (Cr 0.86 mg/dL) y recuperación progresiva de actividad de colinesterasa sérica (5,920 U/L). Sin signos de síndrome intermedio ni compromiso neurológico.",
+      diagnostico_1: "Efecto tóxico de plaguicidas organofosforados y carbamatos",
+      cie10_1: "T60.0",
+      certeza_dx_1: "Definitivo (D)",
+      diagnostico_2: "Autointoxicación accidental por exposición a plaguicidas",
+      cie10_2: "X48",
+      certeza_dx_2: "Definitivo (D)",
+      agente_principal: "Plaguicida Carbamato (Metomilo)",
+      plan_p: "1. Dieta blanda hipograsa + líquidos orales a voluntad.\n2. ClNa 0.9% 1000 mL EV a 60 mL/h (mantener vía salinizada según tolerancia oral).\n3. Omeprazol 40 mg EV cada 24 horas.\n4. Suspendida infusión de Atropina; vigilancia clínica de frecuencia cardíaca, diámetro pupilar y auscultación pulmonar cada 4 horas.\n5. Control de signos vitales y balance hídrico estricto.\n6. Evaluación por psiquiatría / salud mental y preparación de alta médica toxicológica en 24 horas con control por Consultorio Externo CIAT.",
+      plan_sugerencia_texto: "1. Dieta blanda hipograsa + líquidos orales a voluntad.\n2. ClNa 0.9% 1000 mL EV a 60 mL/h (mantener vía salinizada según tolerancia oral).\n3. Omeprazol 40 mg EV cada 24 horas.\n4. Suspendida infusión de Atropina; vigilancia clínica de frecuencia cardíaca, diámetro pupilar y auscultación pulmonar cada 4 horas.\n5. Control de signos vitales y balance hídrico estricto.\n6. Evaluación por psiquiatría / salud mental y preparación de alta médica toxicológica en 24 horas con control por Consultorio Externo CIAT.",
+      recomendacion_principal: "1. Dieta blanda hipograsa + líquidos orales a voluntad.",
+      destino_final: "Cama 18 (Día 2 de Hospitalización)",
+      nota_familiar: "Se informa detalladamente al familiar presente sobre el padecimiento actual, respuesta favorable al manejo médico, evolución hemodinámica y pronóstico de su familiar. Asimismo, se informa que la evolución no se encuentra exenta de complicaciones, absolviéndose dudas e interrogantes a entera satisfacción.",
+      medico_evaluador: "Dr. Gerson Vilca Ayllon",
+      medico_unidad_evaluador: "Dr. Gerson Vilca Ayllon",
+      cmp_evaluador: "78491",
+      rne_evaluador: "35120",
+      familiar_responsable: "SALAZAR VÁSQUEZ, MARÍA ELENA (Madre)",
+      familiar_a_cargo: "SALAZAR VÁSQUEZ, MARÍA ELENA (Madre)",
+      dni_firmante: "09482716"
     }
   ];
 
@@ -610,6 +707,15 @@
           lista = parsed.registros.map(normalizarRegistro).filter(Boolean);
         }
 
+        // Semilla única del caso de prueba de Nota de Evolución (HNCH-EVO-20261104-5001)
+        if (localStorage.getItem("HNCH_EVO_DEMO_5001_SEEDED") !== "true") {
+          localStorage.setItem("HNCH_EVO_DEMO_5001_SEEDED", "true");
+          const casoEvoDemo = CASOS_BASE_OPERATIVOS.find(x => x.case_id === "HNCH-EVO-20261104-5001");
+          if (casoEvoDemo && !eliminados.has("HNCH-EVO-20261104-5001") && !lista.some(x => x.case_id === "HNCH-EVO-20261104-5001")) {
+            lista.unshift(normalizarRegistro(casoEvoDemo));
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lista)); } catch (e) {}
+          }
+        }
         // Excluir obligatoriamente cualquier caso cuyo case_id o id esté registrado en DELETED_CASES_KEY
         return lista.filter(c => {
           const cId = String(c.case_id || "").trim();
@@ -1031,6 +1137,7 @@
     obtenerSubcarpetaPdf: function (modalidad) {
       const m = String(modalidad || "").toLowerCase();
       if (m.includes("tele")) return "Teleinterconsulta/Generación PDF Teleinterconsulta";
+      if (m.includes("evolucion") || m.includes("evolución") || m.includes("evo")) return "Nota Evolución/Generacion PDF Nota Evolucion";
       if (m.includes("consultorio") || m.includes("ambulatorio")) return "Consultorio Externo/Generación PDF Consultorio Externo";
       return "Interconsulta/Generación PDF Interconsulta";
     },
@@ -1040,6 +1147,12 @@
      */
     generarHtmlImpresionCaso: function (caso) {
       if (!caso) return "";
+      if (String(caso.modalidad || "").toUpperCase().includes("EVOLUCION") || String(caso.modalidad || "").toUpperCase().includes("EVOLUCIÓN")) {
+        if (typeof global.generarHtmlImpresionNotaEvolucion === "function") {
+          return global.generarHtmlImpresionNotaEvolucion(caso);
+        }
+        return this.generarHtmlImpresionNotaEvolucionCaso(caso);
+      }
       const v = (campo, defecto = "—") => caso[campo] !== undefined && caso[campo] !== null && String(caso[campo]).trim() !== "" ? caso[campo] : defecto;
 
       const subcarpeta = this.obtenerSubcarpetaPdf(caso.modalidad);
@@ -1160,6 +1273,108 @@
     /**
      * Imprime o exporta a PDF un caso específico llamando al microservicio o con fallback en navegador
      */
+    generarHtmlImpresionNotaEvolucionCaso: function (r) {
+      const v = (val, def = "—") => (val !== undefined && val !== null && String(val).trim() !== "") ? String(val).trim() : def;
+      const conU = (val, u) => {
+        if (val === undefined || val === null || String(val).trim() === "") return "—";
+        const s = String(val).trim();
+        return s.toLowerCase().includes(u.toLowerCase()) ? s : `${s} ${u}`;
+      };
+      const fStr = r.fecha_evolucion || (r.fecha_hora_registro ? String(r.fecha_hora_registro).slice(0, 10) : "");
+      const pF = fStr.split("-");
+      const fechaF = pF.length === 3 ? `${pF[2]}/${pF[1]}/${pF[0]}` : (fStr || "—");
+      const horaF = r.hora_evolucion ? `${r.hora_evolucion} hrs` : "—";
+      const edadF = r.edad_anios ? `${r.edad_anios} años` : "—";
+      const camaLimpia = String(r.cama || r.cama_ubicacion || "").replace(/^(servicio|cama)[:\s-]*/i, "").trim() || "—";
+      const dxFilas = [];
+      for (let i = 1; i <= 4; i++) {
+        if (r[`diagnostico_${i}`] || r[`cie10_${i}`]) {
+          dxFilas.push(`<tr><td>${v(r[`diagnostico_${i}`])}</td><td style="text-align:center;font-weight:bold;">${v(r[`cie10_${i}`])}</td><td style="text-align:center;">${v(r[`certeza_dx_${i}`], "Definitivo (D)")}</td></tr>`);
+        }
+      }
+      if (!dxFilas.length) dxFilas.push(`<tr><td colspan="3" style="text-align:center;">—</td></tr>`);
+      const cmpRne = [r.cmp_evaluador ? `CMP: ${r.cmp_evaluador}` : "", r.rne_evaluador ? `RNE: ${r.rne_evaluador}` : ""].filter(Boolean).join(" — ");
+      return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Nota de Evolución - ${v(r.nombre_paciente)}</title>
+<style>
+  @page { size: A4 portrait; margin: 7mm 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  html, body { font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #000; background: #fff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .sheet-a4 { width: 100%; max-width: 190mm; margin: 0 auto; padding: 2mm 0; page-break-after: avoid; break-after: avoid; }
+  .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #0b2545; padding-bottom: 4px; margin-bottom: 4px; }
+  .header-title-center { text-align: center; line-height: 1.2; padding: 2px 0; }
+  .header-title-center h3 { font-size: 11pt; font-weight: bold; color: #0b2545; text-transform: uppercase; }
+  .header-title-center h4 { font-size: 9pt; font-weight: bold; color: #17365d; margin: 1px 0; }
+  .doc-banner { background-color: #17365d !important; color: #fff !important; border: 1.5px solid #0b2545; text-align: center; font-size: 10pt; font-weight: bold; padding: 3px 0; margin: 4px 0 6px; border-radius: 2px; text-transform: uppercase; }
+  .table-section { width: 100%; border-collapse: collapse; margin-bottom: 4px; font-size: 8pt; }
+  .table-section th, .table-section td { border: 1px solid #64748b; padding: 2.5px 5px; vertical-align: middle; }
+  .th-sub { background-color: #f1f5f9 !important; font-weight: bold; font-size: 7.5pt; color: #1e293b; }
+  .lbl { font-weight: bold; color: #1e293b; font-size: 7.5pt; text-transform: uppercase; }
+  .val { color: #000; font-size: 8pt; }
+  .soap-box { border: 1px solid #64748b; margin-bottom: 4px; border-radius: 2px; page-break-inside: avoid; break-inside: avoid; }
+  .soap-header { background-color: #e2e8f0 !important; font-weight: bold; font-size: 8pt; color: #0b2545; padding: 2.5px 6px; border-bottom: 1px solid #64748b; text-transform: uppercase; }
+  .soap-body { padding: 3px 6px; font-size: 8pt; line-height: 1.28; min-height: 24px; color: #0f172a; white-space: pre-wrap; }
+  .grid-data-table { width: 100%; border-collapse: collapse; margin: 1px 0 3px; font-size: 7.8pt; text-align: center; }
+  .grid-data-table th, .grid-data-table td { border: 1px solid #94a3b8; padding: 2px 4px; }
+  .grid-data-table th { background-color: #f1f5f9 !important; font-weight: bold; color: #1e293b; font-size: 7.2pt; }
+  .grid-data-table td { font-size: 7.8pt; font-weight: 600; color: #000; }
+  .dx-table { width: 100%; border-collapse: collapse; margin-top: 2px; font-size: 7.8pt; }
+  .dx-table th, .dx-table td { border: 1px solid #64748b; padding: 2px 5px; }
+  .dx-table th { background-color: #f1f5f9 !important; font-weight: bold; color: #0b2545; font-size: 7.2pt; }
+  .nota-familiar { font-size: 7.2pt; color: #334155; line-height: 1.2; border: 1px dashed #94a3b8; padding: 3px 6px; background-color: #fafafa !important; margin: 3px 0 4px; page-break-inside: avoid; break-inside: avoid; }
+  .signatures-row { width: 100%; display: flex; justify-content: space-between; margin-top: 38px; padding: 0 20px; page-break-inside: avoid; break-inside: avoid; }
+  .sign-col { width: 44%; text-align: center; border-top: 1.5px solid #000; padding-top: 4px; font-size: 7.8pt; line-height: 1.2; }
+  .sign-name { font-weight: bold; font-size: 8.2pt; color: #000; }
+  .sign-detail { font-size: 7.2pt; color: #334155; }
+</style></head><body><div class="sheet-a4">
+  <table class="header-table"><tr><td class="header-title-center"><h3>HOSPITAL NACIONAL CAYETANO HEREDIA</h3><h4>CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</h4></td></tr></table>
+  <div class="doc-banner">NOTA DE EVOLUCIÓN CLÍNICA — TOXICOLOGÍA</div>
+  <table class="table-section">
+    <tr>
+      <td style="width:9%;" class="lbl">FECHA:</td><td style="width:13%;" class="val">${fechaF}</td>
+      <td style="width:8%;" class="lbl">HORA:</td><td style="width:12%;" class="val">${horaF}</td>
+      <td style="width:8%;" class="lbl">EDAD:</td><td style="width:12%;" class="val">${edadF}</td>
+      <td style="width:8%;" class="lbl">SEXO:</td><td style="width:14%;" class="val">${v(r.sexo)}</td>
+      <td style="width:8%;" class="lbl">CAMA:</td><td style="width:8%;" class="val"><strong>${camaLimpia}</strong></td>
+    </tr>
+    <tr>
+      <td class="lbl">PACIENTE:</td><td class="val" colspan="5"><strong>${v(r.nombre_paciente)}</strong></td>
+      <td class="lbl">DNI / DOC:</td><td class="val" colspan="3">${v(r.dni_paciente || r.dni)}</td>
+    </tr>
+    <tr>
+      <td class="lbl" colspan="2">HISTORIA CLÍNICA:</td><td class="val" colspan="2">${v(r.historia_clinica)}</td>
+      <td class="lbl" colspan="2">DÍA EVOLUCIÓN:</td><td class="val" colspan="4"><strong>${v(r.dia_evolucion)}</strong></td>
+    </tr>
+  </table>
+  <div class="soap-box"><div class="soap-header">(S) SUBJETIVO (Anamnesis / Estado en las últimas 24 horas)</div><div class="soap-body">${v(r.subjetivo_s)}</div></div>
+  <div class="soap-box"><div class="soap-header">(O) EXPLORACIÓN FÍSICA AL MOMENTO DE LA EVALUACIÓN &amp; PARÁMETROS VITALES</div><div style="padding:4px 6px;">
+    <table class="grid-data-table"><thead><tr><th>PA (Presión)</th><th>FC (Pulso)</th><th>FR (Resp.)</th><th>Temp.</th><th>SatO2</th><th>FiO2</th><th>Peso</th><th>Glasgow</th></tr></thead>
+    <tbody><tr><td>${conU(r.sv_pa, "mmHg")}</td><td>${conU(r.sv_fc || r.fc, "lpm")}</td><td>${conU(r.sv_fr || r.fr, "rpm")}</td><td>${conU(r.sv_temp || r.temperatura, "°C")}</td><td>${conU(r.sv_sato2 || r.spo2, "%")}</td><td>${conU(r.sv_fio2 || r.fio2, "%")}</td><td>${conU(r.sv_peso || r.peso_kg, "Kg")}</td><td>${v(r.sv_glasgow || r.gcs)}</td></tr></tbody></table>
+    <table class="grid-data-table"><thead><tr><th style="width:36%;">BALANCE HÍDRICO ACUMULADO PREVIO (24h)</th><th style="width:32%;">EGRESOS TOTALES</th><th style="width:32%;">BALANCE TOTAL RESULTANTE</th></tr></thead>
+    <tbody><tr><td>${conU(r.bh_acumulado_prev, "mL")}</td><td>${conU(r.bh_egresos, "mL")}</td><td>${conU(r.bh_total, "mL")}</td></tr></tbody></table>
+    <table class="table-section" style="margin-bottom:2px;font-size:8pt;">
+      <tr><td style="width:18%;" class="th-sub">NEUROLÓGICO:</td><td class="val" colspan="3">${v(r.ef_neurologico)}</td></tr>
+      <tr><td class="th-sub">OROFARINGE:</td><td class="val" style="width:32%;">${v(r.ef_orofaringe)}</td><td style="width:18%;" class="th-sub">CARDIOVASCULAR:</td><td class="val" style="width:32%;">${v(r.ef_cardiovascular)}</td></tr>
+      <tr><td class="th-sub">RESPIRATORIO:</td><td class="val">${v(r.ef_respiratorio)}</td><td class="th-sub">ABDOMEN:</td><td class="val">${v(r.ef_abdomen)}</td></tr>
+      <tr><td class="th-sub">G.U. / DIURESIS:</td><td class="val">${v(r.ef_gu_diuresis)}</td><td class="th-sub">PIEL / EXTREMIDADES:</td><td class="val">${v(r.ef_extremidades_piel)}</td></tr>
+    </table>
+  </div></div>
+  <div class="soap-box"><div class="soap-header">(O) LABORATORIO &amp; GASES ARTERIALES (AGA) AL MOMENTO DE LA EVOLUCIÓN</div><div style="padding:3px 6px;">
+    <table class="grid-data-table"><thead><tr><th>Hb (g/dL)</th><th>Hto (%)</th><th>Plaquetas (/uL)</th><th>Leucocitos (/uL)</th><th>PCR (mg/L)</th><th>Hgt (mg/dL)</th><th>Na (mEq/L)</th><th>K (mEq/L)</th><th>Cl (mEq/L)</th><th>Ca (mg/dL)</th></tr></thead>
+    <tbody><tr><td>${v(r.lab_hb || r.hemoglobina)}</td><td>${v(r.lab_hto)}</td><td>${v(r.lab_plaquetas || r.plaquetas)}</td><td>${v(r.lab_leuc || r.leucocitos)}</td><td>${v(r.lab_pcr)}</td><td>${v(r.lab_hgt)}</td><td>${v(r.lab_na)}</td><td>${v(r.lab_k)}</td><td>${v(r.lab_cl)}</td><td>${v(r.lab_ca)}</td></tr></tbody></table>
+    <table class="grid-data-table"><thead><tr><th>pH</th><th>pCO2 (mmHg)</th><th>HCO3 (mEq/L)</th><th>EB (mEq/L)</th><th>Lactato (mmol/L)</th><th>Índice PaFi</th><th>Urea (mg/dL)</th><th>Creatinina (mg/dL)</th></tr></thead>
+    <tbody><tr><td>${v(r.aga_ph)}</td><td>${v(r.aga_pco2)}</td><td>${v(r.aga_hco3)}</td><td>${v(r.aga_eb)}</td><td>${v(r.aga_lactato)}</td><td>${v(r.lab_pafi)}</td><td>${v(r.lab_urea || r.urea)}</td><td>${v(r.lab_creatinina || r.creatinina)}</td></tr></tbody></table>
+    <div style="font-size:7.5pt;color:#1e293b;margin-top:2px;"><strong>OTROS EXÁMENES TOXICOLÓGICOS:</strong> ${v(r.lab_otros)}</div>
+  </div></div>
+  <div class="soap-box"><div class="soap-header">(A) ANÁLISIS CLÍNICO-TOXICOLÓGICO &amp; DIAGNÓSTICOS DE EVOLUCIÓN</div><div class="soap-body" style="min-height:30px;">${v(r.analisis_a || r.analisis_toxicologico)}</div><div style="padding:0 6px 4px;"><table class="dx-table"><thead><tr><th style="width:65%;">DIAGNÓSTICO DE INGRESO / EVOLUCIÓN</th><th style="width:20%;text-align:center;">CÓDIGO CIE-10</th><th style="width:15%;text-align:center;">TIPO DX</th></tr></thead><tbody>${dxFilas.join("")}</tbody></table></div></div>
+  <div class="soap-box"><div class="soap-header">(P) PLAN TERAPÉUTICO &amp; INDICACIONES MÉDICAS</div><div class="soap-body" style="min-height:36px;">${v(r.plan_p || r.plan_sugerencia_texto)}</div></div>
+  <div class="nota-familiar"><strong>Nota informativa al familiar:</strong> ${v(r.nota_familiar, "Se informa detalladamente al familiar presente sobre el padecimiento actual, respuesta favorable al manejo médico, evolución hemodinámica y pronóstico de su familiar. Asimismo, se informa que la evolución no se encuentra exenta de complicaciones, absolviéndose dudas e interrogantes a entera satisfacción.")}</div>
+  <div class="signatures-row">
+    <div class="sign-col"><div class="sign-name">${v(r.familiar_responsable || r.nombre_paciente, "PACIENTE / FAMILIAR RESPONSABLE").toUpperCase()}</div><div class="sign-detail">Firma del Paciente o Familiar Responsable<br>DNI: ${v(r.dni_firmante || r.dni_paciente)}</div></div>
+    <div class="sign-col"><div class="sign-name">${v(r.medico_evaluador || r.medico_unidad_evaluador, "MÉDICO EVALUADOR").toUpperCase()}</div><div class="sign-detail">Médico Evaluador${cmpRne ? `<br>${cmpRne}` : ""}</div></div>
+  </div>
+</div></body></html>`;
+    },
+
     imprimirOExportarPdfCaso: async function (caso) {
       if (!caso) return { ok: false, error: "Caso no proporcionado" };
 
@@ -1388,12 +1603,18 @@
         modalidadSugerida.includes("INTERCONSULTA")
       ) {
         modalidad = "INTERCONSULTA";
+      } else if (baseUpper.startsWith("EVO_INFORME") || baseUpper.startsWith("EVO_") || baseUpper.includes("_EVO_") || baseUpper.includes("EVOLUCION") || baseUpper.includes("EVOLUCIÓN") || modalidadSugerida.toUpperCase().includes("EVOLUCION")) {
+        modalidad = "NOTA_EVOLUCION";
+      } else if (false
+      ) {
+        modalidad = "INTERCONSULTA";
       }
 
       // Prefijo del código de caso
       let prefijo = "HNCH-IC";
       if (modalidad === "CONSULTORIO_EXTERNO") prefijo = "HNCH-CE";
       else if (modalidad === "TELEINTERCONSULTA") prefijo = "HNCH-TIC";
+      else if (modalidad === "NOTA_EVOLUCION") prefijo = "HNCH-EVO";
 
       // 2. Extraer case_id si ya existe en el nombre (ej. HNCH-CE-20261006-1001)
       let caseId = "";
@@ -1663,6 +1884,7 @@
         const clasificarMod = m => {
           const s = String(m || "").toLowerCase();
           if (s.includes("tele")) return "teleinterconsulta";
+          if (s.includes("evolucion") || s.includes("evolución") || s.includes("evo")) return "nota_evolucion";
           if (s.includes("consultorio") || s.includes("ambulatorio")) return "consultorio";
           return "interconsulta";
         };

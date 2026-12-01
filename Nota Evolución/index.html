@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIAT — Nota de Evolución Clínica | HNCH V2.0</title>
+  <link rel="icon" type="image/x-icon" href="../Centro_Toxicologico_HNCH.ico">
+  <link rel="stylesheet" href="../Compartido/css/estilos_base.css">
+  <script src="../Compartido/js/autenticacion.js"></script>
+  <script>
+    if (typeof Autenticacion !== "undefined") {
+      Autenticacion.verificarAccesoProtegido();
+    }
+  </script>
+  <style>
+    :root {
+      --hnch-primary: #17365d;
+      --hnch-primary-dark: #0b2545;
+      --hnch-accent: #2f75b5;
+      --hnch-bg: #f8fafc;
+      --hnch-card-bg: #ffffff;
+      --hnch-text: #0f172a;
+      --hnch-muted: #64748b;
+      --hnch-border: #cbd5e1;
+      --hnch-border-light: #e2e8f0;
+      --hnch-danger: #dc2626;
+      --hnch-success: #16a34a;
+      --hnch-sky: #e0f2fe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: #edf3f9;
+      color: var(--hnch-text);
+      line-height: 1.45;
+      padding: 0 0 60px;
+    }
+
+    /* Encabezado Institucional Superior */
+    .header-institutional {
+      background: linear-gradient(135deg, var(--hnch-primary) 0%, var(--hnch-primary-dark) 100%);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-bottom: 3px solid #38bdf8;
+      box-shadow: 0 4px 14px rgba(11, 37, 69, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      height: 46px;
+      width: auto;
+      background: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .brand-titles h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .brand-titles .subtitle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbdcf2;
+      margin-top: 2px;
+    }
+
+    .brand-badge {
+      background: #38bdf8;
+      color: #0c4a6e;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-portal-back {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-portal-back:hover {
+      background: #ffffff;
+      color: var(--hnch-primary-dark);
+    }
+
+    .main-wrapper {
+      max-width: 1140px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+    }
+
+    /* Buscador rápido por DNI / HC */
+    .dni-search-bar {
+      background: #ffffff;
+      border: 1.5px solid var(--hnch-border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(11, 37, 69, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dni-search-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .dni-search-bar-left label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--hnch-primary);
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .dni-search-input {
+      flex: 1;
+      max-width: 340px;
+      height: 38px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .dni-search-input:focus {
+      background: #ffffff;
+      border-color: var(--hnch-accent);
+      box-shadow: 0 0 0 3px rgba(47, 117, 181, 0.14);
+    }
+
+    .proto-container {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(11, 37, 69, 0.10);
+      border: 1.5px solid var(--hnch-border);
+      overflow: hidden;
+    }
+
+    /* Barra de Pestañas / Pasos */
+    .stepper-tabs-bar {
+      display: flex;
+      background: #f1f5f9;
+      border-bottom: 1.5px solid var(--hnch-border);
+      overflow-x: auto;
+    }
+
+    .step-tab {
+      flex: 1;
+      min-width: 175px;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+      background: transparent;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .step-tab:hover {
+      background: #ffffff;
+      color: var(--hnch-primary);
+    }
+
+    .step-tab.active {
+      background: #ffffff;
+      color: var(--hnch-primary);
+      border-bottom-color: var(--hnch-accent);
+      box-shadow: inset 0 2px 0 var(--hnch-accent);
+    }
+
+    .step-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      color: #1e293b;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-tab.active .step-number {
+      background: var(--hnch-primary);
+      color: #ffffff;
+    }
+
+    /* Contenido de Pasos */
+    .proto-body {
+      padding: 24px 28px;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeInTab 0.22s ease-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Paneles Clínicos (Todos con mismo formato limpio y fondo blanco) */
+    .clinical-panel {
+      background: #ffffff;
+      border: 1.5px solid var(--hnch-border-light);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--hnch-primary);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: none;
+    }
+
+    /* Grillas uniformes con alineación vertical perfecta */
+    .grid-row {
+      display: grid;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    .grid-row:last-child { margin-bottom: 0; }
+
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .cols-6 { grid-template-columns: repeat(6, 1fr); }
+    .cols-8 { grid-template-columns: repeat(8, 1fr); }
+
+    /* Tarjeta celda individual con label + input + unidad */
+    .param-cell {
+      background: #f8fafc;
+      border: 1.5px solid #dbe3ed;
+      border-radius: 8px;
+      padding: 9px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .param-cell:focus-within {
+      background: #ffffff;
+      border-color: var(--hnch-accent);
+      box-shadow: 0 0 0 3px rgba(47, 117, 181, 0.12);
+    }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      min-height: 24px;
+      margin-bottom: 6px;
+      gap: 4px;
+    }
+
+    .param-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .param-unit {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .param-input {
+      width: 100%;
+      height: 38px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .param-input:focus {
+      border-color: var(--hnch-accent);
+    }
+
+    /* Inputs regulares */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 38px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      background: #ffffff;
+      border-color: var(--hnch-accent);
+      box-shadow: 0 0 0 3px rgba(47, 117, 181, 0.14);
+    }
+
+    /* Validación visual silenciosa en borde rojo (sin alert intrusivo) */
+    .input-validation-error {
+      border: 2px solid #dc2626 !important;
+      background-color: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+    }
+
+    textarea.form-control {
+      height: 100px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Tabla Diagnósticos */
+    .dx-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+
+    .dx-table th, .dx-table td {
+      border: 1.5px solid var(--hnch-border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .dx-table th {
+      background: #f1f5f9;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--hnch-primary);
+      text-transform: uppercase;
+    }
+
+    /* Cuadro informativo familiar */
+    .info-legal-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid var(--hnch-primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    /* Firmas en formulario */
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      margin-top: 52px;
+      padding-top: 10px;
+    }
+
+    .signature-card {
+      text-align: center;
+      padding-top: 5px;
+      border-top: 2px solid #0f172a;
+    }
+
+    .signature-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--hnch-primary);
+      text-transform: uppercase;
+    }
+
+    .signature-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Barra inferior de navegación Stepper */
+    .stepper-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 14px 20px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-step {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-prev { background: #e2e8f0; color: #334155; }
+    .btn-prev:hover { background: #cbd5e1; }
+    .btn-next { background: var(--hnch-primary); color: #ffffff; }
+    .btn-next:hover { background: var(--hnch-primary-dark); }
+    .btn-save { background: #0284c7; color: #ffffff; }
+    .btn-save:hover { background: #0369a1; }
+    .btn-print { background: #16a34a; color: #ffffff; }
+    .btn-print:hover { background: #15803d; }
+
+    /* Tabla Historial de Evoluciones */
+    .evo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .evo-table th, .evo-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .evo-table th {
+      background: #f1f5f9;
+      color: var(--hnch-primary);
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .evo-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Modal de Vista Previa PDF */
+    .modal-preview-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-preview-backdrop.show {
+      display: flex;
+    }
+
+    .modal-preview-dialog {
+      background: #525659;
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-preview-header {
+      background: var(--hnch-primary-dark);
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-preview-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .modal-preview-footer {
+      background: #f8fafc;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    @media (max-width: 900px) {
+      .cols-4, .cols-5, .cols-6, .cols-8 { grid-template-columns: repeat(2, 1fr); }
+      .cols-3 { grid-template-columns: 1fr; }
+      .signatures-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="header-institutional">
+    <div class="header-inner">
+      <div class="brand-section">
+        <img src="../Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-titles">
+          <h1>HOSPITAL NACIONAL CAYETANO HEREDIA — CIAT</h1>
+          <div class="subtitle">
+            <span>Centro de Información y Asistencia Toxicológica</span>
+            <span class="brand-badge">Módulo 4: Nota de Evolución Clínica</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="barraSesionUsuario"></div>
+        <a href="../index.html" class="btn-portal-back" id="btn-portal-principal">
+          ← Volver al Portal Principal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-wrapper">
+
+    <!-- BARRA DE BÚSQUEDA POR DNI / HISTORIA CLÍNICA -->
+    <div class="dni-search-bar">
+      <div class="dni-search-bar-left">
+        <label for="search_dni_evo_input">🔍 Buscar Paciente (DNI / HC):</label>
+        <input type="text" id="search_dni_evo_input" class="dni-search-input" placeholder="Ingrese DNI o N° Historia Clínica para autocompletar..." maxlength="15">
+        <button type="button" class="btn-step btn-next" id="btn_search_dni_evo" style="height:38px; padding:0 14px; font-size:12px;">
+          🔍 Buscar y Autocompletar
+        </button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="badge_estado_edicion" style="display:none; background:#dbeafe; color:#1e40af; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:6px;"></span>
+        <button type="button" class="btn-step" id="btn_simular_paso_a_paso_evo" style="height:38px; padding:0 14px; font-size:12px; background:#0f766e; color:#ffffff;" title="Simular llenado clínico paso a paso (Pasos 1 al 4) y generar PDF">
+          ▶️ Simular Llenado Paso a Paso
+        </button>
+        <button type="button" class="btn-step btn-prev" id="btn_clear_form_evo" style="height:38px; padding:0 14px; font-size:12px;">
+          🧹 Nueva Nota / Limpiar
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL POR PASOS -->
+    <div class="proto-container">
+
+      <!-- Stepper de 4 Pestañas -->
+      <div class="stepper-tabs-bar">
+        <div class="step-tab active" data-step="1" onclick="goToStep(1)">
+          <span class="step-number">1</span>
+          <span>Filiación & (S) Subjetivo</span>
+        </div>
+        <div class="step-tab" data-step="2" onclick="goToStep(2)">
+          <span class="step-number">2</span>
+          <span>(O) Examen & Signos Vitales</span>
+        </div>
+        <div class="step-tab" data-step="3" onclick="goToStep(3)">
+          <span class="step-number">3</span>
+          <span>(O) Laboratorio, Gases & AGA</span>
+        </div>
+        <div class="step-tab" data-step="4" onclick="goToStep(4)">
+          <span class="step-number">4</span>
+          <span>(A) Análisis, (P) Plan & Firmas</span>
+        </div>
+      </div>
+
+      <form id="evo_form" class="proto-body" onsubmit="return false;">
+        <input type="hidden" id="case_id_actual" value="">
+
+        <!-- ======================================================== -->
+        <!-- PASO 1: FILIACIÓN, CAMA & (S) SUBJETIVO -->
+        <!-- ======================================================== -->
+        <div id="step-1" class="tab-content active">
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>1. Datos del Paciente, Cama y Temporalidad</span>
+              <span class="panel-subtitle">Campos de apertura y trazabilidad institucional</span>
+            </div>
+
+            <div class="grid-row cols-5">
+              <div class="form-group">
+                <label for="fecha_evolucion">Fecha de Evolución</label>
+                <input type="date" id="fecha_evolucion" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="hora_evolucion">Hora</label>
+                <input type="time" id="hora_evolucion" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="edad_anios">Edad (Años)</label>
+                <input type="number" id="edad_anios" class="form-control" placeholder="Ej. 42" min="0" max="125">
+              </div>
+              <div class="form-group">
+                <label for="sexo">Sexo</label>
+                <select id="sexo" class="form-control">
+                  <option value="">Seleccione...</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Femenino">Femenino</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cama">Cama</label>
+                <input type="text" id="cama" class="form-control" placeholder="Ej. 14">
+              </div>
+            </div>
+
+            <div class="grid-row cols-5">
+              <div class="form-group">
+                <label for="dni_paciente">DNI / Documento</label>
+                <input type="text" id="dni_paciente" class="form-control" placeholder="8 dígitos (Autocompleta)" maxlength="15">
+              </div>
+              <div class="form-group" style="grid-column: span 2;">
+                <label for="nombre_paciente">Nombres y Apellidos Completos <span style="color:#dc2626;">*</span></label>
+                <input type="text" id="nombre_paciente" class="form-control" placeholder="Apellidos y nombres del paciente">
+              </div>
+              <div class="form-group">
+                <label for="historia_clinica">N° Historia Clínica</label>
+                <input type="text" id="historia_clinica" class="form-control" placeholder="Ej. 2026-90412">
+              </div>
+              <div class="form-group">
+                <label for="dia_evolucion">Día de Evolución</label>
+                <input type="text" id="dia_evolucion" class="form-control" placeholder="Ej. Día 2 de Hospitalización">
+              </div>
+            </div>
+          </div>
+
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>2. (S) Subjetivo (Anamnesis / Estado en las últimas 24 Horas)</span>
+            </div>
+            <div class="form-group">
+              <textarea id="subjetivo_s" class="form-control" style="height:125px;" placeholder="Describa el relato actual del paciente, molestias referidas en el turno previo, tolerancia oral, náuseas, vómitos, dolor, cambios neurológicos o reportes relevantes del personal de enfermería..."></textarea>
+            </div>
+          </div>
+
+          <div class="stepper-nav-footer">
+            <div></div>
+            <button type="button" class="btn-step btn-next" onclick="goToStep(2)">Paso 2: Examen & Signos Vitales →</button>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- PASO 2: (O) EXPLORACIÓN FÍSICA & FUNCIONES VITALES -->
+        <!-- ======================================================== -->
+        <div id="step-2" class="tab-content">
+          <!-- Signos Vitales: Cada uno en su propio cuadro perfectamente nivelado -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>1. Funciones Vitales & Parámetros Básicos</span>
+              <span class="panel-subtitle">Nivelación vertical individual con unidades oficiales</span>
+            </div>
+
+            <div class="grid-row cols-8">
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">PA</span><span class="param-unit">mmHg</span></div>
+                <input type="text" id="sv_pa" class="param-input" placeholder="Ej. 120/80">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">FC</span><span class="param-unit">lpm</span></div>
+                <input type="text" id="sv_fc" class="param-input" placeholder="Ej. 78">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">FR</span><span class="param-unit">rpm</span></div>
+                <input type="text" id="sv_fr" class="param-input" placeholder="Ej. 18">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Temp</span><span class="param-unit">°C</span></div>
+                <input type="text" id="sv_temp" class="param-input" placeholder="Ej. 36.8">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">SatO2</span><span class="param-unit">%</span></div>
+                <input type="text" id="sv_sato2" class="param-input" placeholder="Ej. 98">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">FiO2</span><span class="param-unit">%</span></div>
+                <input type="text" id="sv_fio2" class="param-input" placeholder="Ej. 21">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Peso</span><span class="param-unit">Kg</span></div>
+                <input type="text" id="sv_peso" class="param-input" placeholder="Ej. 68.5">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Glasgow</span><span class="param-unit">/15</span></div>
+                <input type="text" id="sv_glasgow" class="param-input" placeholder="Ej. 15/15">
+              </div>
+            </div>
+          </div>
+
+          <!-- Balance Hídrico: 3 cuadros independientes nivelados -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>2. Balance Hídrico (24 Horas)</span>
+              <span class="panel-subtitle">Control de líquidos e ingresos/egresos</span>
+            </div>
+
+            <div class="grid-row cols-3">
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Balance Hídrico Acumulado Prev.</span><span class="param-unit">mL</span></div>
+                <input type="text" id="bh_acumulado_prev" class="param-input" placeholder="Ej. +450">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Egresos Totales</span><span class="param-unit">mL</span></div>
+                <input type="text" id="bh_egresos" class="param-input" placeholder="Ej. 1850">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Balance Total Resultante</span><span class="param-unit">mL</span></div>
+                <input type="text" id="bh_total" class="param-input" placeholder="Ej. +320">
+              </div>
+            </div>
+          </div>
+
+          <!-- Examen por Sistemas Clínicos -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>3. Exploración Física por Sistemas</span>
+              <span class="panel-subtitle">Hallazgos clínicos dirigidos a toxicología</span>
+            </div>
+
+            <div class="grid-row cols-2">
+              <div class="form-group">
+                <label for="ef_neurologico">Neurológico</label>
+                <input type="text" id="ef_neurologico" class="form-control" placeholder="Ej. Lúcido, reactivo, orientado en T-E-P, pupilas isocóricas fotorreactivas...">
+              </div>
+              <div class="form-group">
+                <label for="ef_orofaringe">Orofaringe</label>
+                <input type="text" id="ef_orofaringe" class="form-control" placeholder="Ej. Mucosas húmedas, sin lesiones cáusticas, sin sialorrea...">
+              </div>
+              <div class="form-group">
+                <label for="ef_cardiovascular">Cardiovascular</label>
+                <input type="text" id="ef_cardiovascular" class="form-control" placeholder="Ej. Ruidos cardíacos rítmicos, regulares, no soplos, pulsos periféricos palpables...">
+              </div>
+              <div class="form-group">
+                <label for="ef_respiratorio">Respiratorio</label>
+                <input type="text" id="ef_respiratorio" class="form-control" placeholder="Ej. Murmullo vesicular pasa en ambos campos pulmonares, sin ruidos agregados...">
+              </div>
+              <div class="form-group">
+                <label for="ef_abdomen">Abdomen</label>
+                <input type="text" id="ef_abdomen" class="form-control" placeholder="Ej. Blando, depresible, ruidos hidroaéreos presentes, no doloroso a la palpación...">
+              </div>
+              <div class="form-group">
+                <label for="ef_gu_diuresis">G.U. / Diuresis</label>
+                <input type="text" id="ef_gu_diuresis" class="form-control" placeholder="Ej. Diuresis conservada: 1200 mL / sonda Foley permeable...">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:10px;">
+              <label for="ef_extremidades_piel">Extremidades y Piel</label>
+              <input type="text" id="ef_extremidades_piel" class="form-control" placeholder="Ej. Piel tibia, elástica, llenado capilar < 2s, sin edemas ni lesiones dérmicas por contacto químico...">
+            </div>
+          </div>
+
+          <div class="stepper-nav-footer">
+            <button type="button" class="btn-step btn-prev" onclick="goToStep(1)">← Paso 1: Filiación</button>
+            <button type="button" class="btn-step btn-next" onclick="goToStep(3)">Paso 3: Laboratorio & AGA →</button>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- PASO 3: (O) LABORATORIO & GASES ARTERIALES (AGA) -->
+        <!-- ======================================================== -->
+        <div id="step-3" class="tab-content">
+          <!-- Hematología: 4 cuadros individuales -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>1. Perfil Hematológico</span>
+              <span class="panel-subtitle">Cuadros individuales y unidades clínicas</span>
+            </div>
+            <div class="grid-row cols-4">
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Hb (Hemoglobina)</span><span class="param-unit">g/dL</span></div>
+                <input type="text" id="lab_hb" class="param-input" placeholder="Ej. 13.8">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Hto (Hematocrito)</span><span class="param-unit">%</span></div>
+                <input type="text" id="lab_hto" class="param-input" placeholder="Ej. 41.2">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Plaquetas</span><span class="param-unit">x10³/uL</span></div>
+                <input type="text" id="lab_plaquetas" class="param-input" placeholder="Ej. 245000">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">LEUC (Leucocitos)</span><span class="param-unit">/uL</span></div>
+                <input type="text" id="lab_leuc" class="param-input" placeholder="Ej. 7800">
+              </div>
+            </div>
+          </div>
+
+          <!-- Bioquímica y Electrólitos: 6 cuadros individuales -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>2. Bioquímica Sanguínea & Electrólitos</span>
+            </div>
+            <div class="grid-row cols-6">
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">PCR</span><span class="param-unit">mg/L</span></div>
+                <input type="text" id="lab_pcr" class="param-input" placeholder="Ej. 4.2">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Hgt (Glucosa)</span><span class="param-unit">mg/dL</span></div>
+                <input type="text" id="lab_hgt" class="param-input" placeholder="Ej. 102">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Na (Sodio)</span><span class="param-unit">mEq/L</span></div>
+                <input type="text" id="lab_na" class="param-input" placeholder="Ej. 139">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">K (Potasio)</span><span class="param-unit">mEq/L</span></div>
+                <input type="text" id="lab_k" class="param-input" placeholder="Ej. 4.1">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Cl (Cloro)</span><span class="param-unit">mEq/L</span></div>
+                <input type="text" id="lab_cl" class="param-input" placeholder="Ej. 103">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Ca (Calcio)</span><span class="param-unit">mg/dL</span></div>
+                <input type="text" id="lab_ca" class="param-input" placeholder="Ej. 9.2">
+              </div>
+            </div>
+          </div>
+
+          <!-- Gases Arteriales (AGA): 5 cuadros individuales con fondo blanco uniforme -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>3. Gases Arteriales (AGA) & Oxigenación</span>
+            </div>
+            <div class="grid-row cols-5">
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">pH</span><span class="param-unit">unid</span></div>
+                <input type="text" id="aga_ph" class="param-input" placeholder="Ej. 7.40">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">pCO2</span><span class="param-unit">mmHg</span></div>
+                <input type="text" id="aga_pco2" class="param-input" placeholder="Ej. 38.5">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">HCO3</span><span class="param-unit">mEq/L</span></div>
+                <input type="text" id="aga_hco3" class="param-input" placeholder="Ej. 23.8">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">EB (Exceso Base)</span><span class="param-unit">mEq/L</span></div>
+                <input type="text" id="aga_eb" class="param-input" placeholder="Ej. -0.8">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Lactato</span><span class="param-unit">mmol/L</span></div>
+                <input type="text" id="aga_lactato" class="param-input" placeholder="Ej. 1.15">
+              </div>
+            </div>
+          </div>
+
+          <!-- Función Renal, PaFi y Toxicológicos -->
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>4. Función Renal, Índice PaFi & Exámenes Toxicológicos Especiales</span>
+            </div>
+            <div class="grid-row cols-3">
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Índice PaFi (PaO2 / FiO2)</span><span class="param-unit">Índice</span></div>
+                <input type="text" id="lab_pafi" class="param-input" placeholder="Ej. 380">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Urea</span><span class="param-unit">mg/dL</span></div>
+                <input type="text" id="lab_urea" class="param-input" placeholder="Ej. 26">
+              </div>
+              <div class="param-cell">
+                <div class="param-header"><span class="param-label">Creatinina</span><span class="param-unit">mg/dL</span></div>
+                <input type="text" id="lab_creatinina" class="param-input" placeholder="Ej. 0.88">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:12px;">
+              <label for="lab_otros">Otros Exámenes Toxicológicos (Dosajes de metales, colinesterasa, EKG, etc.)</label>
+              <input type="text" id="lab_otros" class="form-control" placeholder="Ej. Colinesterasa sérica: 6800 U/L | Plomo en sangre: < 5 ug/dL | EKG: Ritmo sinusal, QTc 410 ms">
+            </div>
+          </div>
+
+          <div class="stepper-nav-footer">
+            <button type="button" class="btn-step btn-prev" onclick="goToStep(2)">← Paso 2: Examen Físico</button>
+            <button type="button" class="btn-step btn-next" onclick="goToStep(4)">Paso 4: Análisis & Plan →</button>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- PASO 4: (A) ANÁLISIS, (P) PLAN, DIAGNÓSTICOS & FIRMAS -->
+        <!-- ======================================================== -->
+        <div id="step-4" class="tab-content">
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>1. (A) Análisis Clínico y Razonamiento Toxicológico</span>
+            </div>
+            <div class="form-group">
+              <textarea id="analisis_a" class="form-control" style="height:110px;" placeholder="Describa el análisis clínico-toxicológico de la evolución del paciente, respuesta hemodinámica y ventilatoria al soporte o antídotos..."></textarea>
+            </div>
+
+            <!-- Tabla de Diagnósticos de Ingreso / Evolución (CIE-10) -->
+            <label style="font-size:11.5px; font-weight:800; color:#334155; text-transform:uppercase; margin-top:14px; display:block;">
+              Diagnósticos de Ingreso y Evolución (Catálogo CIE-10 Asistido):
+            </label>
+            <table class="dx-table">
+              <thead>
+                <tr>
+                  <th style="width: 60%;">Diagnóstico Clínico (Escriba para buscar en CIE-10)</th>
+                  <th style="width: 22%;">Código CIE-10</th>
+                  <th style="width: 18%;">Tipo Dx</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="text" id="diagnostico_1" class="form-control" placeholder="1er Diagnóstico principal..." style="height:34px;"></td>
+                  <td><input type="text" id="cie10_1" class="form-control" placeholder="CIE-10" style="height:34px;"></td>
+                  <td>
+                    <select id="certeza_dx_1" class="form-control" style="height:34px;">
+                      <option value="Definitivo (D)">Definitivo (D)</option>
+                      <option value="Presuntivo (P)" selected>Presuntivo (P)</option>
+                      <option value="Repetido (R)">Repetido (R)</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="text" id="diagnostico_2" class="form-control" placeholder="2do Diagnóstico (opcional)..." style="height:34px;"></td>
+                  <td><input type="text" id="cie10_2" class="form-control" placeholder="CIE-10" style="height:34px;"></td>
+                  <td>
+                    <select id="certeza_dx_2" class="form-control" style="height:34px;">
+                      <option value="Definitivo (D)">Definitivo (D)</option>
+                      <option value="Presuntivo (P)" selected>Presuntivo (P)</option>
+                      <option value="Repetido (R)">Repetido (R)</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="text" id="diagnostico_3" class="form-control" placeholder="3er Diagnóstico (opcional)..." style="height:34px;"></td>
+                  <td><input type="text" id="cie10_3" class="form-control" placeholder="CIE-10" style="height:34px;"></td>
+                  <td>
+                    <select id="certeza_dx_3" class="form-control" style="height:34px;">
+                      <option value="Definitivo (D)">Definitivo (D)</option>
+                      <option value="Presuntivo (P)" selected>Presuntivo (P)</option>
+                      <option value="Repetido (R)">Repetido (R)</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="text" id="diagnostico_4" class="form-control" placeholder="4to Diagnóstico (opcional)..." style="height:34px;"></td>
+                  <td><input type="text" id="cie10_4" class="form-control" placeholder="CIE-10" style="height:34px;"></td>
+                  <td>
+                    <select id="certeza_dx_4" class="form-control" style="height:34px;">
+                      <option value="Definitivo (D)">Definitivo (D)</option>
+                      <option value="Presuntivo (P)" selected>Presuntivo (P)</option>
+                      <option value="Repetido (R)">Repetido (R)</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>2. (P) Plan Terapéutico & Recomendaciones</span>
+            </div>
+            <div class="form-group">
+              <textarea id="plan_p" class="form-control" style="height:110px;" placeholder="1. Dieta / tolerancia oral.&#10;2. Hidratación parenteral según balance hídrico.&#10;3. Vigilancia clínica de signos toxicológicos.&#10;4. Controles de laboratorio solicitados.&#10;5. Destino o alta médica."></textarea>
+            </div>
+
+            <div class="form-group" style="margin-top:12px;">
+              <label for="nota_familiar">Nota informativa al paciente / familiar responsable</label>
+              <textarea id="nota_familiar" class="form-control" style="height:64px; font-size:12px;">Se informa detalladamente al familiar presente sobre el padecimiento actual, respuesta favorable al manejo médico, evolución hemodinámica y pronóstico de su familiar. Asimismo, se informa que la evolución no se encuentra exenta de complicaciones, absolviéndose dudas e interrogantes a entera satisfacción.</textarea>
+            </div>
+          </div>
+
+          <div class="clinical-panel">
+            <div class="panel-title">
+              <span>3. Responsables & Firmas Institucionales</span>
+            </div>
+            <div class="grid-row cols-3">
+              <div class="form-group">
+                <label for="medico_evaluador_evo">Médico Evaluador CIAT Responsable <span style="color:#dc2626;">*</span></label>
+                <select id="medico_evaluador_evo" class="form-control" style="font-weight:700;">
+                  <option value="">Seleccione Médico Evaluador...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="familiar_responsable">Paciente o Familiar Responsable Informado</label>
+                <input type="text" id="familiar_responsable" class="form-control" placeholder="Nombres y apellidos del paciente o familiar firmante">
+              </div>
+              <div class="form-group">
+                <label for="dni_firmante">DNI del Paciente / Familiar Firmante</label>
+                <input type="text" id="dni_firmante" class="form-control" placeholder="DNI del firmante" maxlength="15">
+              </div>
+            </div>
+          </div>
+
+          <div class="stepper-nav-footer">
+            <button type="button" class="btn-step btn-prev" onclick="goToStep(3)">← Paso 3: Laboratorio</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn-step btn-prev" id="btn_vista_previa_pdf">👁️ Vista Previa PDF</button>
+              <button type="button" class="btn-step btn-save" id="btn_guardar_evo">💾 Guardar Nota</button>
+              <button type="button" class="btn-step btn-print" id="btn_guardar_imprimir_evo">🖨️ Guardar e Imprimir PDF (1 Página)</button>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE PREVISUALIZACIÓN DE PDF A4 -->
+  <div class="modal-preview-backdrop" id="modal_preview_evo">
+    <div class="modal-preview-dialog">
+      <div class="modal-preview-header">
+        <h3 style="font-size:15px; font-weight:800;">📄 Vista Previa Oficial — Nota de Evolución Clínica (1 Página A4)</h3>
+        <button type="button" id="btn_close_preview_evo" style="background:none; border:none; color:#ffffff; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-preview-body" id="modal_preview_evo_body"></div>
+      <div class="modal-preview-footer">
+        <button type="button" class="btn-step btn-prev" id="btn_close_preview_evo_2">Cerrar</button>
+        <button type="button" class="btn-step btn-print" id="btn_print_from_preview">🖨️ Imprimir / Guardar PDF Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS COMPARTIDOS DEL NÚCLEO -->
+  <script src="../Compartido/js/catalogo_cie10.js"></script>
+  <script src="../Compartido/js/motor_almacenamiento.js"></script>
+  <script src="../Compartido/js/buscador_dni.js"></script>
+
+  <script>
+    "use strict";
+
+    const SUBCARPETA_PDF_EVO = "Nota Evolución/Generacion PDF Nota Evolucion";
+
+    // Navegación entre pasos
+    window.goToStep = function (stepNum) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".step-tab").forEach(el => el.classList.remove("active"));
+
+      const targetTab = document.getElementById("step-" + stepNum);
+      const targetBtn = document.querySelector(`.step-tab[data-step="${stepNum}"]`);
+
+      if (targetTab) targetTab.classList.add("active");
+      if (targetBtn) targetBtn.classList.add("active");
+
+      if (stepNum === 5) {
+        renderizarTablaEvoluciones();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function escapeHtml(str) {
+      return String(str === undefined || str === null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function mostrarToastEvo(mensaje, color = "#16a34a") {
+      const t = document.createElement("div");
+      t.style.cssText = `position:fixed;bottom:22px;right:22px;background:${color};color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.22);z-index:99999;`;
+      t.textContent = mensaje;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+
+    function inicializarFechaHoraActual() {
+      const ahora = new Date();
+      const yyyy = ahora.getFullYear();
+      const mm = String(ahora.getMonth() + 1).padStart(2, "0");
+      const dd = String(ahora.getDate()).padStart(2, "0");
+      const hh = String(ahora.getHours()).padStart(2, "0");
+      const min = String(ahora.getMinutes()).padStart(2, "0");
+
+      const elFecha = document.getElementById("fecha_evolucion");
+      const elHora = document.getElementById("hora_evolucion");
+      if (elFecha && !elFecha.value) elFecha.value = `${yyyy}-${mm}-${dd}`;
+      if (elHora && !elHora.value) elHora.value = `${hh}:${min}`;
+    }
+
+    // Poblar selector de Médicos Evaluadores CIAT con opción vacía inicial obligatoria
+    function poblarMedicosEvaluadoresEvo(valorSeleccionado = "") {
+      const select = document.getElementById("medico_evaluador_evo");
+      if (!select || typeof MotorAlmacenamiento === "undefined") return;
+
+      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
+      const valPrevio = valorSeleccionado !== undefined ? valorSeleccionado : select.value;
+
+      select.innerHTML = '<option value="">Seleccione Médico Evaluador...</option>';
+      medicos.forEach(m => {
+        const opt = document.createElement("option");
+        const cmpRne = [
+          m.cmp ? `CMP: ${m.cmp}` : "",
+          m.rne ? `RNE: ${m.rne}` : ""
+        ].filter(Boolean).join(" — ");
+        opt.value = m.nombreCompleto;
+        opt.dataset.cmp = m.cmp || "";
+        opt.dataset.rne = m.rne || "";
+        opt.textContent = cmpRne ? `${m.nombreCompleto} (${cmpRne})` : m.nombreCompleto;
+        if (valPrevio && (valPrevio === m.nombreCompleto || valPrevio.includes(m.nombreCompleto) || m.nombreCompleto.includes(valPrevio))) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+      actualizarVistaPreviaFirmas();
+    }
+
+    function obtenerDatosMedicoSeleccionado(nombreMedico) {
+      if (!nombreMedico || typeof MotorAlmacenamiento === "undefined") return { nombre: "", cmp: "", rne: "" };
+      const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores();
+      const m = medicos.find(x => x.nombreCompleto === nombreMedico || nombreMedico.includes(x.nombreCompleto) || x.nombreCompleto.includes(nombreMedico));
+      if (m) {
+        return {
+          nombre: m.nombreCompleto.toUpperCase(),
+          cmp: m.cmp || "",
+          rne: m.rne || ""
+        };
+      }
+      return { nombre: String(nombreMedico).toUpperCase(), cmp: "", rne: "" };
+    }
+
+    function actualizarVistaPreviaFirmas() {
+      const nomPac = document.getElementById("nombre_paciente")?.value.trim() || "";
+      const famResp = document.getElementById("familiar_responsable")?.value.trim() || "";
+      const dniPac = document.getElementById("dni_paciente")?.value.trim() || "";
+      const dniFirm = document.getElementById("dni_firmante")?.value.trim() || dniPac;
+      const medVal = document.getElementById("medico_evaluador_evo")?.value.trim() || "";
+
+      const izqNombre = document.getElementById("preview_firma_izq_nombre");
+      const izqDni = document.getElementById("preview_firma_izq_dni");
+      const derNombre = document.getElementById("preview_firma_der_nombre");
+      const derCmp = document.getElementById("preview_firma_der_cmp");
+
+      if (izqNombre) {
+        izqNombre.textContent = (famResp || nomPac || "FIRMA DEL PACIENTE O FAMILIAR RESPONSABLE").toUpperCase();
+      }
+      if (izqDni) {
+        izqDni.textContent = `Firma del Paciente o Familiar Responsable · DNI: ${dniFirm || "—"}`;
+      }
+
+      const infoMed = obtenerDatosMedicoSeleccionado(medVal);
+      if (derNombre) {
+        derNombre.textContent = infoMed.nombre || "MÉDICO EVALUADOR";
+      }
+      if (derCmp) {
+        const col = [
+          infoMed.cmp ? `CMP: ${infoMed.cmp}` : "",
+          infoMed.rne ? `RNE: ${infoMed.rne}` : ""
+        ].filter(Boolean).join(" — ");
+        derCmp.textContent = col ? `Médico Evaluador · ${col}` : "Médico Evaluador";
+      }
+    }
+
+    // Validación silenciosa con borde rojo (.input-validation-error) sin alert()
+    function validarCamposObligatoriosEvo() {
+      let primerInvalido = null;
+      let pasoInvalido = null;
+
+      const elNombre = document.getElementById("nombre_paciente");
+      const elMedico = document.getElementById("medico_evaluador_evo");
+
+      [elNombre, elMedico].forEach(el => {
+        if (el) el.classList.remove("input-validation-error");
+      });
+
+      if (elNombre && !elNombre.value.trim()) {
+        elNombre.classList.add("input-validation-error");
+        primerInvalido = elNombre;
+        pasoInvalido = 1;
+      }
+
+      if (elMedico && !elMedico.value.trim()) {
+        elMedico.classList.add("input-validation-error");
+        if (!primerInvalido) {
+          primerInvalido = elMedico;
+          pasoInvalido = 4;
+        }
+      }
+
+      if (primerInvalido) {
+        if (pasoInvalido) goToStep(pasoInvalido);
+        setTimeout(() => {
+          primerInvalido.scrollIntoView({ behavior: "smooth", block: "center" });
+          primerInvalido.focus();
+        }, 80);
+        return false;
+      }
+
+      return true;
+    }
+
+    // Recolectar todos los campos del formulario en un objeto estructurado
+    function recolectarRegistroEvolucion() {
+      const val = id => (document.getElementById(id)?.value || "").trim();
+      const caseIdExistente = val("case_id_actual");
+      const caseId = caseIdExistente || MotorAlmacenamiento.generarIdCaso("HNCH-EVO");
+
+      const fechaEvo = val("fecha_evolucion");
+      const horaEvo = val("hora_evolucion");
+      let fechaIso = new Date().toISOString();
+      if (fechaEvo) {
+        const dt = new Date(`${fechaEvo}T${horaEvo || "08:00"}:00`);
+        if (!isNaN(dt.getTime())) fechaIso = dt.toISOString();
+      }
+
+      const medVal = val("medico_evaluador_evo");
+      const infoMed = obtenerDatosMedicoSeleccionado(medVal);
+      const sesion = (typeof Autenticacion !== "undefined") ? Autenticacion.obtenerSesionActual() : null;
+
+      // Extraer PAS y PAD si viene como 120/80
+      const paStr = val("sv_pa");
+      let pas = "", pad = "";
+      if (paStr.includes("/")) {
+        const partes = paStr.split("/");
+        pas = partes[0].trim();
+        pad = partes[1].trim();
+      } else {
+        pas = paStr;
+      }
+
+      return {
+        case_id: caseId,
+        id: caseId,
+        modalidad: "NOTA_EVOLUCION",
+        fecha_hora_registro: fechaIso,
+        fecha_evolucion: fechaEvo,
+        hora_evolucion: horaEvo,
+        edad_anios: val("edad_anios"),
+        sexo: val("sexo"),
+        cama: val("cama"),
+        cama_ubicacion: val("cama"),
+        dni_paciente: val("dni_paciente"),
+        dni: val("dni_paciente"),
+        numero_documento: val("dni_paciente"),
+        nombre_paciente: val("nombre_paciente"),
+        historia_clinica: val("historia_clinica"),
+        dia_evolucion: val("dia_evolucion") || "Evolución Hospitalaria",
+        subjetivo_s: val("subjetivo_s"),
+
+        // Funciones vitales (Paso 2)
+        sv_pa: paStr,
+        pas: pas,
+        pad: pad,
+        sv_fc: val("sv_fc"),
+        fc: val("sv_fc"),
+        sv_fr: val("sv_fr"),
+        fr: val("sv_fr"),
+        sv_temp: val("sv_temp"),
+        temperatura: val("sv_temp"),
+        sv_sato2: val("sv_sato2"),
+        spo2: val("sv_sato2"),
+        sv_fio2: val("sv_fio2"),
+        fio2: val("sv_fio2"),
+        sv_peso: val("sv_peso"),
+        peso_kg: val("sv_peso"),
+        sv_glasgow: val("sv_glasgow"),
+        gcs: val("sv_glasgow"),
+
+        // Balance hídrico (Paso 2)
+        bh_acumulado_prev: val("bh_acumulado_prev"),
+        bh_egresos: val("bh_egresos"),
+        bh_total: val("bh_total"),
+
+        // Examen físico por sistemas (Paso 2)
+        ef_neurologico: val("ef_neurologico"),
+        ef_orofaringe: val("ef_orofaringe"),
+        ef_cardiovascular: val("ef_cardiovascular"),
+        ef_respiratorio: val("ef_respiratorio"),
+        ef_abdomen: val("ef_abdomen"),
+        ef_gu_diuresis: val("ef_gu_diuresis"),
+        ef_extremidades_piel: val("ef_extremidades_piel"),
+
+        // Laboratorio y AGA (Paso 3)
+        lab_hb: val("lab_hb"),
+        hemoglobina: val("lab_hb"),
+        lab_hto: val("lab_hto"),
+        lab_plaquetas: val("lab_plaquetas"),
+        plaquetas: val("lab_plaquetas"),
+        lab_leuc: val("lab_leuc"),
+        leucocitos: val("lab_leuc"),
+        lab_pcr: val("lab_pcr"),
+        lab_hgt: val("lab_hgt"),
+        lab_na: val("lab_na"),
+        lab_k: val("lab_k"),
+        lab_cl: val("lab_cl"),
+        lab_ca: val("lab_ca"),
+        aga_ph: val("aga_ph"),
+        aga_pco2: val("aga_pco2"),
+        aga_hco3: val("aga_hco3"),
+        aga_eb: val("aga_eb"),
+        aga_lactato: val("aga_lactato"),
+        lab_pafi: val("lab_pafi"),
+        lab_urea: val("lab_urea"),
+        urea: val("lab_urea"),
+        lab_creatinina: val("lab_creatinina"),
+        creatinina: val("lab_creatinina"),
+        lab_otros: val("lab_otros"),
+
+        // Análisis, Diagnósticos y Plan (Paso 4)
+        analisis_a: val("analisis_a"),
+        analisis_toxicologico: val("analisis_a"),
+        diagnostico_1: val("diagnostico_1"),
+        cie10_1: val("cie10_1"),
+        certeza_dx_1: val("certeza_dx_1"),
+        diagnostico_2: val("diagnostico_2"),
+        cie10_2: val("cie10_2"),
+        certeza_dx_2: val("certeza_dx_2"),
+        diagnostico_3: val("diagnostico_3"),
+        cie10_3: val("cie10_3"),
+        certeza_dx_3: val("certeza_dx_3"),
+        diagnostico_4: val("diagnostico_4"),
+        cie10_4: val("cie10_4"),
+        certeza_dx_4: val("certeza_dx_4"),
+        agente_principal: val("diagnostico_1") || "Seguimiento / Evolución Toxicológica",
+        plan_p: val("plan_p"),
+        plan_sugerencia_texto: val("plan_p"),
+        recomendacion_principal: val("plan_p").split("\n")[0] || "Continuar manejo toxicológico",
+         destino_final: val("dia_evolucion") ? `Cama ${val("cama") || "—"} (${val("dia_evolucion")})` : `Cama ${val("cama") || "—"}`,
+        nota_familiar: val("nota_familiar"),
+        medico_evaluador: medVal,
+        medico_unidad_evaluador: medVal,
+        cmp_evaluador: infoMed.cmp,
+        rne_evaluador: infoMed.rne,
+        familiar_responsable: val("familiar_responsable"),
+        familiar_a_cargo: val("familiar_responsable"),
+        dni_firmante: val("dni_firmante") || val("dni_paciente"),
+        usuario_registro: sesion?.username || "admin",
+        nombre_usuario_registro: sesion?.nombre || medVal || "CIAT HNCH"
+      };
+    }
+
+    // Formatear fecha YYYY-MM-DD a DD/MM/YYYY
+    function formatearFechaCorta(fechaStr) {
+      if (!fechaStr) return "—";
+      const partes = String(fechaStr).slice(0, 10).split("-");
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      return fechaStr;
+    }
+
+    // Generador del Documento HTML Oficial de 1 Página A4 (100% fiel al prototipo aprobado)
+    window.generarHtmlImpresionNotaEvolucion = function (r) {
+      const v = (val, def = "—") => (val !== undefined && val !== null && String(val).trim() !== "") ? escapeHtml(String(val).trim()) : def;
+      const conUnidad = (val, unidad) => {
+        if (val === undefined || val === null || String(val).trim() === "") return "—";
+        const limpio = String(val).trim();
+        return limpio.toLowerCase().includes(unidad.toLowerCase()) ? escapeHtml(limpio) : `${escapeHtml(limpio)} ${unidad}`;
+      };
+
+      const fechaF = formatearFechaCorta(r.fecha_evolucion || (r.fecha_hora_registro ? r.fecha_hora_registro.slice(0, 10) : ""));
+      const horaF = r.hora_evolucion ? `${escapeHtml(r.hora_evolucion)} hrs` : "—";
+      const edadF = r.edad_anios ? `${escapeHtml(r.edad_anios)} años` : "—";
+      const sexoF = v(r.sexo);
+      // Cama: mantener únicamente el número (ej. "14")
+      const camaLimpia = String(r.cama || r.cama_ubicacion || "").replace(/^(servicio|cama)[:\s-]*/i, "").trim() || "—";
+
+      // Filas de diagnósticos CIE-10
+      const dxFilas = [];
+      for (let i = 1; i <= 4; i++) {
+        const d = r[`diagnostico_${i}`];
+        const c = r[`cie10_${i}`];
+        const t = r[`certeza_dx_${i}`];
+        if (d || c) {
+          dxFilas.push(`
+            <tr>
+              <td>${v(d)}</td>
+              <td style="text-align:center; font-weight:bold;">${v(c)}</td>
+              <td style="text-align:center;">${v(t, "Definitivo (D)")}</td>
+            </tr>
+          `);
+        }
+      }
+      if (dxFilas.length === 0) {
+        dxFilas.push(`<tr><td colspan="3" style="text-align:center; color:#64748b;">Sin diagnósticos consignados</td></tr>`);
+      }
+
+      const infoMed = obtenerDatosMedicoSeleccionado(r.medico_evaluador || r.medico_unidad_evaluador || "");
+      const nombreMedicoFirma = infoMed.nombre || v(r.medico_evaluador || r.medico_unidad_evaluador, "MÉDICO EVALUADOR").toUpperCase();
+      const cmpRneLinea = [
+        (r.cmp_evaluador || infoMed.cmp) ? `CMP: ${escapeHtml(r.cmp_evaluador || infoMed.cmp)}` : "",
+        (r.rne_evaluador || infoMed.rne) ? `RNE: ${escapeHtml(r.rne_evaluador || infoMed.rne)}` : ""
+      ].filter(Boolean).join(" — ");
+
+      const nombreFirmanteIzq = (r.familiar_responsable || r.nombre_paciente || "PACIENTE / FAMILIAR RESPONSABLE").toUpperCase();
+      const dniFirmanteIzq = r.dni_firmante || r.dni_paciente || "—";
+
+      const planFormateado = r.plan_p
+        ? escapeHtml(r.plan_p).replace(/\r?\n/g, "<br>")
+        : "—";
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Nota de Evolución — ${v(r.nombre_paciente)} (${v(r.case_id)})</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 7mm 10mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    html, body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9pt;
+      color: #000000;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .sheet-a4 {
+      width: 100%;
+      max-width: 190mm;
+      background: #ffffff;
+      padding: 2mm 0;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    /* Membrete Oficial Centrado y Limpio (Solo 2 líneas, sin recuadros laterales ni dirección) */
+    .header-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 2px solid #0b2545;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+    }
+
+    .header-title-center {
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.2;
+      padding: 2px 0;
+    }
+
+    .header-title-center h3 {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #0b2545;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .header-title-center h4 {
+      font-size: 9pt;
+      font-weight: bold;
+      color: #17365d;
+      margin: 1px 0;
+    }
+
+    .doc-banner {
+      background-color: #17365d !important;
+      color: #ffffff !important;
+      border: 1.5px solid #0b2545;
+      text-align: center;
+      font-size: 10pt;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      padding: 3px 0;
+      margin: 4px 0 6px;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Tablas de información con bordes limpios */
+    .table-section {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 4px;
+      font-size: 8pt;
+    }
+
+    .table-section th, .table-section td {
+      border: 1px solid #64748b;
+      padding: 2.5px 5px;
+      vertical-align: middle;
+    }
+
+    .th-sub {
+      background-color: #f1f5f9 !important;
+      font-weight: bold;
+      font-size: 7.5pt;
+      color: #1e293b;
+    }
+
+    .lbl {
+      font-weight: bold;
+      color: #1e293b;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+    }
+
+    .val {
+      color: #000000;
+      font-size: 8pt;
+    }
+
+    /* Cajas de texto narrativo */
+    .soap-box {
+      border: 1px solid #64748b;
+      margin-bottom: 4px;
+      border-radius: 2px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .soap-header {
+      background-color: #e2e8f0 !important;
+      font-weight: bold;
+      font-size: 8pt;
+      color: #0b2545;
+      padding: 2.5px 6px;
+      border-bottom: 1px solid #64748b;
+      text-transform: uppercase;
+    }
+
+    .soap-body {
+      padding: 3px 6px;
+      font-size: 8pt;
+      line-height: 1.28;
+      min-height: 24px;
+      color: #0f172a;
+      white-space: pre-wrap;
+    }
+
+    /* Grilla de funciones vitales y laboratorio condensada (mismo tamaño y grosor en todos los datos) */
+    .grid-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1px;
+      margin-bottom: 3px;
+      font-size: 7.8pt;
+      text-align: center;
+    }
+
+    .grid-data-table th, .grid-data-table td {
+      border: 1px solid #94a3b8;
+      padding: 2px 4px;
+    }
+
+    .grid-data-table th {
+      background-color: #f1f5f9 !important;
+      font-weight: bold;
+      color: #1e293b;
+      font-size: 7.2pt;
+    }
+
+    .grid-data-table td {
+      font-size: 7.8pt;
+      font-weight: 600;
+      color: #000000;
+    }
+
+    /* Tabla diagnósticos */
+    .dx-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2px;
+      font-size: 7.8pt;
+    }
+
+    .dx-table th, .dx-table td {
+      border: 1px solid #64748b;
+      padding: 2px 5px;
+    }
+
+    .dx-table th {
+      background-color: #f1f5f9 !important;
+      font-weight: bold;
+      color: #0b2545;
+      text-transform: uppercase;
+      font-size: 7.2pt;
+    }
+
+    /* Párrafo legal familiar */
+    .nota-familiar {
+      font-size: 7.2pt;
+      color: #334155;
+      line-height: 1.2;
+      border: 1px dashed #94a3b8;
+      padding: 3px 6px;
+      background-color: #fafafa !important;
+      margin: 3px 0 4px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Firmas institucionales (Último elemento del documento, encaja 100% en 1 sola hoja A4) */
+    .signatures-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 38px;
+      padding: 0 20px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .sign-col {
+      width: 44%;
+      text-align: center;
+      border-top: 1.5px solid #000000;
+      padding-top: 4px;
+      font-size: 7.8pt;
+      line-height: 1.2;
+    }
+
+    .sign-name {
+      font-weight: bold;
+      font-size: 8.2pt;
+      color: #000000;
+    }
+
+    .sign-detail {
+      font-size: 7.2pt;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet-a4">
+    <!-- 1. MEMBRETE OFICIAL CENTRADO -->
+    <table class="header-table">
+      <tr>
+        <td class="header-title-center">
+          <h3>HOSPITAL NACIONAL CAYETANO HEREDIA</h3>
+          <h4>CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</h4>
+        </td>
+      </tr>
+    </table>
+
+    <!-- 2. TÍTULO DEL DOCUMENTO -->
+    <div class="doc-banner">
+      NOTA DE EVOLUCIÓN CLÍNICA — TOXICOLOGÍA
+    </div>
+
+    <!-- 3. FILIACIÓN Y CAMA -->
+    <table class="table-section">
+      <tr>
+        <td style="width:9%;" class="lbl">FECHA:</td>
+        <td style="width:13%;" class="val">${fechaF}</td>
+        <td style="width:8%;" class="lbl">HORA:</td>
+        <td style="width:12%;" class="val">${horaF}</td>
+        <td style="width:8%;" class="lbl">EDAD:</td>
+        <td style="width:12%;" class="val">${edadF}</td>
+        <td style="width:8%;" class="lbl">SEXO:</td>
+        <td style="width:14%;" class="val">${sexoF}</td>
+        <td style="width:8%;" class="lbl">CAMA:</td>
+        <td style="width:8%;" class="val"><strong>${escapeHtml(camaLimpia)}</strong></td>
+      </tr>
+      <tr>
+        <td class="lbl">PACIENTE:</td>
+        <td class="val" colspan="5"><strong>${v(r.nombre_paciente)}</strong></td>
+        <td class="lbl">DNI / DOC:</td>
+        <td class="val" colspan="3">${v(r.dni_paciente || r.dni)}</td>
+      </tr>
+      <tr>
+        <td class="lbl" colspan="2">HISTORIA CLÍNICA:</td>
+        <td class="val" colspan="2">${v(r.historia_clinica)}</td>
+        <td class="lbl" colspan="2">DÍA EVOLUCIÓN:</td>
+        <td class="val" colspan="4"><strong>${v(r.dia_evolucion)}</strong></td>
+      </tr>
+    </table>
+
+    <!-- 4. (S) SUBJETIVO -->
+    <div class="soap-box">
+      <div class="soap-header">(S) SUBJETIVO (Anamnesis / Estado en las últimas 24 horas)</div>
+      <div class="soap-body">${v(r.subjetivo_s)}</div>
+    </div>
+
+    <!-- 5. (O) EXPLORACIÓN FÍSICA Y SIGNOS VITALES -->
+    <div class="soap-box">
+      <div class="soap-header">(O) EXPLORACIÓN FÍSICA AL MOMENTO DE LA EVALUACIÓN &amp; PARÁMETROS VITALES</div>
+      <div style="padding: 4px 6px;">
+        <table class="grid-data-table">
+          <thead>
+            <tr>
+              <th style="width:13%;">PA (Presión)</th>
+              <th style="width:11%;">FC (Pulso)</th>
+              <th style="width:11%;">FR (Resp.)</th>
+              <th style="width:11%;">Temp.</th>
+              <th style="width:11%;">SatO2</th>
+              <th style="width:11%;">FiO2</th>
+              <th style="width:14%;">Peso</th>
+              <th style="width:18%;">Glasgow</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${conUnidad(r.sv_pa, "mmHg")}</td>
+              <td>${conUnidad(r.sv_fc, "lpm")}</td>
+              <td>${conUnidad(r.sv_fr, "rpm")}</td>
+              <td>${conUnidad(r.sv_temp, "°C")}</td>
+              <td>${conUnidad(r.sv_sato2, "%")}</td>
+              <td>${conUnidad(r.sv_fio2, "%")}</td>
+              <td>${conUnidad(r.sv_peso, "Kg")}</td>
+              <td>${v(r.sv_glasgow)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="grid-data-table" style="margin-top:2px; margin-bottom:4px;">
+          <thead>
+            <tr>
+              <th style="width:36%;">BALANCE HÍDRICO ACUMULADO PREVIO (24h)</th>
+              <th style="width:32%;">EGRESOS TOTALES</th>
+              <th style="width:32%;">BALANCE TOTAL RESULTANTE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${conUnidad(r.bh_acumulado_prev, "mL")}</td>
+              <td>${conUnidad(r.bh_egresos, "mL")}</td>
+              <td>${conUnidad(r.bh_total, "mL")}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="table-section" style="margin-bottom:2px; font-size:8pt;">
+          <tr>
+            <td style="width:18%;" class="th-sub">NEUROLÓGICO:</td>
+            <td class="val" colspan="3">${v(r.ef_neurologico)}</td>
+          </tr>
+          <tr>
+            <td class="th-sub">OROFARINGE:</td>
+            <td class="val" style="width:32%;">${v(r.ef_orofaringe)}</td>
+            <td style="width:18%;" class="th-sub">CARDIOVASCULAR:</td>
+            <td class="val" style="width:32%;">${v(r.ef_cardiovascular)}</td>
+          </tr>
+          <tr>
+            <td class="th-sub">RESPIRATORIO:</td>
+            <td class="val">${v(r.ef_respiratorio)}</td>
+            <td class="th-sub">ABDOMEN:</td>
+            <td class="val">${v(r.ef_abdomen)}</td>
+          </tr>
+          <tr>
+            <td class="th-sub">G.U. / DIURESIS:</td>
+            <td class="val">${v(r.ef_gu_diuresis)}</td>
+            <td class="th-sub">PIEL / EXTREMIDADES:</td>
+            <td class="val">${v(r.ef_extremidades_piel)}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. (O) LABORATORIO, AGA Y PARACLÍNICOS -->
+    <div class="soap-box">
+      <div class="soap-header">(O) LABORATORIO &amp; GASES ARTERIALES (AGA) AL MOMENTO DE LA EVOLUCIÓN</div>
+      <div style="padding: 3px 6px;">
+        <table class="grid-data-table">
+          <thead>
+            <tr>
+              <th>Hb (g/dL)</th>
+              <th>Hto (%)</th>
+              <th>Plaquetas (/uL)</th>
+              <th>Leucocitos (/uL)</th>
+              <th>PCR (mg/L)</th>
+              <th>Hgt (mg/dL)</th>
+              <th>Na (mEq/L)</th>
+              <th>K (mEq/L)</th>
+              <th>Cl (mEq/L)</th>
+              <th>Ca (mg/dL)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${v(r.lab_hb)}</td>
+              <td>${v(r.lab_hto)}</td>
+              <td>${v(r.lab_plaquetas)}</td>
+              <td>${v(r.lab_leuc)}</td>
+              <td>${v(r.lab_pcr)}</td>
+              <td>${v(r.lab_hgt)}</td>
+              <td>${v(r.lab_na)}</td>
+              <td>${v(r.lab_k)}</td>
+              <td>${v(r.lab_cl)}</td>
+              <td>${v(r.lab_ca)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="grid-data-table" style="margin-top:2px;">
+          <thead>
+            <tr>
+              <th>pH</th>
+              <th>pCO2 (mmHg)</th>
+              <th>HCO3 (mEq/L)</th>
+              <th>EB (mEq/L)</th>
+              <th>Lactato (mmol/L)</th>
+              <th>Índice PaFi</th>
+              <th>Urea (mg/dL)</th>
+              <th>Creatinina (mg/dL)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${v(r.aga_ph)}</td>
+              <td>${v(r.aga_pco2)}</td>
+              <td>${v(r.aga_hco3)}</td>
+              <td>${v(r.aga_eb)}</td>
+              <td>${v(r.aga_lactato)}</td>
+              <td>${v(r.lab_pafi)}</td>
+              <td>${v(r.lab_urea)}</td>
+              <td>${v(r.lab_creatinina)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:7.5pt; color:#1e293b; margin-top:2px;">
+          <strong>OTROS EXÁMENES TOXICOLÓGICOS:</strong> ${v(r.lab_otros)}
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. (A) ANÁLISIS & DIAGNÓSTICOS -->
+    <div class="soap-box">
+      <div class="soap-header">(A) ANÁLISIS CLÍNICO-TOXICOLÓGICO &amp; DIAGNÓSTICOS DE EVOLUCIÓN</div>
+      <div class="soap-body" style="min-height:30px;">${v(r.analisis_a)}</div>
+      <div style="padding: 0 6px 4px;">
+        <table class="dx-table">
+          <thead>
+            <tr>
+              <th style="width:65%;">DIAGNÓSTICO DE INGRESO / EVOLUCIÓN</th>
+              <th style="width:20%; text-align:center;">CÓDIGO CIE-10</th>
+              <th style="width:15%; text-align:center;">TIPO DX</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${dxFilas.join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 8. (P) PLAN TERAPÉUTICO -->
+    <div class="soap-box">
+      <div class="soap-header">(P) PLAN TERAPÉUTICO &amp; INDICACIONES MÉDICAS</div>
+      <div class="soap-body" style="min-height:36px;">${planFormateado}</div>
+    </div>
+
+    <!-- 9. NOTA AL PACIENTE / FAMILIAR -->
+    <div class="nota-familiar">
+      <strong>Nota informativa al familiar:</strong> ${v(r.nota_familiar)}
+    </div>
+
+    <!-- 10. FIRMAS INSTITUCIONALES (FINAL DEL DOCUMENTO, SIN PIE DE PÁGINA) -->
+    <div class="signatures-row">
+      <div class="sign-col">
+        <div class="sign-name">${escapeHtml(nombreFirmanteIzq)}</div>
+        <div class="sign-detail">Firma del Paciente o Familiar Responsable<br>DNI: ${escapeHtml(dniFirmanteIzq)}</div>
+      </div>
+      <div class="sign-col">
+        <div class="sign-name">${escapeHtml(nombreMedicoFirma)}</div>
+        <div class="sign-detail">Médico Evaluador${cmpRneLinea ? `<br>${cmpRneLinea}` : ""}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+    };
+
+    // Guardar Nota de Evolución (con opción de imprimir inmediatamente)
+    async function guardarNotaEvolucion(imprimir = false) {
+      if (!validarCamposObligatoriosEvo()) return;
+
+      const registro = recolectarRegistroEvolucion();
+      const safeDni = String(registro.dni_paciente || registro.historia_clinica || "SIN_DOC").replace(/[^\w-]/g, "");
+      const safeApellido = String(registro.nombre_paciente || "PACIENTE").split(/[,\s]+/)[0].replace(/[^\w]/g, "").toUpperCase() || "PACIENTE";
+      const fechaYmd = String(registro.fecha_evolucion || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+      const nombreArchivo = `${fechaYmd}_EVO_INFORME_${safeDni}_${safeApellido}.pdf`;
+
+      registro.nombre_archivo_pdf = nombreArchivo;
+      registro.pdf_filename = nombreArchivo;
+      registro.subcarpeta_pdf = SUBCARPETA_PDF_EVO;
+      registro.fecha_hora_generacion_pdf = new Date().toISOString();
+
+      // Guardar en base centralizada MotorAlmacenamiento
+      MotorAlmacenamiento.guardarCaso(registro);
+      document.getElementById("case_id_actual").value = registro.case_id;
+
+      const htmlPdf = window.generarHtmlImpresionNotaEvolucion(registro);
+
+      // Intentar archivar silenciosamente el PDF en Nota Evolución/Generacion PDF Nota Evolucion
+      try {
+        const st = await MotorAlmacenamiento.verificarMicroservicio();
+        if (st && st.online) {
+          await MotorAlmacenamiento.generarPdfMicroservicio(htmlPdf, nombreArchivo, SUBCARPETA_PDF_EVO, false);
+        }
+      } catch (e) {}
+
+      actualizarContadorNotas();
+      renderizarTablaEvoluciones();
+
+      if (imprimir) {
+        mostrarToastEvo("🖨️ Nota guardada. Iniciando impresión oficial A4...", "#16a34a");
+        MotorAlmacenamiento.ejecutarImpresionIframeDirecto(htmlPdf);
+      } else {
+        mostrarToastEvo(`✅ Nota de Evolución guardada (${registro.case_id})`, "#0284c7");
+      }
+    }
+
+    // Limpiar formulario para nueva nota
+    window.limpiarFormularioEvolucion = function () {
+      const form = document.getElementById("evo_form");
+      if (form) form.reset();
+      document.getElementById("case_id_actual").value = "";
+      document.getElementById("nota_familiar").value = "Se informa detalladamente al familiar presente sobre el padecimiento actual, respuesta favorable al manejo médico, evolución hemodinámica y pronóstico de su familiar. Asimismo, se informa que la evolución no se encuentra exenta de complicaciones, absolviéndose dudas e interrogantes a entera satisfacción.";
+      const badge = document.getElementById("badge_estado_edicion");
+      if (badge) {
+        badge.style.display = "none";
+        badge.textContent = "";
+      }
+      document.querySelectorAll(".input-validation-error").forEach(el => el.classList.remove("input-validation-error"));
+      inicializarFechaHoraActual();
+      poblarMedicosEvaluadoresEvo("");
+      actualizarVistaPreviaFirmas();
+    };
+
+    // Cargar una nota existente en el formulario para editarla
+    window.cargarNotaParaEditar = function (caseId) {
+      const c = MotorAlmacenamiento.obtenerCasoPorId(caseId);
+      if (!c) return;
+
+      const setV = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val !== undefined && val !== null ? val : "";
+      };
+
+      setV("case_id_actual", c.case_id);
+      setV("fecha_evolucion", c.fecha_evolucion || (c.fecha_hora_registro ? c.fecha_hora_registro.slice(0, 10) : ""));
+      setV("hora_evolucion", c.hora_evolucion || "08:30");
+      setV("edad_anios", c.edad_anios);
+      setV("sexo", c.sexo);
+      setV("cama", c.cama || c.cama_ubicacion);
+      setV("dni_paciente", c.dni_paciente || c.dni);
+      setV("nombre_paciente", c.nombre_paciente);
+      setV("historia_clinica", c.historia_clinica);
+      setV("dia_evolucion", c.dia_evolucion);
+      setV("subjetivo_s", c.subjetivo_s);
+
+      setV("sv_pa", c.sv_pa || (c.pas ? `${c.pas}/${c.pad || ""}` : ""));
+      setV("sv_fc", c.sv_fc || c.fc);
+      setV("sv_fr", c.sv_fr || c.fr);
+      setV("sv_temp", c.sv_temp || c.temperatura);
+      setV("sv_sato2", c.sv_sato2 || c.spo2);
+      setV("sv_fio2", c.sv_fio2 || c.fio2);
+      setV("sv_peso", c.sv_peso || c.peso_kg);
+      setV("sv_glasgow", c.sv_glasgow || c.gcs);
+
+      setV("bh_acumulado_prev", c.bh_acumulado_prev);
+      setV("bh_egresos", c.bh_egresos);
+      setV("bh_total", c.bh_total);
+
+      setV("ef_neurologico", c.ef_neurologico);
+      setV("ef_orofaringe", c.ef_orofaringe);
+      setV("ef_cardiovascular", c.ef_cardiovascular);
+      setV("ef_respiratorio", c.ef_respiratorio);
+      setV("ef_abdomen", c.ef_abdomen);
+      setV("ef_gu_diuresis", c.ef_gu_diuresis);
+      setV("ef_extremidades_piel", c.ef_extremidades_piel);
+
+      setV("lab_hb", c.lab_hb || c.hemoglobina);
+      setV("lab_hto", c.lab_hto);
+      setV("lab_plaquetas", c.lab_plaquetas || c.plaquetas);
+      setV("lab_leuc", c.lab_leuc || c.leucocitos);
+      setV("lab_pcr", c.lab_pcr);
+      setV("lab_hgt", c.lab_hgt);
+      setV("lab_na", c.lab_na);
+      setV("lab_k", c.lab_k);
+      setV("lab_cl", c.lab_cl);
+      setV("lab_ca", c.lab_ca);
+      setV("aga_ph", c.aga_ph);
+      setV("aga_pco2", c.aga_pco2);
+      setV("aga_hco3", c.aga_hco3);
+      setV("aga_eb", c.aga_eb);
+      setV("aga_lactato", c.aga_lactato);
+      setV("lab_pafi", c.lab_pafi);
+      setV("lab_urea", c.lab_urea || c.urea);
+      setV("lab_creatinina", c.lab_creatinina || c.creatinina);
+      setV("lab_otros", c.lab_otros);
+
+      setV("analisis_a", c.analisis_a || c.analisis_toxicologico);
+      setV("diagnostico_1", c.diagnostico_1);
+      setV("cie10_1", c.cie10_1);
+      setV("certeza_dx_1", c.certeza_dx_1 || "Presuntivo (P)");
+      setV("diagnostico_2", c.diagnostico_2);
+      setV("cie10_2", c.cie10_2);
+      setV("certeza_dx_2", c.certeza_dx_2 || "Presuntivo (P)");
+      setV("diagnostico_3", c.diagnostico_3);
+      setV("cie10_3", c.cie10_3);
+      setV("certeza_dx_3", c.certeza_dx_3 || "Presuntivo (P)");
+      setV("diagnostico_4", c.diagnostico_4);
+      setV("cie10_4", c.cie10_4);
+      setV("certeza_dx_4", c.certeza_dx_4 || "Presuntivo (P)");
+
+      setV("plan_p", c.plan_p || c.plan_sugerencia_texto);
+      if (c.nota_familiar) setV("nota_familiar", c.nota_familiar);
+      setV("familiar_responsable", c.familiar_responsable || c.familiar_a_cargo);
+      setV("dni_firmante", c.dni_firmante || c.dni_paciente);
+
+      poblarMedicosEvaluadoresEvo(c.medico_evaluador || c.medico_unidad_evaluador || "");
+      actualizarVistaPreviaFirmas();
+
+      const badge = document.getElementById("badge_estado_edicion");
+      if (badge) {
+        badge.style.display = "inline-block";
+        badge.textContent = `✏️ Editando: ${c.case_id}`;
+      }
+
+      goToStep(1);
+      mostrarToastEvo(`📂 Nota cargada: ${c.nombre_paciente}`, "#17365d");
+    };
+
+    // Imprimir una nota directamente desde el historial
+    window.imprimirNotaDesdeHistorial = function (caseId) {
+      const c = MotorAlmacenamiento.obtenerCasoPorId(caseId);
+      if (!c) return;
+      const html = window.generarHtmlImpresionNotaEvolucion(c);
+      MotorAlmacenamiento.ejecutarImpresionIframeDirecto(html);
+    };
+
+    // Eliminar una nota de evolución
+    window.eliminarNotaEvolucion = function (caseId) {
+      const c = MotorAlmacenamiento.obtenerCasoPorId(caseId);
+      if (!c) return;
+      if (!confirm(`¿Está seguro de eliminar la Nota de Evolución de "${c.nombre_paciente || caseId}"?`)) return;
+      MotorAlmacenamiento.eliminarCaso(caseId);
+      actualizarContadorNotas();
+      renderizarTablaEvoluciones();
+      mostrarToastEvo("🗑️ Nota de evolución eliminada.", "#dc2626");
+    };
+
+    function obtenerNotasEvolucion() {
+      if (typeof MotorAlmacenamiento === "undefined") return [];
+      return MotorAlmacenamiento.obtenerCasos().filter(c => {
+        const m = String(c.modalidad || "").toLowerCase();
+        return m.includes("evolucion") || m.includes("evolución") || m === "nota_evolucion";
+      });
+    }
+
+    function actualizarContadorNotas() {
+      const el = document.getElementById("tab_count_evo");
+      if (el) el.textContent = obtenerNotasEvolucion().length;
+    }
+
+    function renderizarTablaEvoluciones() {
+      const tbody = document.getElementById("tbody_notas_evolucion");
+      if (!tbody) return;
+
+      const q = (document.getElementById("filtro_evo_tabla")?.value || "").toLowerCase().trim();
+      const notas = obtenerNotasEvolucion().filter(c => {
+        if (!q) return true;
+        const blob = `${c.nombre_paciente || ""} ${c.dni_paciente || ""} ${c.historia_clinica || ""} ${c.cama || ""} ${c.diagnostico_1 || ""} ${c.cie10_1 || ""} ${c.medico_evaluador || ""}`.toLowerCase();
+        return blob.includes(q);
+      });
+
+      actualizarContadorNotas();
+
+      if (notas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:26px; color:#64748b;">No hay Notas de Evolución registradas aún.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = notas.map(c => {
+        const f = formatearFechaCorta(c.fecha_evolucion || (c.fecha_hora_registro ? c.fecha_hora_registro.slice(0, 10) : ""));
+        const h = c.hora_evolucion || "";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(f)}</strong><br><small style="color:#64748b;">${escapeHtml(h)} · ${escapeHtml(c.case_id)}</small></td>
+            <td style="font-weight:800; color:#17365d; text-align:center;">${escapeHtml(c.cama || c.cama_ubicacion || "—")}</td>
+            <td>
+              <strong>${escapeHtml(c.nombre_paciente || "—")}</strong><br>
+              <small style="color:#475569;">DNI: ${escapeHtml(c.dni_paciente || "—")} · HC: ${escapeHtml(c.historia_clinica || "—")}</small>
+            </td>
+            <td>${escapeHtml(c.dia_evolucion || "—")}</td>
+            <td>${escapeHtml(c.diagnostico_1 || "—")} ${c.cie10_1 ? `<strong>[${escapeHtml(c.cie10_1)}]</strong>` : ""}</td>
+            <td>${escapeHtml(c.medico_evaluador || c.medico_unidad_evaluador || "—")}</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn-step btn-prev" style="height:30px; padding:0 10px; font-size:11.5px;" onclick="cargarNotaParaEditar('${escapeHtml(c.case_id)}')">✏️ Editar</button>
+              <button type="button" class="btn-step btn-print" style="height:30px; padding:0 10px; font-size:11.5px;" onclick="imprimirNotaDesdeHistorial('${escapeHtml(c.case_id)}')">🖨️ PDF</button>
+              <button type="button" class="btn-step" style="height:30px; padding:0 10px; font-size:11.5px; background:#fee2e2; color:#b91c1c;" onclick="eliminarNotaEvolucion('${escapeHtml(c.case_id)}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Buscar paciente por DNI o Historia Clínica y autocompletar datos
+    function buscarYAutocompletarPaciente(termino) {
+      const q = String(termino || "").trim();
+      if (!q || typeof BuscadorDNI === "undefined") return;
+
+      const perfil = BuscadorDNI.buscar(q);
+      if (!perfil) {
+        const elDni = document.getElementById("dni_paciente");
+        if (elDni && !elDni.value) elDni.value = q;
+        mostrarToastEvo("ℹ️ Sin registros previos para este documento. Complete los datos del paciente.", "#475569");
+        return;
+      }
+
+      const setSiVacioOForzar = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null && String(val).trim() !== "") {
+          el.value = val;
+          el.classList.remove("input-validation-error");
+        }
+      };
+
+      setSiVacioOForzar("dni_paciente", perfil.dni || q);
+      setSiVacioOForzar("nombre_paciente", perfil.nombreCompleto);
+      setSiVacioOForzar("historia_clinica", perfil.historiaClinica);
+      setSiVacioOForzar("edad_anios", perfil.edad);
+      setSiVacioOForzar("sexo", perfil.sexo);
+      setSiVacioOForzar("familiar_responsable", perfil.familiarACargo || perfil.nombreCompleto);
+      setSiVacioOForzar("dni_firmante", perfil.dni || q);
+
+      // Si el episodio más reciente tenía cama o diagnóstico CIE-10, sugerirlo
+      const ultimoEp = perfil.episodios && perfil.episodios[0] ? perfil.episodios[0].datosCrudos : null;
+      if (ultimoEp) {
+        if (ultimoEp.cama || ultimoEp.cama_ubicacion) {
+          const camaNum = String(ultimoEp.cama || ultimoEp.cama_ubicacion).replace(/^(servicio|cama)[:\s-]*/i, "").trim();
+          setSiVacioOForzar("cama", camaNum);
+        }
+        if (ultimoEp.diagnostico_1 && !document.getElementById("diagnostico_1").value) {
+          setSiVacioOForzar("diagnostico_1", ultimoEp.diagnostico_1);
+          setSiVacioOForzar("cie10_1", ultimoEp.cie10_1);
+        }
+      }
+
+      actualizarVistaPreviaFirmas();
+      mostrarToastEvo(`✓ Datos de ${perfil.nombreCompleto} autocompletados (${perfil.estadisticas.total} atención/es previa/s)`, "#16a34a");
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof Autenticacion !== "undefined") {
+        Autenticacion.renderizarBarraSesion("barraSesionUsuario");
+      }
+
+      inicializarFechaHoraActual();
+      poblarMedicosEvaluadoresEvo("");
+      actualizarContadorNotas();
+
+      // Quitar borde rojo automáticamente al escribir o seleccionar
+      ["nombre_paciente", "medico_evaluador_evo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", () => el.classList.remove("input-validation-error"));
+          el.addEventListener("change", () => el.classList.remove("input-validation-error"));
+        }
+      });
+
+      // Actualizar vista previa de firmas en tiempo real
+      ["nombre_paciente", "familiar_responsable", "dni_paciente", "dni_firmante", "medico_evaluador_evo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", actualizarVistaPreviaFirmas);
+          el.addEventListener("change", actualizarVistaPreviaFirmas);
+        }
+      });
+
+      // Conectar autocompletado CIE-10 a las 4 filas de diagnóstico
+      if (typeof CatalogoCIE10 !== "undefined" && typeof CatalogoCIE10.adjuntarAutocompletado === "function") {
+        for (let i = 1; i <= 4; i++) {
+          CatalogoCIE10.adjuntarAutocompletado(`diagnostico_${i}`, function (item) {
+            const elDx = document.getElementById(`diagnostico_${i}`);
+            const elCie = document.getElementById(`cie10_${i}`);
+            if (elDx) elDx.value = item.title || item.nombre || "";
+            if (elCie) elCie.value = item.code || item.codigo || "";
+          });
+        }
+      }
+
+      // Buscador superior de DNI / HC
+      const inpSearch = document.getElementById("search_dni_evo_input");
+      const btnSearch = document.getElementById("btn_search_dni_evo");
+      if (btnSearch && inpSearch) {
+        btnSearch.addEventListener("click", () => buscarYAutocompletarPaciente(inpSearch.value));
+        inpSearch.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            buscarYAutocompletarPaciente(inpSearch.value);
+          }
+        });
+      }
+
+      // Autocompletar al salir del campo DNI en Paso 1
+      const inpDniPaso1 = document.getElementById("dni_paciente");
+      if (inpDniPaso1) {
+        inpDniPaso1.addEventListener("blur", function () {
+          if (this.value.trim().length >= 7 && !document.getElementById("nombre_paciente").value.trim()) {
+            buscarYAutocompletarPaciente(this.value.trim());
+          }
+        });
+      }
+
+      // Botón limpiar formulario
+      document.getElementById("btn_clear_form_evo")?.addEventListener("click", () => {
+        limpiarFormularioEvolucion();
+        goToStep(1);
+      });
+
+      // Botones de guardado e impresión
+      document.getElementById("btn_guardar_evo")?.addEventListener("click", () => guardarNotaEvolucion(false));
+      document.getElementById("btn_guardar_imprimir_evo")?.addEventListener("click", () => guardarNotaEvolucion(true));
+
+      // Vista previa en modal
+      const modalPrev = document.getElementById("modal_preview_evo");
+      const modalBody = document.getElementById("modal_preview_evo_body");
+      document.getElementById("btn_vista_previa_pdf")?.addEventListener("click", () => {
+        if (!validarCamposObligatoriosEvo()) return;
+        const reg = recolectarRegistroEvolucion();
+        const html = window.generarHtmlImpresionNotaEvolucion(reg);
+        if (modalBody) {
+          modalBody.innerHTML = `<iframe style="width:210mm; min-height:297mm; border:none; background:#fff; box-shadow:0 4px 20px rgba(0,0,0,0.4);" srcdoc="${escapeHtml(html)}"></iframe>`;
+        }
+        if (modalPrev) modalPrev.classList.add("show");
+      });
+
+      const cerrarModalPrev = () => modalPrev && modalPrev.classList.remove("show");
+      document.getElementById("btn_close_preview_evo")?.addEventListener("click", cerrarModalPrev);
+      document.getElementById("btn_close_preview_evo_2")?.addEventListener("click", cerrarModalPrev);
+      document.getElementById("btn_print_from_preview")?.addEventListener("click", () => {
+        cerrarModalPrev();
+        guardarNotaEvolucion(true);
+      });
+
+      // Filtro de tabla de notas registradas
+      document.getElementById("filtro_evo_tabla")?.addEventListener("input", renderizarTablaEvoluciones);
+
+      // Simulación clínica paso a paso (como si el médico llenara campo por campo del Paso 1 al Paso 4)
+      window.ejecutarSimulacionPasoAPasoEvo = async function () {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        const fillField = async (id, valor, delayMs = 95) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus();
+          el.style.boxShadow = "0 0 0 3px rgba(15, 118, 110, 0.35)";
+          el.style.borderColor = "#0f766e";
+          await wait(delayMs);
+          el.value = valor;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+          await wait(delayMs);
+          el.style.boxShadow = "";
+          el.style.borderColor = "";
+        };
+
+        limpiarFormularioEvolucion();
+        mostrarToastEvo("🩺 Iniciando llenado manual paso a paso — Paso 1: Filiación & (S) Subjetivo...", "#0f766e");
+        goToStep(1);
+        await wait(250);
+
+        // PASO 1: Filiación y Subjetivo
+        await fillField("fecha_evolucion", "2026-11-04", 70);
+        await fillField("hora_evolucion", "08:45", 70);
+        await fillField("edad_anios", "38", 70);
+        await fillField("sexo", "Masculino", 70);
+        await fillField("cama", "18", 70);
+        await fillField("dni_paciente", "43918205", 70);
+        await fillField("nombre_paciente", "MENDOZA SALAZAR, ROBERTO CARLOS", 90);
+        await fillField("historia_clinica", "2026-94815", 70);
+        await fillField("dia_evolucion", "Día 2 de Hospitalización", 70);
+        await fillField(
+          "subjetivo_s",
+          "Paciente en su 2do día de hospitalización por intoxicación aguda por carbamatos (Metomilo). Refiere marcada mejoría clínica respecto al ingreso; niega sialorrea, niega náuseas, vómitos o dolor abdominal. Refiere adecuada tolerancia a líquidos orales claros y descanso nocturno reparador sin disnea ni fasciculaciones.",
+          120
+        );
+
+        // Avanzar a PASO 2: (O) Examen & Signos Vitales
+        mostrarToastEvo("➡️ Avanzando al Paso 2: (O) Examen Físico, Signos Vitales y Balance Hídrico...", "#17365d");
+        goToStep(2);
+        await wait(280);
+
+        await fillField("sv_pa", "118/74", 65);
+        await fillField("sv_fc", "76", 65);
+        await fillField("sv_fr", "17", 65);
+        await fillField("sv_temp", "36.7", 65);
+        await fillField("sv_sato2", "98", 65);
+        await fillField("sv_fio2", "21", 65);
+        await fillField("sv_peso", "71.5", 65);
+        await fillField("sv_glasgow", "15/15", 65);
+
+        await fillField("bh_acumulado_prev", "+380", 75);
+        await fillField("bh_egresos", "1920", 75);
+        await fillField("bh_total", "+240", 75);
+
+        await fillField("ef_neurologico", "Lúcido, orientado en tiempo, espacio y persona (LOTEP), Glasgow 15/15, pupilas isocóricas 3 mm fotorreactivas, sin fasciculaciones ni déficit motor.", 80);
+        await fillField("ef_orofaringe", "Mucosas orales húmedas, rosadas, sin sialorrea ni lesiones cáusticas.", 80);
+        await fillField("ef_cardiovascular", "Ruidos cardíacos rítmicos, regulares, de buen tono e intensidad, no soplos, pulsos periféricos simétricos.", 80);
+        await fillField("ef_respiratorio", "Murmullo vesicular pasa bien en ambos campos pulmonares, sin roncantes ni sibilantes, sin broncorrea.", 80);
+        await fillField("ef_abdomen", "Blando, depresible, no doloroso a la palpación superficial ni profunda, ruidos hidroaéreos normoactivos.", 80);
+        await fillField("ef_gu_diuresis", "Diuresis espontánea conservada clara: 1450 mL/24h (flujo urinario 0.84 mL/kg/h).", 80);
+        await fillField("ef_extremidades_piel", "Piel tibia, normocrómica, elástica, llenado capilar < 2 segundos, sin edemas periféricos.", 80);
+
+        // Avanzar a PASO 3: (O) Laboratorio, Gases & AGA
+        mostrarToastEvo("➡️ Avanzando al Paso 3: (O) Laboratorio, Bioquímica y Gases Arteriales (AGA)...", "#17365d");
+        goToStep(3);
+        await wait(280);
+
+        await fillField("lab_hb", "14.1", 60);
+        await fillField("lab_hto", "42.5", 60);
+        await fillField("lab_plaquetas", "238000", 60);
+        await fillField("lab_leuc", "8200", 60);
+
+        await fillField("lab_pcr", "3.8", 60);
+        await fillField("lab_hgt", "96", 60);
+        await fillField("lab_na", "140", 60);
+        await fillField("lab_k", "4.2", 60);
+        await fillField("lab_cl", "104", 60);
+        await fillField("lab_ca", "9.4", 60);
+
+        await fillField("aga_ph", "7.41", 60);
+        await fillField("aga_pco2", "37.8", 60);
+        await fillField("aga_hco3", "24.1", 60);
+        await fillField("aga_eb", "-0.4", 60);
+        await fillField("aga_lactato", "1.10", 60);
+
+        await fillField("lab_pafi", "395", 65);
+        await fillField("lab_urea", "28", 65);
+        await fillField("lab_creatinina", "0.86", 65);
+        await fillField("lab_otros", "Colinesterasa sérica de control: 5,920 U/L (en ascenso progresivo) | EKG: Ritmo sinusal FC 76 lpm, QTc 408 ms.", 85);
+
+        // Avanzar a PASO 4: (A) Análisis, (P) Plan & Firmas
+        mostrarToastEvo("➡️ Avanzando al Paso 4: (A) Análisis, Diagnósticos CIE-10, (P) Plan y Firmas...", "#17365d");
+        goToStep(4);
+        await wait(280);
+
+        await fillField(
+          "analisis_a",
+          "Paciente varón de 38 años en su 2do día de evolución hospitalaria por intoxicación aguda por carbamato (Metomilo), cursando con resolución completa del toxíndrome colinérgico tras destete exitoso de atropina hace 18 horas. Hemodinámicamente estable, ventilando espontáneamente a FiO2 ambiental con PaFi 395, equilibrio ácido-base compensado (pH 7.41, lactato 1.10 mmol/L), función renal preservada (Cr 0.86 mg/dL) y recuperación progresiva de actividad de colinesterasa sérica (5,920 U/L). Sin signos de síndrome intermedio ni compromiso neurológico.",
+          110
+        );
+
+        await fillField("diagnostico_1", "Efecto tóxico de plaguicidas organofosforados y carbamatos", 80);
+        await fillField("cie10_1", "T60.0", 70);
+        await fillField("certeza_dx_1", "Definitivo (D)", 70);
+
+        await fillField("diagnostico_2", "Autointoxicación accidental por exposición a plaguicidas", 80);
+        await fillField("cie10_2", "X48", 70);
+        await fillField("certeza_dx_2", "Definitivo (D)", 70);
+
+        await fillField(
+          "plan_p",
+          "1. Dieta blanda hipograsa + líquidos orales a voluntad.\n2. ClNa 0.9% 1000 mL EV a 60 mL/h (mantener vía salinizada según tolerancia oral).\n3. Omeprazol 40 mg EV cada 24 horas.\n4. Suspendida infusión de Atropina; vigilancia clínica de frecuencia cardíaca, diámetro pupilar y auscultación pulmonar cada 4 horas.\n5. Control de signos vitales y balance hídrico estricto.\n6. Evaluación por psiquiatría / salud mental y preparación de alta médica toxicológica en 24 horas con control por Consultorio Externo CIAT.",
+          110
+        );
+
+        const selMed = document.getElementById("medico_evaluador_evo");
+        if (selMed) {
+          const optGerson = Array.from(selMed.options).find(o => o.value.toLowerCase().includes("gerson"));
+          await fillField("medico_evaluador_evo", optGerson ? optGerson.value : (selMed.options[1]?.value || "Dr. Gerson Vilca Ayllon"), 80);
+        }
+        await fillField("familiar_responsable", "SALAZAR VÁSQUEZ, MARÍA ELENA (Madre)", 80);
+        await fillField("dni_firmante", "09482716", 80);
+
+        await wait(250);
+        await guardarNotaEvolucion(false);
+
+        // Mostrar automáticamente la Vista Previa del PDF A4 generado
+        const reg = recolectarRegistroEvolucion();
+        const html = window.generarHtmlImpresionNotaEvolucion(reg);
+        if (modalBody) {
+          modalBody.innerHTML = `<iframe style="width:210mm; min-height:297mm; border:none; background:#fff; box-shadow:0 4px 20px rgba(0,0,0,0.4);" srcdoc="${escapeHtml(html)}"></iframe>`;
+        }
+        if (modalPrev) modalPrev.classList.add("show");
+        mostrarToastEvo("✅ Simulación Paso a Paso completada y PDF A4 generado con éxito", "#16a34a");
+      };
+
+      document.getElementById("btn_simular_paso_a_paso_evo")?.addEventListener("click", () => {
+        window.ejecutarSimulacionPasoAPasoEvo();
+      });
+
+      // Si viene con parámetro ?dni=, ?case_id= o ?simulacion=1 en la URL
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const caseParam = params.get("case_id") || params.get("id");
+        const dniParam = params.get("dni") || params.get("buscar") || params.get("hc");
+        const simParam = params.get("simulacion") || params.get("demo");
+        if (simParam === "1" || simParam === "true") {
+          setTimeout(() => window.ejecutarSimulacionPasoAPasoEvo(), 400);
+        } else if (caseParam) {
+          cargarNotaParaEditar(caseParam);
+        } else if (dniParam) {
+          if (inpSearch) inpSearch.value = dniParam;
+          buscarYAutocompletarPaciente(dniParam);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

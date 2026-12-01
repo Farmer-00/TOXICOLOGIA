@@ -30,6 +30,7 @@
     modulo_ce: true,
     modulo_ic: true,
     modulo_tic: true,
+    modulo_evo: true,
     // BLOQUE C: ACCIONES Y AUDITORÍA
     exportar_excel: false,
     anular_casos: false,
@@ -48,6 +49,7 @@
     modulo_ce: true,
     modulo_ic: true,
     modulo_tic: true,
+    modulo_evo: true,
     // BLOQUE C: ACCIONES Y AUDITORÍA
     exportar_excel: true,
     anular_casos: true,
@@ -66,6 +68,7 @@
     modulo_ce: true,
     modulo_ic: true,
     modulo_tic: true,
+    modulo_evo: true,
     // BLOQUE C: ACCIONES Y AUDITORÍA
     exportar_excel: true,
     anular_casos: false,
@@ -187,7 +190,9 @@
     if (
       path.includes("/interconsulta/") || path.includes("/Interconsulta/") ||
       path.includes("/teleinterconsulta/") || path.includes("/Teleinterconsulta/") ||
-      path.includes("/consultorio externo/") || path.includes("/Consultorio Externo/")
+      path.includes("/consultorio externo/") || path.includes("/Consultorio Externo/") ||
+      path.includes("/nota evolución/") || path.includes("/Nota Evolución/") ||
+      path.includes("/Nota%20Evoluci%C3%B3n/") || path.includes("/nota%20evoluci%c3%b3n/")
     ) {
       return "../" + recurso;
     }

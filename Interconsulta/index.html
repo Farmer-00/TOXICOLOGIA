@@ -995,7 +995,7 @@
 
               <div class="form-group">
                 <label class="required">Médico Solicitante (Tratante)</label>
-                <select id="medico_solicitante" class="form-control" required>
+                <input type="text" id="medico_solicitante" class="form-control" placeholder="Digite el nombre del médico solicitante..." required autocomplete="off"><select id="medico_solicitante_old" style="display:none">
                   <option value="">Seleccione...</option>
                 </select>
               </div>
@@ -1918,7 +1918,7 @@
                   <option value="Mantener en Shock Trauma / Emergencia">Mantener en Shock Trauma / Emergencia</option>
                   <option value="Traslado urgente a UCI Adultos">Traslado urgente a UCI Adultos</option>
                   <option value="Traslado a UCIP / UCIN">Traslado a UCIP / UCIN</option>
-                  <option value="Piso de Hospitalización Medicina Interna">Piso de Hospitalización Medicina Interna</option>
+                  <option value="Hospitalización">Hospitalización</option>
                   <option value="Piso de Cirugía / Especialidades">Piso de Cirugía / Especialidades</option>
                   <option value="Alta médica diferida con pautas">Alta médica diferida con pautas</option>
                 </select>
@@ -2145,7 +2145,7 @@ function sincronizarMedicosReactivo() {
     const nombreLogueado = sesionActiva && sesionActiva.nombre ? sesionActiva.nombre : "";
 
     // Poblar el nuevo <select> de Médico Solicitante
-    const selSolicitanteIc = document.getElementById("medico_solicitante");
+    const selSolicitanteIc = null; // Deshabilitado: médico solicitante es campo en blanco para digitar manualmente
     if (selSolicitanteIc && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
       const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
       const valPrev = selSolicitanteIc.value;

@@ -23,6 +23,14 @@
    */
   function clasificarEventoClinico(modalidadTexto) {
     const mod = String(modalidadTexto || "").toLowerCase();
+    if (mod.includes("evolucion") || mod.includes("evolución") || mod.includes("evo")) {
+      return {
+        tipo: "nota_evolucion",
+        etiquetaCorta: "Nota de Evolución",
+        categoria: "Evolución Clínica SOAP",
+        badgeClass: "badge-interconsulta"
+      };
+    }
     if (mod.includes("tele")) {
       return {
         tipo: "teleinterconsulta",

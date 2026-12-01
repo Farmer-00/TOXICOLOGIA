@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de Usuario — Sistema de Toxicovigilancia HNCH V2.0</title>
+  <link rel="icon" type="image/x-icon" href="Centro_Toxicologico_HNCH.ico">
+  <style>
+    :root {
+      --primary: #17365d;
+      --primary-dark: #0b2545;
+      --accent: #2f75b5;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(11, 37, 69, 0.08);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+    }
+
+    /* Portada / Header */
+    .manual-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 36px 32px 28px;
+      border-bottom: 4px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .manual-header img {
+      height: 68px;
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .header-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .header-text p {
+      font-size: 13.5px;
+      color: #cbdcf2;
+      margin-top: 4px;
+    }
+
+    .badge-user {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Barra de herramientas flotante */
+    .toolbar-manual {
+      background: #edf2f7;
+      padding: 10px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-print {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-print:hover {
+      background: var(--accent);
+    }
+
+    /* Contenido */
+    .manual-content {
+      padding: 32px;
+    }
+
+    .alert-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #1e3a8a;
+    }
+
+    .alert-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14.5px;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 32px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #334155;
+      margin: 18px 0 8px;
+    }
+
+    p, li {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    ul, ol {
+      margin-left: 22px;
+      margin-bottom: 14px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Tarjetas paso a paso */
+    .step-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .step-card .step-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-step {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .box-red-error {
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+
+    .faq-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .faq-q {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .footer-manual {
+      background: #f1f5f9;
+      padding: 20px 32px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .container {
+        border: none;
+        box-shadow: none;
+      }
+      .toolbar-manual {
+        display: none;
+      }
+      h2 {
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="manual-header">
+      <img src="Logo_CIAT_HNCH.png" alt="Logo CIAT HNCH" onerror="this.style.display='none'">
+      <div class="header-text">
+        <h1>Manual de Usuario Amigable</h1>
+        <p>Sistema de Toxicovigilancia y Asistencia Toxicológica V2.0</p>
+        <span class="badge-user">Guía para Personal Asistencial sin Conocimientos Técnicos</span>
+      </div>
+    </div>
+
+    <div class="toolbar-manual">
+      <span style="font-size:12px; color:#475569;">Hospital Nacional Cayetano Heredia — CIAT HNCH</span>
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir este Manual</button>
+    </div>
+
+    <div class="manual-content">
+
+      <div class="alert-box">
+        <strong>👋 ¡Bienvenido(a) a la versión 2.0 de nuestro sistema!</strong>
+        Este manual fue escrito especialmente para ti. No necesitas saber términos complejos de informática ni configurar nada raro. Todo está diseñado para que con unos pocos clics puedas atender a tus pacientes, guardar sus fichas e imprimir sus informes médicos oficiales.
+      </div>
+
+      <!-- SECCIÓN 1 -->
+      <h2><span>1.</span> ¿Cómo abrir el sistema en la computadora?</h2>
+      <p>No tienes que abrir consolas negras ni instalar programas difíciles. Hay dos maneras sencillas:</p>
+      
+      <div class="step-card">
+        <div class="step-title"><span class="pill-step">Opción A</span> Desde el Escritorio (La más rápida)</div>
+        <p>1. Ve al <strong>Escritorio</strong> de tu computadora.</p>
+        <p>2. Busca el icono llamado <strong>"SISTEMA TOXICOVIGILANCIA V2.0"</strong> (tiene el escudo institucional).</p>
+        <p>3. Haz <strong>doble clic</strong> sobre él y el sistema se abrirá en una ventana limpia como cualquier programa de Windows.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title"><span class="pill-step">Opción B</span> Desde la carpeta principal</div>
+        <p>1. Entra a la carpeta de la aplicación.</p>
+        <p>2. Haz doble clic en el archivo <strong>INICIAR_SISTEMA_V2.vbs</strong> (o en <strong>index.html</strong>).</p>
+        <p>3. El sistema se abrirá inmediatamente en pantalla sin ventanas negras de fondo.</p>
+      </div>
+
+      <!-- SECCIÓN 2 -->
+      <h2><span>2.</span> Cómo iniciar sesión (Tu usuario y contraseña)</h2>
+      <p>Al abrir el sistema verás la pantalla azul de <strong>Acceso Institucional CIAT</strong>:</p>
+      <ol>
+        <li><strong>Usuario:</strong> Escribe tu usuario asignado (ej. <code>gvilca</code>, <code>mtorres</code>, <code>xtapia</code> o <code>admin</code>).</li>
+        <li><strong>Contraseña:</strong> Escribe tu clave secreta. Puedes hacer clic en el ojito (<strong>👁️</strong>) a la derecha para ver lo que escribes y asegurarte de no equivocarte.</li>
+        <li>Haz clic en el botón azul <strong>Ingresar al Sistema ➔</strong>.</li>
+      </ol>
+      <p><em>¿Es tu primer ingreso?</em> El sistema te pedirá cambiar tu clave temporal por una personal de 4 dígitos o más. La guardas y entrarás al sistema de inmediato.</p>
+
+      <!-- SECCIÓN 3 -->
+      <h2><span>3.</span> El Portal Principal y las 3 Puertas de Atención</h2>
+      <p>Al ingresar, llegarás a la pantalla principal donde tienes 3 módulos o áreas de atención médica:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Área Médica</th>
+            <th>¿Para qué pacientes se usa?</th>
+            <th>Documentos que emite</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>🚪 1. Consultorio Externo</strong></td>
+            <td>Pacientes ambulatorios que vienen a cita médica, control de metales pesados, medicina laboral o seguimiento.</td>
+            <td>Informe Médico de Consulta, Receta de Medicamentos/Dosajes y Contra-referencia.</td>
+          </tr>
+          <tr>
+            <td><strong>🏥 2. Interconsulta Hospitalaria</strong></td>
+            <td>Pacientes internados en camas del HNCH (Emergencia, Medicina, Pediatría o UCI) que requieren evaluación toxicológica.</td>
+            <td>Informe Oficial de Interconsulta Presencial (para la Historia Clínica física).</td>
+          </tr>
+          <tr>
+            <td><strong>🌐 3. Teleinterconsulta</strong></td>
+            <td>Pacientes de otros hospitales o postas de salud (IPRESS) del Perú que piden asesoría a distancia por teléfono o videollamada.</td>
+            <td>Informe Oficial de Teleinterconsulta Toxicológica con código único nacional.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- SECCIÓN 4 -->
+      <h2><span>4.</span> Paso a paso: Atención en Consultorio Externo</h2>
+      <p>El formulario de Consultorio Externo está organizado en <strong>pestañas ordenadas</strong> para facilitar tu trabajo:</p>
+
+      <div class="step-card">
+        <div class="step-title">Paso 1: Identificación y Cita (Pestaña 1)</div>
+        <p>• Escribe el <strong>DNI</strong> del paciente y pulsa la lupa 🔍. Si ya estuvo antes en el hospital, sus datos se llenarán automáticamente.</p>
+        <p>• Completa su edad, teléfono y dirección.</p>
+        <p>• <strong>⚠️ ¡MUY IMPORTANTE!</strong> Debes elegir obligatoriamente al <strong>Médico Evaluador CIAT</strong> y al <strong>Médico Solicitante / Derivante</strong>.</p>
+        <p>• Haz clic en <strong>Sección siguiente →</strong>.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Paso 2: Ámbito Laboral y Clínica (Pestañas 2 a 6)</div>
+        <p>• <strong>Ámbito Laboral:</strong> Empresa, puesto de trabajo y tóxico sospechoso (plomo, mercurio, solventes, etc.).</p>
+        <p>• <strong>Examen Clínico:</strong> Presión, pulso, saturación y examen físico.</p>
+        <p>• <strong>Escala SAD PERSONS:</strong> Si hubo intento de autolisis o ingesta voluntaria, marca los síntomas y el sistema calculará el nivel de riesgo solo.</p>
+        <p>• <strong>Laboratorio:</strong> Registra dosajes de metales, colinesterasa u otros exámenes.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Paso 3: Diagnóstico, Guardado e Impresión (Pestaña 7 y 8)</div>
+        <p>• <strong>Diagnóstico CIE-10:</strong> Escribe las primeras letras del diagnóstico (ej. "plomo") y selecciónalo de la lista sugerida.</p>
+        <p>• <strong>Plan de Manejo:</strong> Escribe las indicaciones y el destino (Alta, Control en 30 días, etc.).</p>
+        <p>• <strong>Botón 🖨️ "Guardar e imprimir":</strong> ¡El más usado! Guarda el caso en la computadora e inmediatamente manda a imprimir el Informe Oficial con formato y firmas alineadas a tu impresora.</p>
+      </div>
+
+      <!-- SECCIÓN 5 -->
+      <h2><span>5.</span> ¿Qué significan los recuadros rojos? (Campos obligatorios)</h2>
+      <div class="box-red-error">
+        <strong>🔒 Protección visual silenciosa:</strong><br>
+        En nuestro sistema <strong>NO te saldrán ventanas emergentes ni carteles molestos</strong> que tengas que estar aceptando a cada rato.
+      </div>
+      <ul>
+        <li>Los campos que tienen un asterisco rojo (<strong>*</strong>) son obligatorios.</li>
+        <li>Si olvidas seleccionar un dato importante (como el <em>Médico Evaluador</em> o el <em>Médico Solicitante</em>) y haces clic en "Sección siguiente", el sistema <strong>simplemente pintará el borde del cuadro de color rojo</strong> y pondrá el cursor ahí.</li>
+        <li><strong>¿Cómo se quita el borde rojo?</strong> Solo haz clic en el cuadro y elige una opción. En cuanto elijas al médico, el borde rojo desaparecerá solo.</li>
+      </ul>
+
+      <!-- SECCIÓN 6 -->
+      <h2><span>6.</span> Cómo buscar pacientes antiguos y re-imprimir</h2>
+      <p>Si necesitas revisar una atención de hace semanas o volver a imprimir un documento que se le perdió al paciente:</p>
+      <ol>
+        <li>En la barra azul superior, haz clic en <strong>Casos Registrados</strong>.</li>
+        <li>Escribe el <strong>DNI</strong> o el <strong>Apellido</strong> del paciente en la barra de búsqueda.</li>
+        <li>Al encontrar al paciente, tienes 3 botones directos a la derecha:
+          <ul>
+            <li>👁️ <strong>Ficha:</strong> Abre todos los datos en pantalla para verlos o editarlos.</li>
+            <li>🖨️ <strong>Imprimir:</strong> Manda a imprimir el documento oficial otra vez sin tener que volver a escribir nada.</li>
+            <li>📄 <strong>PDF:</strong> Abre el archivo PDF guardado en la computadora.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <!-- SECCIÓN 7 -->
+      <h2><span>7.</span> Copias de seguridad (Respaldar en 1 clic)</h2>
+      <p>Es muy recomendable hacer una copia de seguridad cada fin de mes o antes de formatear la máquina:</p>
+      <ol>
+        <li>Haz clic en <strong>Respaldo</strong> en la barra superior.</li>
+        <li>Haz clic en el botón verde grande: <strong>⬇️ Descargar Copia de Seguridad Completa (JSON)</strong>.</li>
+        <li>Se descargará un archivito liviano en tu carpeta de Descargas. ¡Cópialo a un USB y todos tus pacientes estarán a salvo!</li>
+      </ol>
+
+      <!-- SECCIÓN 8 -->
+      <h2><span>8.</span> Preguntas Frecuentes (FAQ)</h2>
+
+      <div class="faq-item">
+        <div class="faq-q">❓ ¿Qué hago si se corta el internet en el consultorio?</div>
+        <div class="faq-a">¡Nada! Puedes seguir atendiendo normalmente. El sistema funciona 100% de manera autónoma dentro de la computadora, sin necesidad de conexión a internet.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">❓ ¿Dónde se guardan los archivos PDF que se generan?</div>
+        <div class="faq-a">Se guardan ordenados automáticamente en tu disco dentro de las carpetas <code>Generacion PDF Consultorio Externo</code>, <code>Generacion PDF Interconsulta</code> y <code>Generacion PDF Teleinterconsulta</code>.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">❓ ¿Cómo salgo del sistema al terminar mi jornada?</div>
+        <div class="faq-a">Haz clic en <strong>"Cerrar Sesión"</strong> en la esquina superior derecha o simplemente cierra la ventana haciendo clic en la <strong>X</strong> de la esquina de tu pantalla.</div>
+      </div>
+
+    </div>
+
+    <div class="footer-manual">
+      Centro de Información y Asistencia Toxicológica (CIAT) — Hospital Nacional Cayetano Heredia<br>
+      Lima, Perú • Sistema V2.0 Modular
+    </div>
+  </div>
+
+</body>
+</html>

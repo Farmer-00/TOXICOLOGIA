@@ -1309,7 +1309,7 @@
             <!-- Médico Consultante a Distancia (Nombre, CMP, Tel/WhatsApp) -->
             <div class="form-group form-field required col-span-2">
               <label for="medico_solicitante">Médico Solicitante IPRESS (Nombre completo) *</label>
-              <select id="medico_solicitante" class="form-control" required>
+              <input type="text" id="medico_solicitante" class="form-control" placeholder="Digite el nombre del médico solicitante IPRESS..." required autocomplete="off"><select id="medico_solicitante_old" style="display:none">
                 <option value="">Seleccione...</option>
               </select>
             </div>
@@ -2321,7 +2321,7 @@
       }
 
       // Población dinámica del selector de médicos solicitantes IPRESS
-      const selTic = document.getElementById("medico_solicitante");
+      const selTic = null; // Deshabilitado: médico solicitante IPRESS es campo en blanco para digitar manualmente
       if (selTic && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
         const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
         const valorPrevio = selTic.value;
@@ -2395,7 +2395,7 @@
         }
       }
 
-      const selTic = document.getElementById("medico_solicitante");
+      const selTic = null; // Deshabilitado: médico solicitante IPRESS es campo en blanco para digitar manualmente
       if (selTic && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerMedicosEvaluadores === "function") {
         const medicos = MotorAlmacenamiento.obtenerMedicosEvaluadores().filter(m => m.activo !== false);
         const valorPrevio = selTic.value;

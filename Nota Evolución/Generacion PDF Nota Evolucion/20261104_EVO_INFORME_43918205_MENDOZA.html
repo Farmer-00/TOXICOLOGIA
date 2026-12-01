@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>20261104_EVO_INFORME_43918205_MENDOZA</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 7mm 10mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+      font-size: 9pt;
+      line-height: 1.25;
+      padding: 16px 0 36px;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .toolbar-screen {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      background: #17365d;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .toolbar-screen .info {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toolbar-screen .info span {
+      font-weight: 400;
+      color: #bae6fd;
+      margin-left: 8px;
+      font-size: 12px;
+    }
+
+    .btn-print-action {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    /* Hoja A4 exacta (210mm x 297mm en pantalla, 1 sola página exacta al imprimir) */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 7mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .header-print {
+      width: 100%;
+      border-bottom: 2px solid #0b2545;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .header-title-center {
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .header-title-center h3 {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #0b2545;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .header-title-center h4 {
+      font-size: 9pt;
+      font-weight: bold;
+      color: #17365d;
+      margin: 1px 0;
+    }
+
+    .doc-banner {
+      background-color: #17365d !important;
+      color: #ffffff !important;
+      border: 1.5px solid #0b2545;
+      text-align: center;
+      font-size: 10pt;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      padding: 3px 0;
+      margin: 4px 0 6px;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    .table-section {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 4px;
+      font-size: 8pt;
+    }
+
+    .table-section th, .table-section td {
+      border: 1px solid #64748b;
+      padding: 2.5px 5px;
+      vertical-align: middle;
+    }
+
+    .th-sub {
+      background-color: #f1f5f9 !important;
+      font-weight: bold;
+      font-size: 7.5pt;
+      color: #1e293b;
+    }
+
+    .lbl {
+      font-weight: bold;
+      color: #1e293b;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+    }
+
+    .val {
+      color: #000000;
+      font-size: 8pt;
+    }
+
+    .soap-box {
+      border: 1px solid #64748b;
+      margin-bottom: 4px;
+      border-radius: 2px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .soap-header {
+      background-color: #e2e8f0 !important;
+      font-weight: bold;
+      font-size: 8pt;
+      color: #0b2545;
+      padding: 2.5px 6px;
+      border-bottom: 1px solid #64748b;
+      text-transform: uppercase;
+    }
+
+    .soap-body {
+      padding: 3px 6px;
+      font-size: 8pt;
+      line-height: 1.28;
+      min-height: 24px;
+      color: #0f172a;
+      white-space: pre-wrap;
+    }
+
+    .grid-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1px;
+      margin-bottom: 3px;
+      font-size: 7.8pt;
+      text-align: center;
+    }
+
+    .grid-data-table th, .grid-data-table td {
+      border: 1px solid #94a3b8;
+      padding: 2px 4px;
+    }
+
+    .grid-data-table th {
+      background-color: #f1f5f9 !important;
+      font-weight: bold;
+      color: #1e293b;
+      font-size: 7.2pt;
+    }
+
+    .grid-data-table td {
+      font-size: 7.8pt;
+      font-weight: 600;
+      color: #000000;
+    }
+
+    .dx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.8pt;
+      margin-top: 2px;
+    }
+
+    .dx-table th, .dx-table td {
+      border: 1px solid #64748b;
+      padding: 2px 5px;
+    }
+
+    .dx-table th {
+      background-color: #f1f5f9 !important;
+      font-weight: bold;
+      text-align: left;
+      color: #0b2545;
+      font-size: 7.2pt;
+    }
+
+    .nota-familiar {
+      border: 1px dashed #94a3b8;
+      background-color: #fafafa !important;
+      padding: 3px 6px;
+      font-size: 7.2pt;
+      line-height: 1.2;
+      color: #334155;
+      margin: 3px 0 4px;
+      border-radius: 2px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .signatures-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 38px;
+      padding: 0 20px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .sign-col {
+      width: 44%;
+      text-align: center;
+      border-top: 1.5px solid #000000;
+      padding-top: 4px;
+      font-size: 7.8pt;
+      line-height: 1.2;
+    }
+
+    .sign-name {
+      font-weight: bold;
+      font-size: 8.2pt;
+      color: #000000;
+      text-transform: uppercase;
+    }
+
+    .sign-detail {
+      font-size: 7.2pt;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .toolbar-screen {
+        display: none !important;
+      }
+      .a4-sheet {
+        width: 100% !important;
+        height: auto !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="a4-sheet">
+
+    <!-- 1. MEMBRETE OFICIAL HNCH - CIAT -->
+    <div class="header-print">
+      <div class="header-title-center">
+        <h3>HOSPITAL NACIONAL CAYETANO HEREDIA</h3>
+        <h4>CENTRO DE INFORMACIÓN Y ASISTENCIA TOXICOLÓGICA (CIAT)</h4>
+      </div>
+    </div>
+
+    <!-- 2. TÍTULO DEL DOCUMENTO -->
+    <div class="doc-banner">
+      NOTA DE EVOLUCIÓN CLÍNICA — TOXICOLOGÍA
+    </div>
+
+    <!-- 3. TABLA DE FILIACIÓN, CAMA Y TEMPORALIDAD -->
+    <table class="table-section">
+      <tr>
+        <td class="lbl" style="width:9%;">FECHA:</td>
+        <td class="val" style="width:13%;">04/11/2026</td>
+        <td class="lbl" style="width:8%;">HORA:</td>
+        <td class="val" style="width:12%;">08:45 hrs</td>
+        <td class="lbl" style="width:8%;">EDAD:</td>
+        <td class="val" style="width:12%;">38 años</td>
+        <td class="lbl" style="width:8%;">SEXO:</td>
+        <td class="val" style="width:14%;">Masculino</td>
+        <td class="lbl" style="width:8%;">CAMA:</td>
+        <td class="val" style="width:8%;"><strong>18</strong></td>
+      </tr>
+      <tr>
+        <td class="lbl">PACIENTE:</td>
+        <td class="val" colspan="5"><strong>MENDOZA SALAZAR, ROBERTO CARLOS</strong></td>
+        <td class="lbl">DNI / DOC:</td>
+        <td class="val" colspan="3">43918205</td>
+      </tr>
+      <tr>
+        <td class="lbl" colspan="2">HISTORIA CLÍNICA:</td>
+        <td class="val" colspan="2">2026-94815</td>
+        <td class="lbl" colspan="2">DÍA EVOLUCIÓN:</td>
+        <td class="val" colspan="4"><strong>Día 2 de Hospitalización</strong></td>
+      </tr>
+    </table>
+
+    <!-- 4. (S) SUBJETIVO -->
+    <div class="soap-box">
+      <div class="soap-header">(S) SUBJETIVO (Anamnesis / Estado en las últimas 24 horas)</div>
+      <div class="soap-body">Paciente en su 2do día de hospitalización por intoxicación aguda por carbamatos (Metomilo). Refiere marcada mejoría clínica respecto al ingreso; niega sialorrea, niega náuseas, vómitos o dolor abdominal. Refiere adecuada tolerancia a líquidos orales claros y descanso nocturno reparador sin disnea ni fasciculaciones.</div>
+    </div>
+
+    <!-- 5. (O) OBJETIVO: EXPLORACIÓN FÍSICA, SIGNOS VITALES Y BALANCE HÍDRICO -->
+    <div class="soap-box">
+      <div class="soap-header">(O) EXPLORACIÓN FÍSICA AL MOMENTO DE LA EVALUACIÓN &amp; PARÁMETROS VITALES</div>
+      <div style="padding: 3px 6px;">
+        <table class="grid-data-table">
+          <thead>
+            <tr>
+              <th style="width:13%;">PA (Presión)</th>
+              <th style="width:11%;">FC (Pulso)</th>
+              <th style="width:11%;">FR (Resp.)</th>
+              <th style="width:11%;">Temp.</th>
+              <th style="width:11%;">SatO2</th>
+              <th style="width:11%;">FiO2</th>
+              <th style="width:14%;">Peso</th>
+              <th style="width:18%;">Glasgow</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>118/74 mmHg</td>
+              <td>76 lpm</td>
+              <td>17 rpm</td>
+              <td>36.7 °C</td>
+              <td>98 %</td>
+              <td>21 %</td>
+              <td>71.5 Kg</td>
+              <td>15/15</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="grid-data-table" style="margin-top:2px; margin-bottom:3px;">
+          <thead>
+            <tr>
+              <th style="width:36%;">BALANCE HÍDRICO ACUMULADO PREVIO (24h)</th>
+              <th style="width:32%;">EGRESOS TOTALES</th>
+              <th style="width:32%;">BALANCE TOTAL RESULTANTE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>+380 mL</td>
+              <td>1920 mL</td>
+              <td>+240 mL</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="table-section" style="margin-bottom:1px; font-size:7.8pt;">
+          <tr>
+            <td style="width:18%;" class="th-sub">NEUROLÓGICO:</td>
+            <td class="val" colspan="3">Lúcido, orientado en tiempo, espacio y persona (LOTEP), Glasgow 15/15, pupilas isocóricas 3 mm fotorreactivas, sin fasciculaciones ni déficit motor.</td>
+          </tr>
+          <tr>
+            <td class="th-sub">OROFARINGE:</td>
+            <td class="val" style="width:32%;">Mucosas orales húmedas, rosadas, sin sialorrea ni lesiones cáusticas.</td>
+            <td style="width:18%;" class="th-sub">CARDIOVASCULAR:</td>
+            <td class="val" style="width:32%;">Ruidos cardíacos rítmicos, regulares, de buen tono e intensidad, no soplos, pulsos periféricos simétricos.</td>
+          </tr>
+          <tr>
+            <td class="th-sub">RESPIRATORIO:</td>
+            <td class="val">Murmullo vesicular pasa bien en ambos campos pulmonares, sin roncantes ni sibilantes, sin broncorrea.</td>
+            <td class="th-sub">ABDOMEN:</td>
+            <td class="val">Blando, depresible, no doloroso a la palpación superficial ni profunda, ruidos hidroaéreos normoactivos.</td>
+          </tr>
+          <tr>
+            <td class="th-sub">G.U. / DIURESIS:</td>
+            <td class="val">Diuresis espontánea conservada clara: 1450 mL/24h (flujo urinario 0.84 mL/kg/h).</td>
+            <td class="th-sub">PIEL / EXTREMIDADES:</td>
+            <td class="val">Piel tibia, normocrómica, elástica, llenado capilar &lt; 2 segundos, sin edemas periféricos.</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. (O) LABORATORIO, BIOQUÍMICA, GASES ARTERIALES (AGA) Y FUNCIÓN RENAL -->
+    <div class="soap-box">
+      <div class="soap-header">(O) PARÁMETROS DE LABORATORIO, BIOQUÍMICA, GASES ARTERIALES (AGA) &amp; OXIGENACIÓN</div>
+      <div style="padding: 3px 6px;">
+        <table class="grid-data-table">
+          <thead>
+            <tr>
+              <th>Hb (g/dL)</th>
+              <th>Hto (%)</th>
+              <th>Plaquetas (x10³/uL)</th>
+              <th>LEUC (/uL)</th>
+              <th>PCR (mg/L)</th>
+              <th>Hgt (mg/dL)</th>
+              <th>Na (mEq/L)</th>
+              <th>K (mEq/L)</th>
+              <th>Cl (mEq/L)</th>
+              <th>Ca (mg/dL)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>14.1</td>
+              <td>42.5</td>
+              <td>238000</td>
+              <td>8200</td>
+              <td>3.8</td>
+              <td>96</td>
+              <td>140</td>
+              <td>4.2</td>
+              <td>104</td>
+              <td>9.4</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="grid-data-table">
+          <thead>
+            <tr>
+              <th>AGA: pH</th>
+              <th>pCO2 (mmHg)</th>
+              <th>HCO3 (mEq/L)</th>
+              <th>EB (mEq/L)</th>
+              <th>Lactato (mmol/L)</th>
+              <th>Índice PaFi</th>
+              <th>Urea (mg/dL)</th>
+              <th>Creatinina (mg/dL)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>7.41</td>
+              <td>37.8</td>
+              <td>24.1</td>
+              <td>-0.4</td>
+              <td>1.10</td>
+              <td>395</td>
+              <td>28</td>
+              <td>0.86</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:7.3pt; color:#1e293b; margin-top:1px;">
+          <strong>OTROS EXÁMENES TOXICOLÓGICOS:</strong> Colinesterasa sérica de control: 5,920 U/L (en ascenso progresivo) | EKG: Ritmo sinusal FC 76 lpm, QTc 408 ms.
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. (A) ANÁLISIS & DIAGNÓSTICOS -->
+    <div class="soap-box">
+      <div class="soap-header">(A) ANÁLISIS CLÍNICO-TOXICOLÓGICO &amp; DIAGNÓSTICOS DE EVOLUCIÓN</div>
+      <div class="soap-body" style="min-height:24px;">Paciente varón de 38 años en su 2do día de evolución hospitalaria por intoxicación aguda por carbamato (Metomilo), cursando con resolución completa del toxíndrome colinérgico tras destete exitoso de atropina hace 18 horas. Hemodinámicamente estable, ventilando espontáneamente a FiO2 ambiental con PaFi 395, equilibrio ácido-base compensado (pH 7.41, lactato 1.10 mmol/L), función renal preservada (Cr 0.86 mg/dL) y recuperación progresiva de actividad de colinesterasa sérica (5,920 U/L). Sin signos de síndrome intermedio ni compromiso neurológico.</div>
+      <div style="padding: 0 6px 3px;">
+        <table class="dx-table">
+          <thead>
+            <tr>
+              <th style="width:65%;">DIAGNÓSTICO DE INGRESO / EVOLUCIÓN</th>
+              <th style="width:20%; text-align:center;">CÓDIGO CIE-10</th>
+              <th style="width:15%; text-align:center;">TIPO DX</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Efecto tóxico de plaguicidas organofosforados y carbamatos</td>
+              <td style="text-align:center; font-weight:bold;">T60.0</td>
+              <td style="text-align:center;">Definitivo (D)</td>
+            </tr>
+            <tr>
+              <td>Autointoxicación accidental por exposición a plaguicidas</td>
+              <td style="text-align:center; font-weight:bold;">X48</td>
+              <td style="text-align:center;">Definitivo (D)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 8. (P) PLAN TERAPÉUTICO -->
+    <div class="soap-box">
+      <div class="soap-header">(P) PLAN TERAPÉUTICO &amp; INDICACIONES MÉDICAS</div>
+      <div class="soap-body" style="min-height:28px;">1. Dieta blanda hipograsa + líquidos orales a voluntad.<br>2. ClNa 0.9% 1000 mL EV a 60 mL/h (mantener vía salinizada según tolerancia oral).<br>3. Omeprazol 40 mg EV cada 24 horas.<br>4. Suspendida infusión de Atropina; vigilancia clínica de frecuencia cardíaca, diámetro pupilar y auscultación pulmonar cada 4 horas.<br>5. Control de signos vitales y balance hídrico estricto.<br>6. Evaluación por psiquiatría / salud mental y preparación de alta médica toxicológica en 24 horas con control por Consultorio Externo CIAT.</div>
+    </div>
+
+    <!-- 9. NOTA AL PACIENTE / FAMILIAR -->
+    <div class="nota-familiar">
+      <strong>Nota informativa al familiar:</strong> Se informa detalladamente al familiar presente sobre el padecimiento actual, respuesta favorable al manejo médico, evolución hemodinámica y pronóstico de su familiar. Asimismo, se informa que la evolución no se encuentra exenta de complicaciones, absolviéndose dudas e interrogantes a entera satisfacción.
+    </div>
+
+    <!-- 10. FIRMAS INSTITUCIONALES -->
+    <div class="signatures-row">
+      <div class="sign-col">
+        <div class="sign-name">SALAZAR VÁSQUEZ, MARÍA ELENA (MADRE)</div>
+        <div class="sign-detail">Firma del Paciente o Familiar Responsable<br>DNI: 09482716</div>
+      </div>
+      <div class="sign-col">
+        <div class="sign-name">DR. GERSON VILCA AYLLON</div>
+        <div class="sign-detail">Médico Evaluador<br>CMP: 78491 — RNE: 35120</div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

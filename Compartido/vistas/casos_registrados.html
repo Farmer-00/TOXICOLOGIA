@@ -186,6 +186,10 @@
         <span>🩺 Consultorio Externo</span>
         <span class="tab-badge" id="tabCountConsult">0</span>
       </button>
+      <button type="button" class="modality-quick-tab" data-mod="nota_evolucion" id="tabEvo" role="tab">
+        <span>📋 Nota de Evolución</span>
+        <span class="tab-badge" id="tabCountEvo">0</span>
+      </button>
     </div>
 
     <!-- BUSCADOR INTEGRADO EN VIVO Y HERRAMIENTAS -->
@@ -479,6 +483,7 @@
     function clasificarModalidadRegistro(m) {
       const str = String(m || "").toLowerCase();
       if (str.includes("tele")) return "teleinterconsulta";
+      if (str.includes("evolucion") || str.includes("evolución") || str.includes("evo")) return "nota_evolucion";
       if (str.includes("consultorio") || str.includes("ambulatorio")) return "consultorio";
       return "interconsulta";
     }
@@ -764,11 +769,12 @@
      * Actualiza los contadores de cada pestaña y de los KPIs en tiempo real
      */
     function actualizarConteos() {
-      let cInter = 0, cTele = 0, cConsult = 0, cCrit = 0;
+      let cInter = 0, cTele = 0, cConsult = 0, cEvo = 0, cCrit = 0;
 
       todosLosCasos.forEach(c => {
         const m = clasificarModalidadRegistro(c.modalidad);
         if (m === "teleinterconsulta") cTele++;
+        else if (m === "nota_evolucion") cEvo++;
         else if (m === "consultorio") cConsult++;
         else cInter++;
 
@@ -789,6 +795,8 @@
       document.getElementById("tabCountInter").textContent = cInter;
       document.getElementById("tabCountTele").textContent = cTele;
       document.getElementById("tabCountConsult").textContent = cConsult;
+      const elTabEvo = document.getElementById("tabCountEvo");
+      if (elTabEvo) elTabEvo.textContent = cEvo;
     }
 
     /**
@@ -824,6 +832,10 @@
         } else if (modClasif === "consultorio") {
           badgeMod = "badge-consultorio";
           carpetaDestino = "Consultorio Externo/Generación PDF Consultorio Externo/";
+        } else if (modClasif === "nota_evolucion") {
+          badgeMod = "badge-interconsulta";
+          modEtiqueta = "Nota de Evolución";
+          carpetaDestino = "Nota Evolución/Generacion PDF Nota Evolucion/";
         }
 
         // Severidad

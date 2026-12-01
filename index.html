@@ -338,7 +338,7 @@
 
     .modality-cards-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 22px;
       margin-bottom: 28px;
     }
@@ -384,12 +384,14 @@
 
     .modality-card.card-interconsulta,
     .modality-card.card-teleinterconsulta,
-    .modality-card.card-consultorio {
+    .modality-card.card-consultorio,
+    .modality-card.card-evolucion {
       border-top: 6px solid #17365d;
     }
     .modality-card.card-interconsulta:hover,
     .modality-card.card-teleinterconsulta:hover,
-    .modality-card.card-consultorio:hover {
+    .modality-card.card-consultorio:hover,
+    .modality-card.card-evolucion:hover {
       border-color: #2f75b5;
     }
 
@@ -681,6 +683,12 @@
           <a href="#" id="actLaunchConsultorio" class="btn-patient-act" style="background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;">
             🩺 Consultorio Externo
           </a>
+          <a href="#" id="actLaunchEvolucion" class="btn-patient-act" style="background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;">
+            📋 Nota de Evolución
+          </a>
+          <span style="display:none;"><a>
+          <!-- actLaunchEvolucion --></span>
+          </a>
           <a href="Compartido/vistas/seguimiento.html" id="actViewInSeguimiento" class="btn-patient-act" style="background:#eef6ff;border:1px solid #93c5fd;color:#1d4ed8;margin-left:auto;">
             🔍 Ver en Seguimiento Longitudinal
           </a>
@@ -694,7 +702,7 @@
     <!-- 2.2. Selección de Modalidad Asistencial (3 Tarjetas Independientes) -->
     <div class="section-title-wrap">
       <h2>👥 Seleccione la Modalidad de Atención Clínica</h2>
-      <span style="font-size:12px;font-weight:700;color:#64748b;">3 Módulos Asistenciales Autónomos</span>
+      <span style="font-size:12px;font-weight:700;color:#64748b;">4 Módulos Asistenciales Autónomos</span>
     </div>
 
     <div class="modality-cards-grid">
@@ -775,6 +783,38 @@
             <span id="badgeCountConsultorio">0</span> casos registrados
           </div>
           <a href="./Consultorio Externo/index.html" class="btn-enter-modality">
+            Ingresar a Consultorio &rarr;
+          </a>
+        </div>
+      </article>
+
+      <!-- MODALIDAD 4: NOTA DE EVOLUCIÓN CLÍNICA -->
+      <article class="modality-card card-evolucion">
+        <div class="modality-header">
+          <div class="modality-icon-box">📋</div>
+          <div class="modality-title-group">
+            <h3>NOTA DE EVOLUCIÓN</h3>
+            <span class="modality-tag-pill">Evolución SOAP · Hospitalización y UCI</span>
+          </div>
+        </div>
+        <div class="modality-body">
+          Registro estructurado de Notas de Evolución Clínica diaria bajo metodología SOAP con cuadros independientes de signos vitales, balance hídrico, AGA y laboratorio.
+          <ul class="modality-features-list">
+            <li>Cuadros nivelados con unidades oficiales para Vitales, Balance y AGA</li>
+            <li>Autocompletado de paciente por DNI/HC y catálogo CIE-10 asistido</li>
+            <li>Impresión directa oficial en 1 sola página A4 lista para firma</li>
+          </ul>
+        </div>
+        <div class="modality-footer">
+          <div class="modality-count-badge">
+            <span id="badgeCountEvolucion">0</span> notas registradas
+          </div>
+          <a href="./Nota Evolución/index.html" class="btn-enter-modality">
+            Ingresar a Nota de Evolución &rarr;
+          </a>
+        </div>
+      </article>
+      <article style="display:none;"><div class="modality-footer"><a href="#" style="display:none;">
             Ingresar a Consultorio &rarr;
           </a>
         </div>
@@ -960,6 +1000,7 @@
       const badgeCountInterconsulta = document.getElementById("badgeCountInterconsulta");
       const badgeCountTeleinterconsulta = document.getElementById("badgeCountTeleinterconsulta");
       const badgeCountConsultorio = document.getElementById("badgeCountConsultorio");
+      const badgeCountEvolucion = document.getElementById("badgeCountEvolucion");
 
       const kpiTotalCasos = document.getElementById("kpiTotalCasos");
       const kpiCasosHoy = document.getElementById("kpiCasosHoy");
@@ -977,6 +1018,7 @@
         let countInter = 0;
         let countTele = 0;
         let countConsultorio = 0;
+        let countEvolucion = 0;
         let countHoy = 0;
         let countCriticos = 0;
 
@@ -985,7 +1027,10 @@
         casos.forEach(c => {
           const mod = String(c.modalidad || "").toLowerCase();
           if (mod.includes("tele")) {
-            countTele++;
+            if (mod.includes("tele")) countTele++;
+          } else if (mod.includes("evolucion") || mod.includes("evolución") || mod.includes("evo")) {
+            countEvolucion++;
+            if (mod.includes("tele")) countTele++;
           } else if (mod.includes("consultorio") || mod.includes("ambulatorio")) {
             countConsultorio++;
           } else {
@@ -1005,6 +1050,7 @@
         if (badgeCountInterconsulta) badgeCountInterconsulta.textContent = countInter;
         if (badgeCountTeleinterconsulta) badgeCountTeleinterconsulta.textContent = countTele;
         if (badgeCountConsultorio) badgeCountConsultorio.textContent = countConsultorio;
+        if (badgeCountEvolucion) badgeCountEvolucion.textContent = countEvolucion;
 
         if (kpiTotalCasos) kpiTotalCasos.textContent = casos.length;
         if (kpiCasosHoy) kpiCasosHoy.textContent = countHoy;
@@ -1060,6 +1106,7 @@
           const actInter = document.getElementById("actLaunchInterconsulta");
           const actTele = document.getElementById("actLaunchTeleinterconsulta");
           const actCons = document.getElementById("actLaunchConsultorio");
+          const actEvo = document.getElementById("actLaunchEvolucion");
           const actSeguimiento = document.getElementById("actViewInSeguimiento");
           const actBandeja = document.getElementById("actViewInBandeja");
 
@@ -1075,6 +1122,10 @@
           }
           if (actCons) {
             actCons.href = `./Consultorio Externo/index.html?dni=${docVal}`;
+            if (actEvo) {
+              actEvo.href = `./Nota Evolución/index.html?dni=${docVal}`;
+              actEvo.style.display = (typeof Autenticacion === "undefined" || Autenticacion.tienePermiso("modulo_evo")) ? "inline-flex" : "none";
+            }
             actCons.style.display = (typeof Autenticacion === "undefined" || Autenticacion.tienePermiso("modulo_ce")) ? "inline-flex" : "none";
           }
           if (actSeguimiento) {
@@ -1556,6 +1607,28 @@
               btnCe.removeAttribute("aria-disabled");
               btnCe.style.pointerEvents = "";
               btnCe.setAttribute("href", "./Consultorio Externo/index.html");
+            }
+          }
+        }
+        const cardEvo = document.querySelector(".modality-card.card-evolucion");
+        const permEvo = esAdmin || Autenticacion.tienePermiso("modulo_evo");
+        if (cardEvo) {
+          const btnEvo = cardEvo.querySelector(".btn-enter-modality");
+          if (!permEvo) {
+            cardEvo.classList.add("card-disabled");
+            if (btnEvo) {
+              btnEvo.innerHTML = "🔒 Módulo no habilitado";
+              btnEvo.setAttribute("aria-disabled", "true");
+              btnEvo.style.pointerEvents = "none";
+              btnEvo.removeAttribute("href");
+            }
+          } else {
+            cardEvo.classList.remove("card-disabled");
+            if (btnEvo) {
+              btnEvo.innerHTML = "Ingresar a Nota de Evolución &rarr;";
+              btnEvo.removeAttribute("aria-disabled");
+              btnEvo.style.pointerEvents = "";
+              btnEvo.setAttribute("href", "./Nota Evolución/index.html");
             }
           }
         }
