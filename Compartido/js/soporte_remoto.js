@@ -18,8 +18,8 @@
   const WEBHOOK_KEY = "HNCH_TOX_SOPORTE_WEBHOOK_URL";
   const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzLBvxDhMCfZoFYajpBppTRYTedxKAaku6ATw6eIegreF5GobbuMQokZ23Vkzcdog-K/exec";
   const MAX_ERRORS = 60;
-  const LOCAL_BUILD_FALLBACK = "20261201-07";
-  const LOCAL_VERSION_FALLBACK = "2.1.6";
+  const LOCAL_BUILD_FALLBACK = "20261204-01";
+  const LOCAL_VERSION_FALLBACK = "2.1.7";
 
   function calcularRutaRaiz() {
     let rawPath = window.location.pathname.replace(/\\/g, "/");

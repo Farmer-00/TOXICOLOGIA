@@ -1,6 +1,6 @@
 {
-  "version": "2.1.6",
-  "build": "20261201-07",
-  "fecha": "2026-12-01",
-  "notas": "Blindaje PowerShell 5.1 (UTF-8 y correlativos), anonimización de rutas PDF, permiso modulo_evo, validación completa Teleinterconsulta y escapeHtml"
+  "version": "2.1.7",
+  "build": "20261204-01",
+  "fecha": "2026-12-04",
+  "notas": "Panel de personalización de numeración (solo Admin), respaldo/restauración JSON completo con usuarios y migración total, escaneo dual de carpetas PDF (con/sin tilde) y apertura intacta de PDFs físicos importados (/openpdf)"
 }

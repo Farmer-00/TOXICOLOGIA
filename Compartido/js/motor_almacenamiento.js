@@ -18,6 +18,45 @@
   const MEDICOS_KEY = "HNCH_TOX_MEDICOS_EVALUADORES";
   const DELETED_CASES_KEY = "HNCH_TOX_CASOS_ELIMINADOS";
   const CORRELATIVOS_KEY = "HNCH_TOX_CORRELATIVOS";
+  const CORRELATIVOS_CONFIG_KEY = "HNCH_TOX_CORRELATIVOS_CONFIG";
+  const MODALIDADES_CORRELATIVAS = [
+    "INTERCONSULTA",
+    "TELEINTERCONSULTA",
+    "CONSULTORIO_EXTERNO",
+    "NOTA_EVOLUCION"
+  ];
+  const PREFIJOS_CORRELATIVOS_DEFAULT = {
+    INTERCONSULTA: "HNCH-IC",
+    TELEINTERCONSULTA: "HNCH-TIC",
+    CONSULTORIO_EXTERNO: "HNCH-CE",
+    NOTA_EVOLUCION: "HNCH-EVO"
+  };
+
+  function esAdministradorActivo() {
+    try {
+      let sesion = null;
+      if (global.Autenticacion) {
+        if (typeof global.Autenticacion.esAdmin === "function") {
+          return !!global.Autenticacion.esAdmin();
+        }
+        if (typeof global.Autenticacion.obtenerUsuarioActual === "function") {
+          sesion = global.Autenticacion.obtenerUsuarioActual();
+        } else if (typeof global.Autenticacion.obtenerSesionActual === "function") {
+          sesion = global.Autenticacion.obtenerSesionActual();
+        }
+      }
+      if (!sesion) {
+        const raw = sessionStorage.getItem("HNCH_ACTIVE_SESSION") || localStorage.getItem("HNCH_ACTIVE_SESSION");
+        if (raw) sesion = JSON.parse(raw);
+      }
+      if (!sesion) return false;
+      const role = String(sesion.role || sesion.rol || "").toLowerCase().trim();
+      const user = String(sesion.username || sesion.usuario || "").toLowerCase().trim();
+      return role === "admin" || role === "administrador" || user === "admin";
+    } catch {
+      return false;
+    }
+  }
 
   function obtenerClaveModalidadCorrelativo(modalidad) {
     const m = String(modalidad || "").toLowerCase();
@@ -27,12 +66,66 @@
     return "INTERCONSULTA";
   }
 
+  function leerConfigCorrelativos() {
+    const base = {
+      digitos: 4,
+      prefijos: { ...PREFIJOS_CORRELATIVOS_DEFAULT },
+      override_manual: {
+        INTERCONSULTA: false,
+        TELEINTERCONSULTA: false,
+        CONSULTORIO_EXTERNO: false,
+        NOTA_EVOLUCION: false
+      }
+    };
+    try {
+      const raw = localStorage.getItem(CORRELATIVOS_CONFIG_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return base;
+      const dig = parseInt(parsed.digitos, 10);
+      if (Number.isFinite(dig) && dig >= 3 && dig <= 6) base.digitos = dig;
+      if (parsed.prefijos && typeof parsed.prefijos === "object") {
+        MODALIDADES_CORRELATIVAS.forEach(k => {
+          const p = String(parsed.prefijos[k] || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+          if (p) base.prefijos[k] = p.slice(0, 16);
+        });
+      }
+      if (parsed.override_manual && typeof parsed.override_manual === "object") {
+        MODALIDADES_CORRELATIVAS.forEach(k => {
+          base.override_manual[k] = !!parsed.override_manual[k];
+        });
+      }
+      return base;
+    } catch {
+      return base;
+    }
+  }
+
+  function guardarConfigCorrelativos(cfg) {
+    try {
+      localStorage.setItem(CORRELATIVOS_CONFIG_KEY, JSON.stringify(cfg || leerConfigCorrelativos()));
+    } catch (e) {}
+  }
+
   function prefijoPorModalidad(modalidad) {
     const clave = obtenerClaveModalidadCorrelativo(modalidad);
-    if (clave === "NOTA_EVOLUCION") return "HNCH-EVO";
-    if (clave === "TELEINTERCONSULTA") return "HNCH-TIC";
-    if (clave === "CONSULTORIO_EXTERNO") return "HNCH-CE";
-    return "HNCH-IC";
+    const cfg = leerConfigCorrelativos();
+    return (cfg.prefijos && cfg.prefijos[clave]) || PREFIJOS_CORRELATIVOS_DEFAULT[clave] || "HNCH-IC";
+  }
+
+  function formatearNumeroCorrelativo(numero, digitosOpcional = null) {
+    const n = parseInt(numero, 10);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    const dig = (Number.isFinite(digitosOpcional) && digitosOpcional >= 3 && digitosOpcional <= 6)
+      ? digitosOpcional
+      : leerConfigCorrelativos().digitos;
+    return String(n).padStart(dig, "0");
+  }
+
+  function formatearCodigoCorrelativo(modalidad, numero) {
+    const numStr = formatearNumeroCorrelativo(numero);
+    if (!numStr) return "";
+    return `${prefijoPorModalidad(modalidad)}-${numStr}`;
   }
 
   function leerCorrelativos() {
@@ -49,21 +142,20 @@
     try { localStorage.setItem(CORRELATIVOS_KEY, JSON.stringify(map || {})); } catch (e) {}
   }
 
-  function sincronizarCorrelativosDesdeCasos(listaCasos = [], correlativosEntrantes = null) {
-    const map = leerCorrelativos();
-    if (correlativosEntrantes && typeof correlativosEntrantes === "object") {
-      Object.keys(correlativosEntrantes).forEach(k => {
-        const v = parseInt(correlativosEntrantes[k], 10);
-        if (Number.isFinite(v) && v > (parseInt(map[k], 10) || 0)) map[k] = v;
-      });
-    }
+  function calcularMaximosDesdeCasos(listaCasos = []) {
+    const maxMap = {
+      INTERCONSULTA: 0,
+      TELEINTERCONSULTA: 0,
+      CONSULTORIO_EXTERNO: 0,
+      NOTA_EVOLUCION: 0
+    };
     const explorar = (arr) => {
       if (!Array.isArray(arr)) return;
       arr.forEach(c => {
         if (!c || typeof c !== "object") return;
         const k = obtenerClaveModalidadCorrelativo(c.modalidad);
         const n = parseInt(c.numero_correlativo, 10);
-        if (Number.isFinite(n) && n > (parseInt(map[k], 10) || 0)) map[k] = n;
+        if (Number.isFinite(n) && n > (maxMap[k] || 0)) maxMap[k] = n;
       });
     };
     explorar(listaCasos);
@@ -71,15 +163,45 @@
       const trash = JSON.parse(localStorage.getItem("HNCH_TOX_PAPELERA_HISTORICO") || "[]");
       explorar(trash);
     } catch {}
+    return maxMap;
+  }
+
+  function sincronizarCorrelativosDesdeCasos(listaCasos = [], correlativosEntrantes = null, respetarOverrideManual = true) {
+    const map = leerCorrelativos();
+    const cfg = leerConfigCorrelativos();
+    const override = (respetarOverrideManual && cfg && cfg.override_manual) ? cfg.override_manual : {};
+
+    if (correlativosEntrantes && typeof correlativosEntrantes === "object") {
+      Object.keys(correlativosEntrantes).forEach(k => {
+        const v = parseInt(correlativosEntrantes[k], 10);
+        if (Number.isFinite(v) && v >= 0) {
+          if (override[k]) return;
+          if (v > (parseInt(map[k], 10) || 0)) map[k] = v;
+        }
+      });
+    }
+
+    const maxCasos = calcularMaximosDesdeCasos(listaCasos);
+    MODALIDADES_CORRELATIVAS.forEach(k => {
+      if (override[k]) {
+        if (!Number.isFinite(parseInt(map[k], 10)) || parseInt(map[k], 10) < 0) map[k] = 0;
+        return;
+      }
+      if (maxCasos[k] > (parseInt(map[k], 10) || 0)) {
+        map[k] = maxCasos[k];
+      }
+    });
+
     guardarCorrelativos(map);
     return map;
   }
 
   function obtenerSiguienteCorrelativo(modalidad, listaCasos = []) {
     const k = obtenerClaveModalidadCorrelativo(modalidad);
-    const map = sincronizarCorrelativosDesdeCasos(listaCasos);
-    const actual = parseInt(map[k], 10) || 0;
-    const siguiente = actual + 1;
+    const map = sincronizarCorrelativosDesdeCasos(listaCasos, null, true);
+    const actual = parseInt(map[k], 10);
+    const base = Number.isFinite(actual) && actual >= 0 ? actual : 0;
+    const siguiente = base + 1;
     map[k] = siguiente;
     guardarCorrelativos(map);
     return siguiente;
@@ -135,10 +257,12 @@
     }
     const clave = obtenerClaveModalidadCorrelativo(c.modalidad);
     const etiquetaMod = clave === "NOTA_EVOLUCION" ? "EVOLUCION" : clave === "TELEINTERCONSULTA" ? "TELEINTERCONSULTA" : clave === "CONSULTORIO_EXTERNO" ? "CONSULTORIO" : "INTERCONSULTA";
+    const corrStr = formatearNumeroCorrelativo(c.numero_correlativo);
+    const segCorr = corrStr ? `_${corrStr}` : "";
     const dniLimpio = String(c.dni_paciente || c.numero_documento || c.dni || c.historia_clinica || "SINDOC").replace(/[^\w]/g, "").toUpperCase() || "SINDOC";
     const apellidoLimpio = normalizarTextoComparacion(c.nombre_paciente || "PACIENTE").split(" ").slice(0, 2).join("_").replace(/[^A-Z0-9_]/g, "") || "PACIENTE";
     const extra = sufijoTipo ? `_${String(sufijoTipo).replace(/[^A-Za-z0-9]/g, "").toUpperCase()}` : "";
-    return `${fechaYmd}_${horaHm}_${etiquetaMod}${extra}_${dniLimpio}_${apellidoLimpio}.pdf`;
+    return `${fechaYmd}_${horaHm}_${etiquetaMod}${extra}${segCorr}_${dniLimpio}_${apellidoLimpio}.pdf`;
   }
 
   /**
@@ -869,10 +993,118 @@
     obtenerFechaLocalISO,
     normalizarRegistro,
     CORRELATIVOS_KEY,
+    CORRELATIVOS_CONFIG_KEY,
+    esAdministradorActivo,
     generarIdCaso,
     generarNombreArchivoPdf,
+    formatearNumeroCorrelativo,
+    formatearCodigoCorrelativo,
     obtenerSiguienteCorrelativo,
     sincronizarCorrelativosDesdeCasos,
+
+    /**
+     * Devuelve el estado actual de numeración/correlativos para las 4 modalidades.
+     */
+    obtenerConfiguracionNumeracion: function () {
+      const casos = this.obtenerCasos();
+      const maxEnCasos = calcularMaximosDesdeCasos(casos);
+      const actuales = sincronizarCorrelativosDesdeCasos(casos, null, true);
+      const cfg = leerConfigCorrelativos();
+      const siguientes = {};
+      const codigosSiguientes = {};
+      MODALIDADES_CORRELATIVAS.forEach(k => {
+        const cur = Number.isFinite(parseInt(actuales[k], 10)) && parseInt(actuales[k], 10) >= 0 ? parseInt(actuales[k], 10) : 0;
+        actuales[k] = cur;
+        siguientes[k] = cur + 1;
+        codigosSiguientes[k] = formatearCodigoCorrelativo(k, cur + 1);
+      });
+      return {
+        digitos: cfg.digitos,
+        prefijos: { ...cfg.prefijos },
+        correlativos: { ...actuales },
+        max_en_casos: maxEnCasos,
+        siguientes,
+        codigos_siguientes: codigosSiguientes,
+        override_manual: { ...cfg.override_manual }
+      };
+    },
+
+    /**
+     * Modifica la numeración personalizada por modalidad (EXCLUSIVO ADMINISTRADOR).
+     */
+    guardarConfiguracionNumeracion: function (opciones) {
+      if (!esAdministradorActivo()) {
+        return { ok: false, error: "Acceso denegado: solo el usuario Administrador puede modificar la numeración." };
+      }
+      if (!opciones || typeof opciones !== "object") {
+        return { ok: false, error: "Parámetros de numeración inválidos." };
+      }
+
+      const cfg = leerConfigCorrelativos();
+      const map = leerCorrelativos();
+      const casos = this.obtenerCasos();
+      const maxEnCasos = calcularMaximosDesdeCasos(casos);
+
+      if (opciones.digitos !== undefined) {
+        const d = parseInt(opciones.digitos, 10);
+        if (!Number.isFinite(d) || d < 3 || d > 6) {
+          return { ok: false, error: "La cantidad de dígitos debe estar entre 3 y 6." };
+        }
+        cfg.digitos = d;
+      }
+
+      if (opciones.prefijos && typeof opciones.prefijos === "object") {
+        MODALIDADES_CORRELATIVAS.forEach(k => {
+          if (opciones.prefijos[k] !== undefined) {
+            const p = String(opciones.prefijos[k] || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+            if (p) cfg.prefijos[k] = p.slice(0, 16);
+          }
+        });
+      }
+
+      if (opciones.correlativos && typeof opciones.correlativos === "object") {
+        for (const k of MODALIDADES_CORRELATIVAS) {
+          if (opciones.correlativos[k] !== undefined) {
+            const val = parseInt(opciones.correlativos[k], 10);
+            if (!Number.isFinite(val) || val < 0 || val > 999999) {
+              return { ok: false, error: `Valor de numeración inválido para ${k} (debe ser un entero entre 0 y 999999).` };
+            }
+            map[k] = val;
+            cfg.override_manual[k] = true;
+          }
+        }
+      }
+
+      guardarCorrelativos(map);
+      guardarConfigCorrelativos(cfg);
+
+      try { this.sincronizarConMicroservicio(casos, "configuracion_numeracion_admin"); } catch (e) {}
+
+      return {
+        ok: true,
+        configuracion: this.obtenerConfiguracionNumeracion(),
+        advertencia_menores: MODALIDADES_CORRELATIVAS.filter(k => (map[k] || 0) < (maxEnCasos[k] || 0))
+      };
+    },
+
+    /**
+     * Restaura la numeración al modo automático sincronizado con los casos existentes (EXCLUSIVO ADMINISTRADOR).
+     */
+    restaurarNumeracionAutomatica: function () {
+      if (!esAdministradorActivo()) {
+        return { ok: false, error: "Acceso denegado: solo el usuario Administrador puede modificar la numeración." };
+      }
+      const casos = this.obtenerCasos();
+      const maxEnCasos = calcularMaximosDesdeCasos(casos);
+      const cfg = leerConfigCorrelativos();
+      MODALIDADES_CORRELATIVAS.forEach(k => {
+        cfg.override_manual[k] = false;
+      });
+      guardarConfigCorrelativos(cfg);
+      guardarCorrelativos(maxEnCasos);
+      try { this.sincronizarConMicroservicio(casos, "restauracion_numeracion_automatica"); } catch (e) {}
+      return { ok: true, configuracion: this.obtenerConfiguracionNumeracion() };
+    },
 
     /**
      * Obtiene todos los casos guardados en el almacenamiento local.
@@ -1001,9 +1233,11 @@
         norm.case_id = nuevoId;
         norm.id = nuevoId;
         norm.numero_correlativo = obtenerSiguienteCorrelativo(norm.modalidad, casos);
+        norm.codigo_correlativo = formatearCodigoCorrelativo(norm.modalidad, norm.numero_correlativo);
         caso.case_id = nuevoId;
         caso.id = nuevoId;
         caso.numero_correlativo = norm.numero_correlativo;
+        caso.codigo_correlativo = norm.codigo_correlativo;
         casos.unshift(norm);
         return this.guardarCasos(casos, { motivo: "actualizacion_caso" });
       }
@@ -1012,9 +1246,17 @@
           norm.numero_correlativo = casos[idx].numero_correlativo;
           caso.numero_correlativo = norm.numero_correlativo;
         }
+        if (casos[idx].codigo_correlativo && !norm.codigo_correlativo) {
+          norm.codigo_correlativo = casos[idx].codigo_correlativo;
+          caso.codigo_correlativo = norm.codigo_correlativo;
+        }
       } else if (!norm.numero_correlativo) {
         norm.numero_correlativo = obtenerSiguienteCorrelativo(norm.modalidad, casos);
         caso.numero_correlativo = norm.numero_correlativo;
+      }
+      if (norm.numero_correlativo && !norm.codigo_correlativo) {
+        norm.codigo_correlativo = formatearCodigoCorrelativo(norm.modalidad, norm.numero_correlativo);
+        caso.codigo_correlativo = norm.codigo_correlativo;
       }
 
       if (idx >= 0) {
@@ -1273,6 +1515,7 @@
         reason: motivo,
         count: records.length,
         correlativos: sincronizarCorrelativosDesdeCasos(records),
+        correlativos_config: leerConfigCorrelativos(),
         records: records,
         metadata: {
           generated: new Date().toISOString(),
@@ -1313,7 +1556,10 @@
         const entrantes = data.records;
         const actuales = this.obtenerCasos();
         const fusionados = fusionarColecciones(actuales, entrantes);
-        sincronizarCorrelativosDesdeCasos(fusionados, (typeof parsed !== "undefined" && parsed?.correlativos) || (typeof data !== "undefined" && data?.correlativos) || null);
+        if (data?.correlativos_config && typeof data.correlativos_config === "object") {
+          guardarConfigCorrelativos({ ...leerConfigCorrelativos(), ...data.correlativos_config });
+        }
+        sincronizarCorrelativosDesdeCasos(fusionados, data?.correlativos || null);
         this.guardarCasos(fusionados, { sincronizarMicroservicio: false });
 
         return {
@@ -1603,13 +1849,64 @@
 </div></body></html>`;
     },
 
+    /**
+     * Solicita al microservicio abrir directamente un archivo PDF físico existente sin sobrescribirlo
+     */
+    abrirPdfFisicoMicroservicio: async function (nombreArchivo, subcarpeta = "") {
+      if (!nombreArchivo) return { ok: false, error: "Nombre de archivo ausente" };
+      try {
+        const res = await fetch(`${MICROSERVICE_URL}/openpdf`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({
+            token: MICROSERVICE_TOKEN,
+            filename: nombreArchivo,
+            subcarpeta: subcarpeta
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          return { ok: false, error: data?.error || `HTTP ${res.status}` };
+        }
+        return { ok: true, ruta: data.path, nombre: data.filename || nombreArchivo };
+      } catch (err) {
+        return { ok: false, error: err.message || "Microservicio no disponible" };
+      }
+    },
+
     imprimirOExportarPdfCaso: async function (caso) {
       if (!caso) return { ok: false, error: "Caso no proporcionado" };
 
-      const subcarpeta = this.obtenerSubcarpetaPdf(caso.modalidad);
-      const safeHc = String(caso.historia_clinica || caso.dni_paciente || "SIN_HC").replace(/[^\w-]/g, "");
-      const safeId = String(caso.case_id || "ID").replace(/[^\w-]/g, "");
-      const nombreArchivo = this.generarNombreArchivoPdf(caso);
+      const subcarpeta = caso.subcarpeta_pdf || this.obtenerSubcarpetaPdf(caso.modalidad);
+      const esPdfImportado = caso.origen_importacion === "escaneo_carpetas_fisicas" || caso.origen_importacion === "importacion_directa_pdf";
+      const nombreExistente = String(caso.nombre_archivo_pdf || caso.pdf_filename || "").trim();
+
+      // Protección crítica: si el registro proviene de un PDF físico importado, abrir el archivo real intacto sin sobrescribirlo
+      if (esPdfImportado && nombreExistente) {
+        const stServicio = await this.verificarMicroservicio();
+        if (stServicio.online) {
+          const abierto = await this.abrirPdfFisicoMicroservicio(nombreExistente, subcarpeta);
+          if (abierto.ok) {
+            return {
+              ok: true,
+              metodo: "archivo_fisico_abierto",
+              ruta: abierto.ruta,
+              subcarpeta,
+              nombre: abierto.nombre || nombreExistente
+            };
+          }
+          return {
+            ok: false,
+            error: `No se encontró el archivo PDF original "${nombreExistente}" dentro de las subcarpetas del sistema. Verifique que el archivo esté ubicado en "${subcarpeta}".`
+          };
+        }
+        return {
+          ok: false,
+          error: `Este registro corresponde a un PDF físico importado ("${nombreExistente}").\n\nPara abrir el PDF original intacto desde el sistema, ejecute Iniciar_Sistema_CIAT.bat (puerto 8765) o ábralo directamente desde su carpeta: ${subcarpeta}`
+        };
+      }
+
+      const nombreArchivo = nombreExistente || this.generarNombreArchivoPdf(caso);
       const html = this.generarHtmlImpresionCaso(caso);
 
       // Intentar generación desatendida vía microservicio Edge Headless (sin abrir visor externo)
@@ -1679,8 +1976,26 @@
         version: APP_VERSION,
         conteo: casos.length,
         correlativos: sincronizarCorrelativosDesdeCasos(casos),
+        correlativos_config: leerConfigCorrelativos(),
+        medicos_evaluadores: this.obtenerMedicosEvaluadores(),
         records: casos
       };
+
+      // Si el usuario activo es Administrador, incluir también usuarios, permisos y exclusiones para migración 100% completa
+      if (esAdministradorActivo()) {
+        try {
+          const u1 = localStorage.getItem("HNCH_TOX_USERS");
+          if (u1) backup.usuarios = JSON.parse(u1);
+        } catch {}
+        try {
+          const u2 = localStorage.getItem("HNCH_TOX_AUTH_USERS_V33");
+          if (u2) backup.usuarios_v33 = JSON.parse(u2);
+        } catch {}
+        try {
+          const uEx = localStorage.getItem("HNCH_AUTH_USUARIOS_ELIMINADOS");
+          if (uEx) backup.usuarios_eliminados = JSON.parse(uEx);
+        } catch {}
+      }
 
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -1770,6 +2085,75 @@
     importarJson: function (jsonTexto) {
       try {
         const parsed = JSON.parse(jsonTexto);
+        let usuariosRestaurados = 0;
+        let medicosRestaurados = 0;
+        let numeracionRestaurada = false;
+
+        // Soporte nativo para paquetes de Migración Total (HNCH_MIGRACION_TOTAL)
+        if (parsed && parsed.tipo === "HNCH_MIGRACION_TOTAL" && parsed.keys && typeof parsed.keys === "object") {
+          const keysObj = parsed.keys;
+          let entrantesMig = [];
+          if (keysObj[STORAGE_KEY]) {
+            try {
+              const rawCases = JSON.parse(keysObj[STORAGE_KEY]);
+              if (Array.isArray(rawCases)) entrantesMig = rawCases;
+              else if (Array.isArray(rawCases?.records)) entrantesMig = rawCases.records;
+            } catch {}
+          }
+          if (keysObj[MEDICOS_KEY]) {
+            try {
+              const medArr = JSON.parse(keysObj[MEDICOS_KEY]);
+              if (Array.isArray(medArr) && medArr.length > 0) {
+                localStorage.setItem(MEDICOS_KEY, JSON.stringify(medArr));
+                medicosRestaurados = medArr.length;
+              }
+            } catch {}
+          }
+          if (esAdministradorActivo()) {
+            ["HNCH_TOX_USERS", "HNCH_TOX_AUTH_USERS_V33", "HNCH_AUTH_USUARIOS_ELIMINADOS"].forEach(uk => {
+              if (keysObj[uk]) {
+                try {
+                  const arr = JSON.parse(keysObj[uk]);
+                  if (Array.isArray(arr)) {
+                    localStorage.setItem(uk, JSON.stringify(arr));
+                    if (uk === "HNCH_TOX_USERS") usuariosRestaurados = arr.length;
+                  }
+                } catch {}
+              }
+            });
+            if (keysObj[CORRELATIVOS_CONFIG_KEY]) {
+              try {
+                const cCfg = JSON.parse(keysObj[CORRELATIVOS_CONFIG_KEY]);
+                if (cCfg && typeof cCfg === "object") {
+                  guardarConfigCorrelativos({ ...leerConfigCorrelativos(), ...cCfg });
+                  numeracionRestaurada = true;
+                }
+              } catch {}
+            }
+          }
+          let corrMig = null;
+          if (keysObj[CORRELATIVOS_KEY]) {
+            try { corrMig = JSON.parse(keysObj[CORRELATIVOS_KEY]); } catch {}
+          }
+          const actualesMig = this.obtenerCasos();
+          const fusionadosMig = fusionarColecciones(actualesMig, entrantesMig);
+          if (corrMig && esAdministradorActivo()) {
+            guardarCorrelativos(corrMig);
+            numeracionRestaurada = true;
+          } else {
+            sincronizarCorrelativosDesdeCasos(fusionadosMig, corrMig);
+          }
+          this.guardarCasos(fusionadosMig, { motivo: "migracion_total_json" });
+          return {
+            ok: true,
+            importados: entrantesMig.length,
+            total: fusionadosMig.length,
+            usuariosRestaurados,
+            medicosRestaurados,
+            numeracionRestaurada
+          };
+        }
+
         let entrantes = [];
         if (Array.isArray(parsed)) entrantes = parsed;
         else if (Array.isArray(parsed?.records)) entrantes = parsed.records;
@@ -1785,15 +2169,69 @@
           localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(nuevosEliminados));
         }
 
+        // Restaurar médicos evaluadores si vienen incluidos en el respaldo
+        if (Array.isArray(parsed?.medicos_evaluadores) && parsed.medicos_evaluadores.length > 0) {
+          try {
+            const actualesMed = this.obtenerMedicosEvaluadores();
+            const mapMed = new Map();
+            actualesMed.forEach(m => { if (m && (m.id || m.nombreCompleto)) mapMed.set(m.id || m.nombreCompleto, m); });
+            parsed.medicos_evaluadores.forEach(m => { if (m && (m.id || m.nombreCompleto)) mapMed.set(m.id || m.nombreCompleto, m); });
+            const medFusionados = Array.from(mapMed.values());
+            this.guardarMedicosEvaluadores(medFusionados);
+            medicosRestaurados = parsed.medicos_evaluadores.length;
+          } catch {}
+        }
+
+        // Si el usuario activo es Administrador, restaurar también usuarios y configuración de numeración incluidos
+        if (esAdministradorActivo()) {
+          if (Array.isArray(parsed?.usuarios) && parsed.usuarios.length > 0) {
+            try {
+              const rawU = localStorage.getItem("HNCH_TOX_USERS");
+              const actualesU = rawU ? JSON.parse(rawU) : [];
+              const mapU = new Map();
+              if (Array.isArray(actualesU)) actualesU.forEach(u => { if (u && u.username) mapU.set(String(u.username).toLowerCase(), u); });
+              parsed.usuarios.forEach(u => { if (u && u.username) mapU.set(String(u.username).toLowerCase(), u); });
+              const uFinal = Array.from(mapU.values());
+              localStorage.setItem("HNCH_TOX_USERS", JSON.stringify(uFinal));
+              usuariosRestaurados = parsed.usuarios.length;
+            } catch {}
+          }
+          if (Array.isArray(parsed?.usuarios_v33) && parsed.usuarios_v33.length > 0) {
+            try {
+              const rawU2 = localStorage.getItem("HNCH_TOX_AUTH_USERS_V33");
+              const actualesU2 = rawU2 ? JSON.parse(rawU2) : [];
+              const mapU2 = new Map();
+              if (Array.isArray(actualesU2)) actualesU2.forEach(u => { if (u && u.username) mapU2.set(String(u.username).toLowerCase(), u); });
+              parsed.usuarios_v33.forEach(u => { if (u && u.username) mapU2.set(String(u.username).toLowerCase(), u); });
+              localStorage.setItem("HNCH_TOX_AUTH_USERS_V33", JSON.stringify(Array.from(mapU2.values())));
+            } catch {}
+          }
+          if (Array.isArray(parsed?.usuarios_eliminados)) {
+            try { localStorage.setItem("HNCH_AUTH_USUARIOS_ELIMINADOS", JSON.stringify(parsed.usuarios_eliminados)); } catch {}
+          }
+          if (parsed?.correlativos_config && typeof parsed.correlativos_config === "object") {
+            guardarConfigCorrelativos({ ...leerConfigCorrelativos(), ...parsed.correlativos_config });
+            numeracionRestaurada = true;
+          }
+        }
+
         const actuales = this.obtenerCasos();
         const fusionados = fusionarColecciones(actuales, entrantes);
-        sincronizarCorrelativosDesdeCasos(fusionados, (typeof parsed !== "undefined" && parsed?.correlativos) || (typeof data !== "undefined" && data?.correlativos) || null);
+        if (parsed?.correlativos && esAdministradorActivo() && parsed?.correlativos_config?.override_manual) {
+          guardarCorrelativos({ ...leerCorrelativos(), ...parsed.correlativos });
+          numeracionRestaurada = true;
+        } else {
+          sincronizarCorrelativosDesdeCasos(fusionados, parsed?.correlativos || null);
+        }
         this.guardarCasos(fusionados, { motivo: "restauracion_respaldo_json" });
 
         return {
           ok: true,
           importados: entrantes.length,
-          total: fusionados.length
+          total: fusionados.length,
+          usuariosRestaurados,
+          medicosRestaurados,
+          numeracionRestaurada
         };
       } catch (err) {
         return { ok: false, error: err.message || "JSON inválido" };
@@ -2082,6 +2520,8 @@
 
         return {
           ok: true,
+          escaneados: archivos.length,
+          omitidos: Math.max(0, archivos.length - nuevosCasos.length),
           importados: nuevosCasos.length,
           total: casosActuales.length + nuevosCasos.length,
           nuevos: nuevosCasos
@@ -2103,18 +2543,19 @@
       try {
         const res = await fetch(`${MICROSERVICE_URL}/scanpdfs`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify({ token: MICROSERVICE_TOKEN })
         });
         if (!res.ok) {
           throw new Error(`Error del microservicio (${res.status})`);
         }
         const data = await res.json();
-        if (!data || !data.ok || !Array.isArray(data.files)) {
+        const archivosBrutos = Array.isArray(data?.files) ? data.files : (data?.files ? [data.files] : null);
+        if (!data || !data.ok || !Array.isArray(archivosBrutos)) {
           throw new Error(data?.error || "Respuesta inválida del servidor");
         }
 
-        const archivosFisicos = data.files;
+        const archivosFisicos = archivosBrutos;
         const casosActuales = this.obtenerCasos();
 
         // Sets para búsqueda rápida de casos ya registrados
@@ -2195,6 +2636,8 @@
 
         return {
           ok: true,
+          escaneados: archivosFisicos.length,
+          omitidos: Math.max(0, archivosFisicos.length - nuevosCasos.length),
           importados: nuevosCasos.length,
           total: casosActuales.length + nuevosCasos.length,
           nuevos: nuevosCasos

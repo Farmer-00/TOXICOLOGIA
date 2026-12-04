@@ -14,6 +14,8 @@ $BackupDir = Join-Path $BaseDir "Respaldo_Local"
 $BackupFile = Join-Path $BackupDir "Base_Toxicovigilancia_LATEST.json"
 
 $NotaEvoFolder = "Nota Evoluci$([char]0x00F3)n"
+$GeneracionTilde = "Generaci$([char]0x00F3)n"
+$EvolucionTilde = "Evoluci$([char]0x00F3)n"
 # Asegurar carpetas locales de respaldo y PDFs de los 4 modulos (100% ASCII-safe para PowerShell 5.1)
 $SubcarpetasOficiales = @(
     "Respaldo_Local",
@@ -27,6 +29,46 @@ foreach ($sub in $SubcarpetasOficiales) {
     if (-not (Test-Path $full)) {
         New-Item -ItemType Directory -Path $full -Force | Out-Null
     }
+}
+
+function Get-AllPdfFolderEntries {
+    return @(
+        @{ rel = "Interconsulta\Generacion PDF Interconsulta"; mod = "INTERCONSULTA" },
+        @{ rel = "Interconsulta\$GeneracionTilde PDF Interconsulta"; mod = "INTERCONSULTA" },
+        @{ rel = "Teleinterconsulta\Generacion PDF Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
+        @{ rel = "Teleinterconsulta\$GeneracionTilde PDF Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
+        @{ rel = "Consultorio Externo\Generacion PDF Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
+        @{ rel = "Consultorio Externo\$GeneracionTilde PDF Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
+        @{ rel = "$NotaEvoFolder\Generacion PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" },
+        @{ rel = "$NotaEvoFolder\$GeneracionTilde PDF Nota $EvolucionTilde"; mod = "NOTA_EVOLUCION" },
+        @{ rel = "$NotaEvoFolder\$GeneracionTilde PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" }
+    )
+}
+
+function Find-ExistingPdfPath($Filename, $SubcarpetaHint) {
+    if ([string]::IsNullOrWhiteSpace($Filename)) { return $null }
+    $safeName = [System.IO.Path]::GetFileName([string]$Filename)
+    $safeName = $safeName -replace '[\\/:*?"<>|]', '_'
+    if ([string]::IsNullOrWhiteSpace($safeName)) { return $null }
+
+    # 1. Buscar primero en la subcarpeta sugerida
+    if (-not [string]::IsNullOrWhiteSpace($SubcarpetaHint)) {
+        $hintClean = ([string]$SubcarpetaHint) -replace "/", "\"
+        $hintClean = $hintClean.Trim("\") -replace "\.\.", ""
+        $hintDir = Join-Path $BaseDir $hintClean
+        $cand = Join-Path $hintDir $safeName
+        if (Test-Path $cand -PathType Leaf) { return $cand }
+    }
+
+    # 2. Buscar en todas las subcarpetas oficiales y heredadas (con o sin tilde)
+    foreach ($entry in (Get-AllPdfFolderEntries)) {
+        $dir = Join-Path $BaseDir $entry.rel
+        if (Test-Path $dir) {
+            $cand = Join-Path $dir $safeName
+            if (Test-Path $cand -PathType Leaf) { return $cand }
+        }
+    }
+    return $null
 }
 
 function Find-HeadlessBrowser {
@@ -200,6 +242,7 @@ while ($Listener.IsListening) {
                     saved_at = (Get-Date).ToUniversalTime().ToString("o")
                     count = $recsArray.Count
                     correlativos = $payload.correlativos
+                    correlativos_config = $payload.correlativos_config
                     records = [object[]]$recsArray
                     metadata = $payload.metadata
                 }
@@ -224,6 +267,7 @@ while ($Listener.IsListening) {
                         ok = $true
                         records = [object[]]$recsOut
                         correlativos = $bObj.correlativos
+                        correlativos_config = $bObj.correlativos_config
                         path = $BackupFile
                     }
                 }
@@ -268,16 +312,34 @@ while ($Listener.IsListening) {
                 }
             }
 
+            "/openpdf" {
+                $fname = [string]$payload.filename
+                $subHint = [string]$payload.subcarpeta
+                $foundPath = Find-ExistingPdfPath $fname $subHint
+                if ($null -ne $foundPath -and (Test-Path $foundPath -PathType Leaf)) {
+                    Start-Process $foundPath | Out-Null
+                    Send-JsonResponse $Res @{
+                        ok = $true
+                        opened = $true
+                        path = $foundPath
+                        filename = [System.IO.Path]::GetFileName($foundPath)
+                    }
+                } else {
+                    Send-JsonResponse $Res @{
+                        ok = $false
+                        error = "No se encontro el archivo PDF fisico en las carpetas del sistema"
+                    } 404
+                }
+            }
+
             "/deletepdf" {
                 $eliminados = @()
                 $fname = [string]$payload.filename
                 if (-not [string]::IsNullOrWhiteSpace($fname)) {
-                    $safeName = $fname -replace '[\\/:*?"<>|]', '_'
-                    $targetDir = Resolve-SafeSubfolder $payload.subcarpeta
-                    $fullPath = Join-Path $targetDir $safeName
-                    if (Test-Path $fullPath) {
-                        Remove-Item $fullPath -Force
-                        $eliminados += $safeName
+                    $foundPath = Find-ExistingPdfPath $fname ([string]$payload.subcarpeta)
+                    if ($null -ne $foundPath -and (Test-Path $foundPath -PathType Leaf)) {
+                        Remove-Item $foundPath -Force
+                        $eliminados += [System.IO.Path]::GetFileName($foundPath)
                     }
                 }
                 Send-JsonResponse $Res @{ ok = $true; eliminados = $eliminados }
@@ -285,27 +347,27 @@ while ($Listener.IsListening) {
 
             "/scanpdfs" {
                 $lista = @()
-                $mapa = @(
-                    @{ rel = "Interconsulta\Generacion PDF Interconsulta"; mod = "INTERCONSULTA" },
-                    @{ rel = "Teleinterconsulta\Generacion PDF Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
-                    @{ rel = "Consultorio Externo\Generacion PDF Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
-                    @{ rel = "$NotaEvoFolder\Generacion PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" }
-                )
+                $vistos = @{}
+                $mapa = Get-AllPdfFolderEntries
                 foreach ($m in $mapa) {
                     $dir = Join-Path $BaseDir $m.rel
                     if (Test-Path $dir) {
                         Get-ChildItem -Path $dir -Filter "*.pdf" -File | ForEach-Object {
-                            $lista += @{
-                                filename = $_.Name
-                                path = $_.FullName
-                                subcarpeta = ($m.rel -replace "\\", "/")
-                                modalidad = $m.mod
-                                modified = $_.LastWriteTimeUtc.ToString("o")
+                            $keyLower = $_.Name.ToLowerInvariant()
+                            if (-not $vistos.ContainsKey($keyLower)) {
+                                $vistos[$keyLower] = $true
+                                $lista += @{
+                                    filename = $_.Name
+                                    path = $_.FullName
+                                    subcarpeta = ($m.rel -replace "\\", "/")
+                                    modalidad = $m.mod
+                                    modified = $_.LastWriteTimeUtc.ToString("o")
+                                }
                             }
                         }
                     }
                 }
-                Send-JsonResponse $Res @{ ok = $true; files = $lista }
+                Send-JsonResponse $Res @{ ok = $true; count = $lista.Count; files = [object[]]$lista }
             }
 
             "/reconcile" {

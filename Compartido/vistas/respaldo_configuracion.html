@@ -259,9 +259,9 @@
 
         <!-- Opción 2: Descargar Respaldo JSON -->
         <div class="action-card">
-          <h4>📦 Descargar Respaldo JSON</h4>
+          <h4>📦 Descargar Respaldo JSON Completo</h4>
           <p>
-            Descarga la base completa estructurada para copias de seguridad de la jefatura, auditorías epidemiológicas y migraciones seguras sin pérdida de campos.
+            Descarga la base completa estructurada (casos clínicos, correlativos, médicos evaluadores y, para Administrador, cuentas de usuarios y permisos) para copias de seguridad y migraciones seguras en 1 solo archivo.
           </p>
           <div class="action-card-footer">
             <button type="button" id="btnDescargarJson" class="btn btn-secondary" style="width:100%;font-weight:700;">
@@ -310,7 +310,7 @@
         <div class="action-card">
           <h4>📂 Restaurar desde Archivo JSON</h4>
           <p>
-            Arrastre o seleccione un archivo de respaldo JSON generado previamente. El motor fusionará inteligentemente los casos sin duplicar registros.
+            Arrastre o seleccione un respaldo JSON del sistema (o un archivo de Migración Total <code>MIGRACION_TOTAL_CIAT_*.json</code>). Fusiona casos sin duplicar y restaura correlativos, médicos y usuarios (Administrador).
           </p>
           <div class="dropzone" id="dropzoneJson">
             <span style="font-size:24px;display:block;margin-bottom:6px;">📁</span>
@@ -322,10 +322,88 @@
       </div>
     </div>
 
-    <!-- SECCIÓN 3: Mantenimiento e Integridad de Datos -->
+    <!-- SECCIÓN 3 (EXCLUSIVO ADMINISTRADOR): Personalización de Numeración y Correlativos -->
+    <div class="panel" id="panelNumeracionAdmin" style="display:none;border-left:5px solid #1d4ed8;">
+      <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 class="panel-title">🔢 3. Personalización de Numeración y Correlativos</h3>
+        <span class="badge" style="background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:11px;">🔒 Solo Administrador</span>
+      </div>
+      <p style="font-size:12.5px;color:#475569;margin-top:0;line-height:1.45;">
+        Defina desde qué número continuará cada modalidad asistencial (por ejemplo, si ya cuenta con <b>145</b> informes previos, ingrese <b>145</b> como último número asignado para que el próximo documento sea el <b>146</b>; o ingrese <b>0</b> para reiniciar desde <b>1</b> al comenzar un nuevo año). Solo el usuario <b>Administrador</b> puede modificar esta configuración.
+      </p>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;background:#f8fafc;border:1px solid #e2e8f0;padding:10px 14px;border-radius:8px;">
+        <label for="selDigitosNumeracion" style="font-size:12.5px;font-weight:700;color:#17365d;margin:0;">
+          Cantidad de dígitos del correlativo:
+        </label>
+        <select id="selDigitosNumeracion" class="form-control" style="width:auto;min-width:140px;padding:5px 10px;font-size:12.5px;">
+          <option value="3">3 dígitos (ej. 001)</option>
+          <option value="4" selected>4 dígitos (ej. 0001)</option>
+          <option value="5">5 dígitos (ej. 00001)</option>
+          <option value="6">6 dígitos (ej. 000001)</option>
+        </select>
+        <span id="txtResumenModoNumeracion" style="font-size:11.5px;color:#64748b;margin-left:auto;"></span>
+      </div>
+
+      <div class="table-responsive" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:14px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="background:#f1f5f9;color:#17365d;text-align:left;">
+              <th style="padding:10px 12px;">Modalidad Asistencial</th>
+              <th style="padding:10px 12px;width:155px;">Prefijo</th>
+              <th style="padding:10px 12px;width:120px;text-align:center;">Máx. en casos</th>
+              <th style="padding:10px 12px;width:170px;">Último N° asignado</th>
+              <th style="padding:10px 12px;width:185px;">Próximo N° a generar</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyNumeracionAdmin">
+            <tr style="border-top:1px solid #e2e8f0;">
+              <td style="padding:10px 12px;font-weight:700;color:#0f172a;">🏥 Interconsulta Hospitalaria</td>
+              <td style="padding:8px 12px;"><input type="text" id="prefINTERCONSULTA" class="form-control" maxlength="16" value="HNCH-IC" style="font-family:var(--font-mono);font-size:12px;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;text-align:center;color:#64748b;font-weight:700;" id="maxINTERCONSULTA">0</td>
+              <td style="padding:8px 12px;"><input type="number" id="numINTERCONSULTA" class="form-control" min="0" max="999999" value="0" style="font-weight:700;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;"><span id="nextINTERCONSULTA" class="badge" style="background:#eff6ff;color:#1d4ed8;font-family:var(--font-mono);font-size:12px;">HNCH-IC-0001</span></td>
+            </tr>
+            <tr style="border-top:1px solid #e2e8f0;">
+              <td style="padding:10px 12px;font-weight:700;color:#0f172a;">📞 Teleinterconsulta</td>
+              <td style="padding:8px 12px;"><input type="text" id="prefTELEINTERCONSULTA" class="form-control" maxlength="16" value="HNCH-TIC" style="font-family:var(--font-mono);font-size:12px;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;text-align:center;color:#64748b;font-weight:700;" id="maxTELEINTERCONSULTA">0</td>
+              <td style="padding:8px 12px;"><input type="number" id="numTELEINTERCONSULTA" class="form-control" min="0" max="999999" value="0" style="font-weight:700;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;"><span id="nextTELEINTERCONSULTA" class="badge" style="background:#eff6ff;color:#1d4ed8;font-family:var(--font-mono);font-size:12px;">HNCH-TIC-0001</span></td>
+            </tr>
+            <tr style="border-top:1px solid #e2e8f0;">
+              <td style="padding:10px 12px;font-weight:700;color:#0f172a;">🩺 Consultorio Externo</td>
+              <td style="padding:8px 12px;"><input type="text" id="prefCONSULTORIO_EXTERNO" class="form-control" maxlength="16" value="HNCH-CE" style="font-family:var(--font-mono);font-size:12px;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;text-align:center;color:#64748b;font-weight:700;" id="maxCONSULTORIO_EXTERNO">0</td>
+              <td style="padding:8px 12px;"><input type="number" id="numCONSULTORIO_EXTERNO" class="form-control" min="0" max="999999" value="0" style="font-weight:700;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;"><span id="nextCONSULTORIO_EXTERNO" class="badge" style="background:#eff6ff;color:#1d4ed8;font-family:var(--font-mono);font-size:12px;">HNCH-CE-0001</span></td>
+            </tr>
+            <tr style="border-top:1px solid #e2e8f0;">
+              <td style="padding:10px 12px;font-weight:700;color:#0f172a;">📋 Nota de Evolución</td>
+              <td style="padding:8px 12px;"><input type="text" id="prefNOTA_EVOLUCION" class="form-control" maxlength="16" value="HNCH-EVO" style="font-family:var(--font-mono);font-size:12px;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;text-align:center;color:#64748b;font-weight:700;" id="maxNOTA_EVOLUCION">0</td>
+              <td style="padding:8px 12px;"><input type="number" id="numNOTA_EVOLUCION" class="form-control" min="0" max="999999" value="0" style="font-weight:700;padding:5px 8px;"></td>
+              <td style="padding:8px 12px;"><span id="nextNOTA_EVOLUCION" class="badge" style="background:#eff6ff;color:#1d4ed8;font-family:var(--font-mono);font-size:12px;">HNCH-EVO-0001</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="btnGuardarNumeracionAdmin" class="btn btn-primary" style="font-weight:700;">
+          💾 Guardar Numeración Personalizada
+        </button>
+        <button type="button" id="btnSincronizarNumeracionAuto" class="btn btn-secondary">
+          🔄 Sincronizar Automáticamente con Casos Existentes
+        </button>
+      </div>
+      <div id="numeracionResultadoMsg" style="margin-top:10px;font-size:12px;color:#334155;"></div>
+    </div>
+
+    <!-- SECCIÓN 4: Mantenimiento e Integridad de Datos -->
     <div class="panel">
       <div class="panel-header">
-        <h3 class="panel-title">⚙️ 3. Herramientas de Mantenimiento y Calidad de Datos</h3>
+        <h3 class="panel-title">⚙️ 4. Herramientas de Mantenimiento y Calidad de Datos</h3>
       </div>
       <div class="btn-group">
         <button type="button" id="btnVerificarIntegridad" class="btn btn-secondary">
@@ -338,10 +416,10 @@
       <div id="mantenimientoResultado" style="margin-top:12px;font-size:12.5px;color:#334155;"></div>
     </div>
 
-    <!-- SECCIÓN 4: Soporte Remoto, Actualización desde GitHub y Visor de Diagnóstico -->
+    <!-- SECCIÓN 5: Soporte Remoto, Actualización desde GitHub y Visor de Diagnóstico -->
     <div class="panel" style="border-left:5px solid #059669;">
       <div class="panel-header">
-        <h3 class="panel-title">🌐 4. Actualización Remota (GitHub Pages) y Soporte Técnico</h3>
+        <h3 class="panel-title">🌐 5. Actualización Remota (GitHub Pages) y Soporte Técnico</h3>
       </div>
       <p style="font-size:12.5px;color:#475569;margin-top:0;">
         Actualice el sistema en 1 clic sin instalar programas ni perder datos, o cargue un archivo <code>Diagnostico_CIAT_*.json</code> recibido del hospital para inspeccionar errores y reproducir incidencias de forma segura.
@@ -381,8 +459,64 @@
         }
       }
       actualizarDiagnostico();
+      inicializarPanelNumeracionAdmin();
       configurarEventos();
     });
+
+    const MODALIDADES_UI_NUM = ["INTERCONSULTA", "TELEINTERCONSULTA", "CONSULTORIO_EXTERNO", "NOTA_EVOLUCION"];
+
+    function inicializarPanelNumeracionAdmin() {
+      const panel = document.getElementById("panelNumeracionAdmin");
+      if (!panel) return;
+      const esAdmin = typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.esAdministradorActivo === "function"
+        ? MotorAlmacenamiento.esAdministradorActivo()
+        : false;
+      if (!esAdmin) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+      cargarValoresNumeracionEnUI();
+    }
+
+    function actualizarVistaPreviaNumeracion() {
+      const dig = parseInt(document.getElementById("selDigitosNumeracion")?.value, 10) || 4;
+      MODALIDADES_UI_NUM.forEach(k => {
+        const prefEl = document.getElementById("pref" + k);
+        const numEl = document.getElementById("num" + k);
+        const nextEl = document.getElementById("next" + k);
+        if (!prefEl || !numEl || !nextEl) return;
+        const pref = String(prefEl.value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "") || "HNCH";
+        const val = parseInt(numEl.value, 10);
+        const siguiente = (Number.isFinite(val) && val >= 0 ? val : 0) + 1;
+        nextEl.textContent = `${pref}-${String(siguiente).padStart(dig, "0")}`;
+      });
+    }
+
+    function cargarValoresNumeracionEnUI() {
+      if (typeof MotorAlmacenamiento === "undefined" || typeof MotorAlmacenamiento.obtenerConfiguracionNumeracion !== "function") return;
+      const cfg = MotorAlmacenamiento.obtenerConfiguracionNumeracion();
+      const selDig = document.getElementById("selDigitosNumeracion");
+      if (selDig) selDig.value = String(cfg.digitos || 4);
+
+      let tieneManual = false;
+      MODALIDADES_UI_NUM.forEach(k => {
+        const prefEl = document.getElementById("pref" + k);
+        const maxEl = document.getElementById("max" + k);
+        const numEl = document.getElementById("num" + k);
+        if (prefEl) prefEl.value = cfg.prefijos[k] || "";
+        if (maxEl) maxEl.textContent = String(cfg.max_en_casos[k] || 0);
+        if (numEl) numEl.value = String(cfg.correlativos[k] || 0);
+        if (cfg.override_manual && cfg.override_manual[k]) tieneManual = true;
+      });
+      const resumen = document.getElementById("txtResumenModoNumeracion");
+      if (resumen) {
+        resumen.textContent = tieneManual
+          ? "Modo actual: Numeración personalizada por Administrador"
+          : "Modo actual: Sincronización automática con casos registrados";
+      }
+      actualizarVistaPreviaNumeracion();
+    }
 
     async function actualizarDiagnostico() {
       // 1. Diagnóstico de Casos Locales y Estadísticas Jefatura
@@ -528,6 +662,85 @@
       document.getElementById("btnVerificarIntegridad").addEventListener("click", verificarIntegridad);
       document.getElementById("btnDepurarFicticios").addEventListener("click", depurarFicticios);
 
+      // Personalización de Numeración (Exclusivo Administrador)
+      document.getElementById("selDigitosNumeracion")?.addEventListener("change", actualizarVistaPreviaNumeracion);
+      MODALIDADES_UI_NUM.forEach(k => {
+        document.getElementById("pref" + k)?.addEventListener("input", actualizarVistaPreviaNumeracion);
+        document.getElementById("num" + k)?.addEventListener("input", actualizarVistaPreviaNumeracion);
+      });
+
+      document.getElementById("btnGuardarNumeracionAdmin")?.addEventListener("click", () => {
+        if (!MotorAlmacenamiento.esAdministradorActivo()) {
+          alert("Solo el usuario Administrador puede modificar la numeración del sistema.");
+          return;
+        }
+        const digitos = parseInt(document.getElementById("selDigitosNumeracion")?.value, 10) || 4;
+        const prefijos = {};
+        const correlativos = {};
+        const actualesCfg = MotorAlmacenamiento.obtenerConfiguracionNumeracion();
+        const menores = [];
+
+        for (const k of MODALIDADES_UI_NUM) {
+          const pref = String(document.getElementById("pref" + k)?.value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+          const val = parseInt(document.getElementById("num" + k)?.value, 10);
+          if (!pref) {
+            alert(`El prefijo para ${k} no puede estar vacío.`);
+            return;
+          }
+          if (!Number.isFinite(val) || val < 0 || val > 999999) {
+            alert(`Ingrese un número entero válido (0 a 999999) para ${k}.`);
+            return;
+          }
+          prefijos[k] = pref;
+          correlativos[k] = val;
+          if (val < (actualesCfg.max_en_casos[k] || 0)) {
+            menores.push(`${k}: nuevo último N° ${val} (máximo actual en casos: ${actualesCfg.max_en_casos[k]})`);
+          }
+        }
+
+        if (menores.length > 0) {
+          const okConf = confirm(
+            "Está configurando un número menor al máximo ya registrado en:\n• " +
+            menores.join("\n• ") +
+            "\n\nEsto es útil si está reiniciando la numeración (por ejemplo, nuevo año). Los casos previos conservarán sus códigos actuales.\n\n¿Desea aplicar esta numeración personalizada?"
+          );
+          if (!okConf) return;
+        }
+
+        const res = MotorAlmacenamiento.guardarConfiguracionNumeracion({ digitos, prefijos, correlativos });
+        const msgBox = document.getElementById("numeracionResultadoMsg");
+        if (res && res.ok) {
+          cargarValoresNumeracionEnUI();
+          mostrarToast("✅ Numeración personalizada guardada correctamente.", "success");
+          if (msgBox) {
+            msgBox.innerHTML = `<div style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:8px 12px;border-radius:6px;">✅ <b>Configuración aplicada.</b> Los próximos documentos generados usarán esta numeración automáticamente.</div>`;
+          }
+        } else {
+          alert(res?.error || "No se pudo guardar la configuración de numeración.");
+        }
+      });
+
+      document.getElementById("btnSincronizarNumeracionAuto")?.addEventListener("click", () => {
+        if (!MotorAlmacenamiento.esAdministradorActivo()) {
+          alert("Solo el usuario Administrador puede modificar la numeración del sistema.");
+          return;
+        }
+        if (!confirm("¿Desea restablecer los contadores para que continúen automáticamente desde el número más alto registrado en sus casos actuales?")) {
+          return;
+        }
+        const res = MotorAlmacenamiento.restaurarNumeracionAutomatica();
+        if (res && res.ok) {
+          cargarValoresNumeracionEnUI();
+          mostrarToast("🔄 Numeración sincronizada automáticamente con los casos existentes.", "success");
+          const msgBox = document.getElementById("numeracionResultadoMsg");
+          if (msgBox) {
+            msgBox.innerHTML = `<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:8px 12px;border-radius:6px;">🔄 Contadores sincronizados automáticamente con la base actual.</div>`;
+          }
+        } else {
+          alert(res?.error || "No se pudo sincronizar la numeración.");
+        }
+      });
+
       // Soporte Remoto y Visor de Diagnósticos
       document.getElementById("btnBuscarActRespaldo")?.addEventListener("click", () => {
         if (window.SoporteRemoto) window.SoporteRemoto.verificarActualizacionRemota(true);
@@ -615,8 +828,14 @@
         const contenido = e.target.result;
         const res = MotorAlmacenamiento.importarJson(contenido);
         if (res.ok) {
-          alert(`Importación completada con éxito.\n\nCasos importados del archivo: ${res.importados}\nTotal actual en la base de datos: ${res.total}`);
+          const extras = [];
+          if (res.usuariosRestaurados > 0) extras.push(`Usuarios restaurados: ${res.usuariosRestaurados}`);
+          if (res.medicosRestaurados > 0) extras.push(`Médicos evaluadores restaurados: ${res.medicosRestaurados}`);
+          if (res.numeracionRestaurada) extras.push(`Configuración de numeración restaurada`);
+          const detalleExtras = extras.length ? `\n${extras.join("\n")}` : "";
+          alert(`Importación completada con éxito.\n\nCasos importados del archivo: ${res.importados}\nTotal actual en la base de datos: ${res.total}${detalleExtras}`);
           actualizarDiagnostico();
+          cargarValoresNumeracionEnUI();
         } else {
           alert(`Error al importar el archivo JSON:\n${res.error}`);
         }

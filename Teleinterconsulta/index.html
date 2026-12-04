@@ -3823,6 +3823,13 @@
 
       // 2. Recopilar datos y metadatos de auditoría
       const data = recopilarDatosFormulario();
+      if (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.obtenerCasoPorId === "function") {
+        const regGuardado = MotorAlmacenamiento.obtenerCasoPorId(data.case_id || data.id);
+        if (regGuardado) {
+          if (regGuardado.numero_correlativo) data.numero_correlativo = regGuardado.numero_correlativo;
+          if (regGuardado.codigo_correlativo) data.codigo_correlativo = regGuardado.codigo_correlativo;
+        }
+      }
       let sesion = null;
       if (typeof Autenticacion !== "undefined" && typeof Autenticacion.obtenerSesionActual === "function") {
         sesion = Autenticacion.obtenerSesionActual();

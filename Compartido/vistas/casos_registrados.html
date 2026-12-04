@@ -568,13 +568,16 @@
             const res = await MotorAlmacenamiento.escanearEImportarPdfsFisicos();
             if (res && res.ok) {
               cargarDatos();
+              const esc = res.escaneados || 0;
               if (res.importados > 0) {
-                mostrarToast(`✅ Se importaron ${res.importados} reportes físicos desde las carpetas.`, "success");
+                mostrarToast(`✅ Escaneo completado: ${res.importados} PDF(s) nuevo(s) importado(s) de ${esc} encontrado(s) en carpetas.`, "success");
+              } else if (esc > 0) {
+                mostrarToast(`ℹ️ Se revisaron ${esc} PDF(s) en carpetas; todos ya estaban registrados en el sistema.`, "info");
               } else {
-                mostrarToast("ℹ️ No se encontraron nuevos reportes físicos pendientes de importar.", "info");
+                mostrarToast("ℹ️ No se encontraron archivos PDF en las carpetas locales del sistema.", "info");
               }
             } else {
-              alert(`No se pudo completar el escaneo de carpetas físicas:\n${res?.error || "Error al conectar con el microservicio local (:8765)"}`);
+              alert(`No se pudo completar el escaneo de carpetas físicas:\n${res?.error || "Asegúrese de abrir el sistema con Iniciar_Sistema_CIAT.bat (puerto 8765 activo)."}`);
             }
           } catch (err) {
             alert(`Error inesperado al escanear carpetas:\n${err.message}`);
@@ -661,7 +664,9 @@
         btn.textContent = "📄 Ver / Reimprimir PDF";
 
         if (res && res.ok) {
-          if (res.metodo === "microservicio") {
+          if (res.metodo === "archivo_fisico_abierto") {
+            mostrarToast(`📄 Abriendo PDF original: ${res.nombre}`, "success");
+          } else if (res.metodo === "microservicio") {
             mostrarToast(`PDF generado en: ${res.subcarpeta}/${res.nombre}`, "success");
           }
         } else {
@@ -836,18 +841,18 @@
         const modClasif = clasificarModalidadRegistro(c.modalidad);
         let badgeMod = "badge-interconsulta";
         let modEtiqueta = c.modalidad || "Interconsulta Hospitalaria";
-        let carpetaDestino = "Interconsulta/Generación PDF Interconsulta/";
+        let carpetaDestino = c.subcarpeta_pdf || "Interconsulta/Generacion PDF Interconsulta/";
 
         if (modClasif === "teleinterconsulta") {
           badgeMod = "badge-teleinterconsulta";
-          carpetaDestino = "Teleinterconsulta/Generación PDF Teleinterconsulta/";
+          if (!c.subcarpeta_pdf) carpetaDestino = "Teleinterconsulta/Generacion PDF Teleinterconsulta/";
         } else if (modClasif === "consultorio") {
           badgeMod = "badge-consultorio";
-          carpetaDestino = "Consultorio Externo/Generación PDF Consultorio Externo/";
+          if (!c.subcarpeta_pdf) carpetaDestino = "Consultorio Externo/Generacion PDF Consultorio Externo/";
         } else if (modClasif === "nota_evolucion") {
           badgeMod = "badge-interconsulta";
           modEtiqueta = "Nota de Evolución";
-          carpetaDestino = "Nota Evolución/Generacion PDF Nota Evolucion/";
+          if (!c.subcarpeta_pdf) carpetaDestino = "Nota Evolución/Generacion PDF Nota Evolucion/";
         }
 
         // Severidad
@@ -858,7 +863,8 @@
         else if (pss >= 3) { sevClass = "sem-rojo"; sevTexto = `Grave / PSS ${pss}`; }
 
         const fechaCorta = c.fecha_hora_registro ? new Date(c.fecha_hora_registro).toLocaleDateString("es-PE") : "—";
-        const idCorto = String(c.case_id || "ID").split("-").slice(-2).join("-");
+        const corrCodigo = c.codigo_correlativo || (c.numero_correlativo && typeof MotorAlmacenamiento.formatearCodigoCorrelativo === "function" ? MotorAlmacenamiento.formatearCodigoCorrelativo(c.modalidad, c.numero_correlativo) : "");
+        const idCorto = corrCodigo || String(c.case_id || "ID").split("-").slice(-2).join("-");
         const docPrincipal = c.dni_paciente || c.dni || c.historia_clinica || "—";
 
         // Botón de eliminación exclusivo para administradores
@@ -1094,13 +1100,15 @@
 
       const res = await MotorAlmacenamiento.imprimirOExportarPdfCaso(caso);
       if (res && res.ok) {
-        if (res.metodo === "microservicio") {
+        if (res.metodo === "archivo_fisico_abierto") {
+          mostrarToast(`📄 Abriendo PDF original: ${res.nombre}`, "success");
+        } else if (res.metodo === "microservicio") {
           mostrarToast(`PDF generado y archivado en:\n${res.subcarpeta}/${res.nombre}`, "success");
         } else {
           mostrarToast("Ventana de impresión del navegador iniciada.", "success");
         }
       } else {
-        alert(`No se pudo generar el documento PDF:\n${res?.error || "Error al procesar el archivo"}`);
+        alert(`No se pudo procesar el documento PDF:\n${res?.error || "Error al procesar el archivo"}`);
       }
     };
 

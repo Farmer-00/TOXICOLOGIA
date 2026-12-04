@@ -2007,18 +2007,20 @@
       if (!validarCamposObligatoriosEvo()) return;
 
       const registro = recolectarRegistroEvolucion();
+      registro.subcarpeta_pdf = SUBCARPETA_PDF_EVO;
+      registro.fecha_hora_generacion_pdf = new Date().toISOString();
+
+      // Guardar primero en base centralizada para asignar numero_correlativo y codigo_correlativo
+      MotorAlmacenamiento.guardarCaso(registro);
+      document.getElementById("case_id_actual").value = registro.case_id;
+
       const nombreArchivo = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarNombreArchivoPdf === "function")
         ? MotorAlmacenamiento.generarNombreArchivoPdf(registro)
         : `${String(registro.fecha_evolucion || new Date().toISOString().slice(0, 10)).replace(/-/g, "")}_EVO_INFORME_${String(registro.dni_paciente || registro.historia_clinica || "SIN_DOC").replace(/[^\w-]/g, "")}_${String(registro.nombre_paciente || "PACIENTE").split(/[,\s]+/)[0].replace(/[^\w]/g, "").toUpperCase() || "PACIENTE"}.pdf`;
 
       registro.nombre_archivo_pdf = nombreArchivo;
       registro.pdf_filename = nombreArchivo;
-      registro.subcarpeta_pdf = SUBCARPETA_PDF_EVO;
-      registro.fecha_hora_generacion_pdf = new Date().toISOString();
-
-      // Guardar en base centralizada MotorAlmacenamiento
       MotorAlmacenamiento.guardarCaso(registro);
-      document.getElementById("case_id_actual").value = registro.case_id;
 
       const htmlPdf = window.generarHtmlImpresionNotaEvolucion(registro);
 

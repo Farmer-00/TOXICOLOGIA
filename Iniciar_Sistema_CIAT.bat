@@ -7,7 +7,7 @@ set "URL_SISTEMA=https://farmer-00.github.io/TOXICOLOGIA/"
 
 :: 1. Iniciar el microservicio local nativo (Puerto 8765) en segundo plano si aún no está activo
 ::    Guarda automáticamente Base_Toxicovigilancia_LATEST.json y los PDFs en las 4 subcarpetas locales
-powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "try { Invoke-RestMethod -Uri 'http://127.0.0.1:8765/health' -TimeoutSec 1 | Out-Null } catch { $s = Join-Path $env:BASE_DIR 'servidor_local_ciat.ps1'; Start-Process powershell -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',$s) -WindowStyle Hidden }"
+powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "try { Invoke-RestMethod -Uri 'http://127.0.0.1:8765/health' -TimeoutSec 1 | Out-Null } catch { $q = [char]34; $s = Join-Path $env:BASE_DIR 'servidor_local_ciat.ps1'; $arg = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $q + $s + $q; Start-Process powershell -ArgumentList $arg -WindowStyle Hidden }"
 
 :: Pequeña pausa para que el puerto 8765 quede listo
 timeout /t 1 /nobreak >nul

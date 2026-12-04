@@ -1843,6 +1843,19 @@ function generatePdfDocument(docType, opciones = {}) {
   }
 
   const sufijoCe = docType === "receta" ? "RECETA" : (docType === "contrareferencia" ? "CONTRAREFERENCIA" : "");
+
+  // Asegurar asignación de numero_correlativo antes de construir el nombre del PDF cuando se guarda oficialmente
+  if (!soloVistaPrevia && typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.guardarCaso === "function") {
+    try {
+      c.subcarpeta_pdf = "Consultorio Externo/Generacion PDF Consultorio Externo/";
+      MotorAlmacenamiento.guardarCaso(c);
+      currentCase.case_id = c.case_id;
+      currentCase.id = c.id;
+      if (c.numero_correlativo) currentCase.numero_correlativo = c.numero_correlativo;
+      if (c.codigo_correlativo) currentCase.codigo_correlativo = c.codigo_correlativo;
+    } catch (e) {}
+  }
+
   const filename = (typeof MotorAlmacenamiento !== "undefined" && typeof MotorAlmacenamiento.generarNombreArchivoPdf === "function")
     ? MotorAlmacenamiento.generarNombreArchivoPdf(c, sufijoCe)
     : `${filePrefix}_${(c.nombre_paciente.split(" ")[0] || "PACIENTE").replace(/[^a-zA-Z0-9]/g, "")}_${(c.fecha_hora_atencion || "").slice(0, 10).replace(/-/g, "")}.pdf`;
