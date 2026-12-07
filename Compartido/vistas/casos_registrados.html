@@ -477,16 +477,27 @@
       aplicarFiltros();
     }
 
-    function verificarServicioLocal() {
+    async function verificarServicioLocal() {
       const badge = document.getElementById("servicioEstadoBadge");
-      if (badge) {
-        badge.className = "badge sem-verde";
-        badge.style.background = "#dcfce7";
-        badge.style.color = "#166534";
-        badge.style.borderColor = "#bbf7d0";
-        badge.style.fontWeight = "700";
-        badge.textContent = "🟢 Sistema Web Autónomo (Sin instalación)";
-      }
+      if (!badge) return;
+      try {
+        const st = await MotorAlmacenamiento.verificarMicroservicio();
+        if (st && st.online) {
+          badge.className = "badge sem-verde";
+          badge.style.background = "#dcfce7";
+          badge.style.color = "#166534";
+          badge.style.borderColor = "#bbf7d0";
+          badge.style.fontWeight = "700";
+          badge.textContent = "🟢 Enlace Local (:8765) Activo · Carpetas PDF listas";
+          return;
+        }
+      } catch (e) {}
+      badge.className = "badge sem-amarillo";
+      badge.style.background = "#fef9c3";
+      badge.style.color = "#854d0e";
+      badge.style.borderColor = "#fde047";
+      badge.style.fontWeight = "700";
+      badge.textContent = "🟡 Modo Web (Para escanear carpetas abra Iniciar_Sistema_CIAT.bat)";
     }
 
     /**
@@ -566,11 +577,31 @@
 
           try {
             const res = await MotorAlmacenamiento.escanearEImportarPdfsFisicos();
+            verificarServicioLocal();
             if (res && res.ok) {
-              cargarDatos();
               const esc = res.escaneados || 0;
+              const vinc = res.vinculados || 0;
+              if (res.importados > 0 || vinc > 0) {
+                // Restablecer filtros a "Todas las Modalidades" para que el médico vea de inmediato todos los PDFs importados
+                modalidadActiva = "";
+                document.querySelectorAll(".modality-quick-tab").forEach(t => {
+                  t.classList.toggle("active", !t.dataset.mod);
+                });
+                const inpBusq = document.getElementById("filtroTexto");
+                if (inpBusq) inpBusq.value = "";
+                const btnLim = document.getElementById("btnLimpiarBusqueda");
+                if (btnLim) btnLim.style.display = "none";
+                const fSev = document.getElementById("filtroSeveridad");
+                if (fSev) fSev.value = "";
+                const fDoc = document.getElementById("filtroDoctor");
+                if (fDoc) fDoc.value = "";
+              }
+              cargarDatos();
               if (res.importados > 0) {
-                mostrarToast(`✅ Escaneo completado: ${res.importados} PDF(s) nuevo(s) importado(s) de ${esc} encontrado(s) en carpetas.`, "success");
+                const extraVinc = vinc > 0 ? ` y ${vinc} vinculado(s)` : "";
+                mostrarToast(`✅ Escaneo completado: ${res.importados} PDF(s) nuevo(s) importado(s)${extraVinc} de ${esc} encontrado(s) en carpetas.`, "success");
+              } else if (vinc > 0) {
+                mostrarToast(`✅ Se vincularon ${vinc} PDF(s) físico(s) a casos ya registrados (${esc} revisados).`, "success");
               } else if (esc > 0) {
                 mostrarToast(`ℹ️ Se revisaron ${esc} PDF(s) en carpetas; todos ya estaban registrados en el sistema.`, "info");
               } else {
@@ -867,9 +898,11 @@
         const idCorto = corrCodigo || String(c.case_id || "ID").split("-").slice(-2).join("-");
         const docPrincipal = c.dni_paciente || c.dni || c.historia_clinica || "—";
 
+        const safeCaseIdJs = String(c.case_id || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
         // Botón de eliminación exclusivo para administradores
         const btnEliminarHtml = esAdminAutorizado ? `
-              <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626; border-color:#fca5a5; padding: 4px 8px; font-weight:700;" onclick="event.stopPropagation(); confirmarEliminarCasoAdmin('${c.case_id}')" title="Eliminar definitivamente esta ficha clínica (Solo Administrador)">
+              <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626; border-color:#fca5a5; padding: 4px 8px; font-weight:700;" onclick="event.stopPropagation(); confirmarEliminarCasoAdmin('${safeCaseIdJs}')" title="Eliminar definitivamente esta ficha clínica (Solo Administrador)">
                 🗑️ Eliminar
               </button>` : '';
 
@@ -904,10 +937,10 @@
           </td>
           <td style="text-align:center;">
             <div class="btn-group" style="justify-content:center;gap:6px;">
-              <button type="button" class="btn btn-secondary btn-sm btn-action-ficha" onclick="event.stopPropagation(); verFichaCaso('${c.case_id}')" title="Desplegar resumen clínico completo y escalas calculadas">
+              <button type="button" class="btn btn-secondary btn-sm btn-action-ficha" onclick="event.stopPropagation(); verFichaCaso('${safeCaseIdJs}')" title="Desplegar resumen clínico completo y escalas calculadas">
                 👁️ Ver Ficha
               </button>
-              <button type="button" class="btn btn-primary btn-sm btn-action-pdf" onclick="event.stopPropagation(); verPdfCaso('${c.case_id}')" title="Abrir o solicitar reimpresión del PDF en su carpeta de origen">
+              <button type="button" class="btn btn-primary btn-sm btn-action-pdf" onclick="event.stopPropagation(); verPdfCaso('${safeCaseIdJs}')" title="Abrir o solicitar reimpresión del PDF en su carpeta de origen">
                 📄 Ver PDF
               </button>
               ${btnEliminarHtml}

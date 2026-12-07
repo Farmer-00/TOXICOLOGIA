@@ -1,6 +1,6 @@
 {
-  "version": "2.1.7",
-  "build": "20261204-01",
-  "fecha": "2026-12-04",
-  "notas": "Panel de personalización de numeración (solo Admin), respaldo/restauración JSON completo con usuarios y migración total, escaneo dual de carpetas PDF (con/sin tilde) y apertura intacta de PDFs físicos importados (/openpdf)"
+  "version": "2.1.8",
+  "build": "20261207-01",
+  "fecha": "2026-12-07",
+  "notas": "Blindaje integral del escaneo recursivo de PDFs en las 4 carpetas (incluye subcarpetas, tildes, mismos DNI/día), enlace real de estado :8765 y apertura intacta de PDFs físicos"
 }

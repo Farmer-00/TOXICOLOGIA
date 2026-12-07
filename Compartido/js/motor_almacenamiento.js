@@ -2251,36 +2251,45 @@
       const modalidadSugerida = typeof archivoObj === "object" ? (archivoObj.modalidad || "") : "";
       const base = filename.replace(/\.pdf$/i, "").trim();
 
-      // 1. Extraer o inferir modalidad (Soporte prioritario: CE_INFORME -> CONSULTORIO_EXTERNO)
+      // 1. Extraer o inferir modalidad (Priorizar la carpeta física detectada por /scanpdfs cuando está disponible)
       let modalidad = "INTERCONSULTA";
+      const modSugUpper = String(modalidadSugerida || "").toUpperCase().trim();
       const baseUpper = base.toUpperCase();
-      if (
+      if (modSugUpper.includes("CONSULTORIO")) {
+        modalidad = "CONSULTORIO_EXTERNO";
+      } else if (modSugUpper.includes("TELE")) {
+        modalidad = "TELEINTERCONSULTA";
+      } else if (modSugUpper.includes("EVOLUCION") || modSugUpper.includes("EVOLUCIÓN") || modSugUpper.includes("EVO")) {
+        modalidad = "NOTA_EVOLUCION";
+      } else if (modSugUpper.includes("INTERCONSULTA")) {
+        modalidad = "INTERCONSULTA";
+      } else if (
         baseUpper.startsWith("CE_INFORME") ||
         baseUpper.startsWith("CE_") ||
         baseUpper.includes("_CE_") ||
-        baseUpper.includes("CONSULTORIO") ||
-        modalidadSugerida.includes("CONSULTORIO")
+        baseUpper.includes("CONSULTORIO")
       ) {
         modalidad = "CONSULTORIO_EXTERNO";
       } else if (
         baseUpper.startsWith("TIC_INFORME") ||
         baseUpper.startsWith("TIC_") ||
         baseUpper.includes("_TIC_") ||
-        baseUpper.includes("TELE") ||
-        modalidadSugerida.includes("TELE")
+        baseUpper.includes("TELE")
       ) {
         modalidad = "TELEINTERCONSULTA";
+      } else if (
+        baseUpper.startsWith("EVO_INFORME") ||
+        baseUpper.startsWith("EVO_") ||
+        baseUpper.includes("_EVO_") ||
+        baseUpper.includes("EVOLUCION") ||
+        baseUpper.includes("EVOLUCIÓN")
+      ) {
+        modalidad = "NOTA_EVOLUCION";
       } else if (
         baseUpper.startsWith("IC_INFORME") ||
         baseUpper.startsWith("IC_") ||
         baseUpper.includes("_IC_") ||
-        baseUpper.includes("INTERCONSULTA") ||
-        modalidadSugerida.includes("INTERCONSULTA")
-      ) {
-        modalidad = "INTERCONSULTA";
-      } else if (baseUpper.startsWith("EVO_INFORME") || baseUpper.startsWith("EVO_") || baseUpper.includes("_EVO_") || baseUpper.includes("EVOLUCION") || baseUpper.includes("EVOLUCIÓN") || modalidadSugerida.toUpperCase().includes("EVOLUCION")) {
-        modalidad = "NOTA_EVOLUCION";
-      } else if (false
+        baseUpper.includes("INTERCONSULTA")
       ) {
         modalidad = "INTERCONSULTA";
       }
@@ -2570,6 +2579,7 @@
         const eliminadosActuales = obtenerCasosEliminados();
         const setEliminados = new Set(eliminadosActuales);
         const idsARestaurar = [];
+        let vinculadosExistentes = 0;
 
         const clasificarMod = m => {
           const s = String(m || "").toLowerCase();
@@ -2591,26 +2601,45 @@
 
           // 2. Parsear metadatos del PDF físico
           const nuevoCaso = this.parsearMetadataPdfFisico(fileObj);
+          // Sanitizar case_id para evitar comillas o caracteres conflictivos
+          nuevoCaso.case_id = String(nuevoCaso.case_id || "").replace(/[^A-Za-z0-9_-]/g, "") || generarIdCaso(prefijoPorModalidad(nuevoCaso.modalidad));
+          nuevoCaso.id = nuevoCaso.case_id;
 
-          // Si el case_id ya existe en la base, no duplicar
-          if (caseIdsExistentes.has(nuevoCaso.case_id.toUpperCase())) {
-            continue;
-          }
-
-          // Si el DNI ya existe con la misma modalidad y misma fecha, evitar duplicados falsos
+          // 3. Si existe un registro clínico completo (no importado) sin archivo PDF asignado para mismo DNI + modalidad + fecha, vincularle este PDF en lugar de duplicar
           const dniLimpio = nuevoCaso.dni_paciente;
           if (dniLimpio && dniLimpio.length >= 7 && dniLimpio !== "00000000") {
             const fechaNuevo = (nuevoCaso.fecha_hora_registro || "").slice(0, 10);
-            const yaRegistrado = casosActuales.some(c => {
+            const existenteSinPdf = casosActuales.find(c => {
+              const yaTienePdf = Boolean(String(c.nombre_archivo_pdf || c.pdf_filename || "").trim());
+              if (yaTienePdf) return false;
+              const esImportado = c.origen_importacion === "escaneo_carpetas_fisicas" || c.origen_importacion === "importacion_directa_pdf";
+              if (esImportado) return false;
               const cDni = String(c.dni_paciente || c.dni || c.numero_documento || "").trim();
               const cMod = clasificarMod(c.modalidad);
               const nMod = clasificarMod(nuevoCaso.modalidad);
               const cFecha = (c.fecha_hora_registro || "").slice(0, 10);
               return cDni === dniLimpio && cMod === nMod && (cFecha && fechaNuevo && cFecha === fechaNuevo);
             });
-            if (yaRegistrado) {
+            if (existenteSinPdf) {
+              existenteSinPdf.nombre_archivo_pdf = fName;
+              existenteSinPdf.pdf_filename = fName;
+              existenteSinPdf.subcarpeta_pdf = nuevoCaso.subcarpeta_pdf;
+              existenteSinPdf.ruta_pdf_fisico = nuevoCaso.ruta_pdf_fisico;
+              nombresArchivosExistentes.add(fNameLower);
+              vinculadosExistentes++;
               continue;
             }
+          }
+
+          // 4. Garantizar case_id único sin descartar nunca un PDF distinto (ej. 2 atenciones del mismo paciente el mismo día)
+          if (caseIdsExistentes.has(nuevoCaso.case_id.toUpperCase())) {
+            const baseId = nuevoCaso.case_id;
+            let suf = 2;
+            while (caseIdsExistentes.has(`${baseId}-${suf}`.toUpperCase())) {
+              suf++;
+            }
+            nuevoCaso.case_id = `${baseId}-${suf}`;
+            nuevoCaso.id = nuevoCaso.case_id;
           }
 
           // Si este case_id estaba en la lista de eliminados, habilitarlo para ser restaurado/importado
@@ -2623,7 +2652,7 @@
           caseIdsExistentes.add(nuevoCaso.case_id.toUpperCase());
         }
 
-        if (nuevosCasos.length > 0) {
+        if (nuevosCasos.length > 0 || vinculadosExistentes > 0) {
           if (idsARestaurar.length > 0) {
             const setRestaurar = new Set(idsARestaurar);
             const filtradosEliminados = eliminadosActuales.filter(id => !setRestaurar.has(id));
@@ -2637,7 +2666,8 @@
         return {
           ok: true,
           escaneados: archivosFisicos.length,
-          omitidos: Math.max(0, archivosFisicos.length - nuevosCasos.length),
+          omitidos: Math.max(0, archivosFisicos.length - nuevosCasos.length - vinculadosExistentes),
+          vinculados: vinculadosExistentes,
           importados: nuevosCasos.length,
           total: casosActuales.length + nuevosCasos.length,
           nuevos: nuevosCasos

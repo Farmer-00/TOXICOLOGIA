@@ -31,41 +31,49 @@ foreach ($sub in $SubcarpetasOficiales) {
     }
 }
 
-function Get-AllPdfFolderEntries {
+function Get-AllModuleRoots {
     return @(
-        @{ rel = "Interconsulta\Generacion PDF Interconsulta"; mod = "INTERCONSULTA" },
-        @{ rel = "Interconsulta\$GeneracionTilde PDF Interconsulta"; mod = "INTERCONSULTA" },
-        @{ rel = "Teleinterconsulta\Generacion PDF Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
-        @{ rel = "Teleinterconsulta\$GeneracionTilde PDF Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
-        @{ rel = "Consultorio Externo\Generacion PDF Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
-        @{ rel = "Consultorio Externo\$GeneracionTilde PDF Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
-        @{ rel = "$NotaEvoFolder\Generacion PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" },
-        @{ rel = "$NotaEvoFolder\$GeneracionTilde PDF Nota $EvolucionTilde"; mod = "NOTA_EVOLUCION" },
-        @{ rel = "$NotaEvoFolder\$GeneracionTilde PDF Nota Evolucion"; mod = "NOTA_EVOLUCION" }
+        @{ rel = "Interconsulta"; mod = "INTERCONSULTA" },
+        @{ rel = "Teleinterconsulta"; mod = "TELEINTERCONSULTA" },
+        @{ rel = "Consultorio Externo"; mod = "CONSULTORIO_EXTERNO" },
+        @{ rel = "$NotaEvoFolder"; mod = "NOTA_EVOLUCION" }
     )
+}
+
+function Get-RelativeSubfolder($FullFilePath) {
+    try {
+        $dirPath = Split-Path -Parent $FullFilePath
+        $baseClean = $BaseDir.TrimEnd('\', '/')
+        if ($dirPath.StartsWith($baseClean, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $rel = $dirPath.Substring($baseClean.Length).TrimStart('\', '/')
+            return ($rel -replace "\\", "/")
+        }
+    } catch {}
+    return ""
 }
 
 function Find-ExistingPdfPath($Filename, $SubcarpetaHint) {
     if ([string]::IsNullOrWhiteSpace($Filename)) { return $null }
     $safeName = [System.IO.Path]::GetFileName([string]$Filename)
-    $safeName = $safeName -replace '[\\/:*?"<>|]', '_'
     if ([string]::IsNullOrWhiteSpace($safeName)) { return $null }
 
-    # 1. Buscar primero en la subcarpeta sugerida
+    # 1. Buscar primero en la subcarpeta sugerida (si existe)
     if (-not [string]::IsNullOrWhiteSpace($SubcarpetaHint)) {
         $hintClean = ([string]$SubcarpetaHint) -replace "/", "\"
         $hintClean = $hintClean.Trim("\") -replace "\.\.", ""
         $hintDir = Join-Path $BaseDir $hintClean
         $cand = Join-Path $hintDir $safeName
-        if (Test-Path $cand -PathType Leaf) { return $cand }
+        if (Test-Path -LiteralPath $cand -PathType Leaf) { return $cand }
     }
 
-    # 2. Buscar en todas las subcarpetas oficiales y heredadas (con o sin tilde)
-    foreach ($entry in (Get-AllPdfFolderEntries)) {
+    # 2. Buscar recursivamente en los 4 modulos (soporta carpetas con/sin tilde y subcarpetas por mes/anio)
+    foreach ($entry in (Get-AllModuleRoots)) {
         $dir = Join-Path $BaseDir $entry.rel
-        if (Test-Path $dir) {
-            $cand = Join-Path $dir $safeName
-            if (Test-Path $cand -PathType Leaf) { return $cand }
+        if (Test-Path -LiteralPath $dir) {
+            $found = Get-ChildItem -LiteralPath $dir -Filter "*.pdf" -File -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -ieq $safeName } |
+                Select-Object -First 1
+            if ($null -ne $found) { return $found.FullName }
         }
     }
     return $null
@@ -346,28 +354,43 @@ while ($Listener.IsListening) {
             }
 
             "/scanpdfs" {
-                $lista = @()
+                $lista = New-Object System.Collections.ArrayList
                 $vistos = @{}
-                $mapa = Get-AllPdfFolderEntries
+                $mapa = Get-AllModuleRoots
                 foreach ($m in $mapa) {
                     $dir = Join-Path $BaseDir $m.rel
-                    if (Test-Path $dir) {
-                        Get-ChildItem -Path $dir -Filter "*.pdf" -File | ForEach-Object {
-                            $keyLower = $_.Name.ToLowerInvariant()
-                            if (-not $vistos.ContainsKey($keyLower)) {
-                                $vistos[$keyLower] = $true
-                                $lista += @{
+                    if (Test-Path -LiteralPath $dir) {
+                        Get-ChildItem -LiteralPath $dir -Filter "*.pdf" -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+                            $subRel = Get-RelativeSubfolder $_.FullName
+                            $keyUnique = ($m.mod + "|" + $_.Name.ToLowerInvariant())
+                            if (-not $vistos.ContainsKey($keyUnique)) {
+                                $vistos[$keyUnique] = $true
+                                [void]$lista.Add(@{
                                     filename = $_.Name
                                     path = $_.FullName
-                                    subcarpeta = ($m.rel -replace "\\", "/")
+                                    subcarpeta = $subRel
                                     modalidad = $m.mod
+                                    size = $_.Length
                                     modified = $_.LastWriteTimeUtc.ToString("o")
-                                }
+                                })
                             }
                         }
                     }
                 }
-                Send-JsonResponse $Res @{ ok = $true; count = $lista.Count; files = [object[]]$lista }
+                $arrOut = @($lista.ToArray())
+                # En PowerShell 5.1 ConvertTo-Json puede colapsar arrays de 1 elemento en ciertas expresiones; forzar JSON de array seguro
+                $filesJson = if ($arrOut.Count -eq 0) { "[]" } elseif ($arrOut.Count -eq 1) { "[" + ($arrOut[0] | ConvertTo-Json -Depth 8 -Compress) + "]" } else { ($arrOut | ConvertTo-Json -Depth 8 -Compress) }
+                $rawJson = '{"ok":true,"count":' + $arrOut.Count + ',"files":' + $filesJson + '}'
+                $Res.StatusCode = 200
+                $Res.Headers.Add("Access-Control-Allow-Origin", "*")
+                $Res.Headers.Add("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                $Res.Headers.Add("Access-Control-Allow-Headers", "Content-Type, Authorization")
+                $Res.Headers.Add("Access-Control-Allow-Private-Network", "true")
+                $Res.ContentType = "application/json; charset=utf-8"
+                $bytes = [System.Text.Encoding]::UTF8.GetBytes($rawJson)
+                $Res.ContentLength64 = $bytes.Length
+                $Res.OutputStream.Write($bytes, 0, $bytes.Length)
+                $Res.OutputStream.Close()
             }
 
             "/reconcile" {

@@ -6,7 +6,7 @@
  * - Nunca toca localStorage ni sessionStorage (datos de pacientes 100% locales e intactos).
  */
 
-const CACHE_NAME = "ciat-hnch-v2-1-7-20261204";
+const CACHE_NAME = "ciat-hnch-v2-1-8-20261207";
 
 const ASSETS_ESENCIALES = [
   "./",
