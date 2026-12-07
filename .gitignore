@@ -42,3 +42,6 @@ yarn-debug.log*
 node_modules/
 __pycache__/
 *.pyc
+
+# Respaldos locales generados por el microservicio (:8765) — nunca subir datos locales a GitHub
+Respaldo_Local/
